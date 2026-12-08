@@ -1,0 +1,120 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="jakarta.faces.html"
+                xmlns:f="jakarta.faces.core"
+                xmlns:ui="jakarta.faces.facelets"
+                xmlns:p="http://primefaces.org/ui"
+                template="/WEB-INF/template.xhtml">
+
+<ui:define name="title">Спецоперации</ui:define>
+
+<ui:define name="content">
+
+    <h:form id="deleteForm">
+        <p:panel header="Удалить все объекты с заданным fuelConsumption">
+            <h:panelGrid columns="4">
+                <p:outputLabel for="fuelToDelete" value="fuelConsumption ="/>
+                <p:inputText id="fuelToDelete" value="#{operationsBean.fuelToDelete}" label="fuelConsumption"
+                             required="true" requiredMessage="Введите значение"/>
+                <p:commandButton value="Удалить" icon="pi pi-trash"
+                                 action="#{operationsBean.deleteByFuel}"
+                                 update="@form :resultForm">
+                    <p:confirm header="Удаление" message="Удалить все объекты с таким расходом топлива?"
+                               icon="pi pi-exclamation-triangle"/>
+                </p:commandButton>
+                <p:message for="fuelToDelete"/>
+            </h:panelGrid>
+        </p:panel>
+
+        <p:confirmDialog global="true">
+            <p:commandButton value="Да" type="button" styleClass="ui-confirmdialog-yes" icon="pi pi-check"/>
+            <p:commandButton value="Нет" type="button" styleClass="ui-confirmdialog-no" icon="pi pi-times"/>
+        </p:confirmDialog>
+    </h:form>
+
+    <h:form id="countForm">
+        <p:panel header="Количество объектов с fuelConsumption больше заданного">
+            <h:panelGrid columns="4">
+                <p:outputLabel for="fuelCountThreshold" value="fuelConsumption >"/>
+                <p:inputText id="fuelCountThreshold" value="#{operationsBean.fuelCountThreshold}" label="fuelConsumption"
+                             required="true" requiredMessage="Введите значение"/>
+                <p:commandButton value="Посчитать" icon="pi pi-calculator"
+                                 action="#{operationsBean.countByFuel}"
+                                 update="@form :resultForm"/>
+                <p:message for="fuelCountThreshold"/>
+            </h:panelGrid>
+        </p:panel>
+    </h:form>
+
+    <h:form id="listFuelForm">
+        <p:panel header="Объекты с fuelConsumption больше заданного">
+            <h:panelGrid columns="4">
+                <p:outputLabel for="fuelListThreshold" value="fuelConsumption >"/>
+                <p:inputText id="fuelListThreshold" value="#{operationsBean.fuelListThreshold}" label="fuelConsumption"
+                             required="true" requiredMessage="Введите значение"/>
+                <p:commandButton value="Найти" icon="pi pi-search"
+                                 action="#{operationsBean.findByFuel}"
+                                 update="@form :resultForm"/>
+                <p:message for="fuelListThreshold"/>
+            </h:panelGrid>
+        </p:panel>
+    </h:form>
+
+    <h:form id="typeForm">
+        <p:panel header="Транспортные средства заданного типа">
+            <h:panelGrid columns="4">
+                <p:outputLabel for="type" value="Тип"/>
+                <p:selectOneMenu id="type" value="#{operationsBean.type}" label="Тип"
+                                 required="true" requiredMessage="Выберите тип">
+                    <f:selectItem itemLabel="— выберите —" itemValue="#{null}" noSelectionOption="true"/>
+                    <f:selectItems value="#{operationsBean.types}"/>
+                </p:selectOneMenu>
+                <p:commandButton value="Найти" icon="pi pi-search"
+                                 action="#{operationsBean.findByType}"
+                                 update="@form :resultForm"/>
+                <p:message for="type"/>
+            </h:panelGrid>
+        </p:panel>
+    </h:form>
+
+    <h:form id="wheelsForm">
+        <p:panel header="Транспортные средства с числом колёс в диапазоне">
+            <h:panelGrid columns="7">
+                <p:outputLabel for="minWheels" value="от"/>
+                <p:inputText id="minWheels" value="#{operationsBean.minWheels}" label="от"
+                             required="true" requiredMessage="Введите минимум" size="8"/>
+                <p:outputLabel for="maxWheels" value="до"/>
+                <p:inputText id="maxWheels" value="#{operationsBean.maxWheels}" label="до"
+                             required="true" requiredMessage="Введите максимум" size="8"/>
+                <p:commandButton value="Найти" icon="pi pi-search"
+                                 action="#{operationsBean.findByWheels}"
+                                 update="@form :resultForm"/>
+                <p:message for="minWheels"/>
+                <p:message for="maxWheels"/>
+            </h:panelGrid>
+        </p:panel>
+    </h:form>
+
+    <h:form id="resultForm">
+        <p:panel header="Результат подсчёта" rendered="#{operationsBean.count != null}">
+            <h:outputText value="Объектов с fuelConsumption > #{operationsBean.fuelCountThreshold}: #{operationsBean.count}"/>
+        </p:panel>
+
+        <p:dataTable var="v" value="#{operationsBean.result}" rendered="#{operationsBean.result != null}"
+                     paginator="true" rows="10" paginatorPosition="bottom"
+                     emptyMessage="Ничего не найдено">
+            <f:facet name="header">#{operationsBean.resultTitle}</f:facet>
+            <p:column headerText="ID"><h:outputText value="#{v.id}"/></p:column>
+            <p:column headerText="Название"><h:outputText value="#{v.name}"/></p:column>
+            <p:column headerText="Координаты"><h:outputText value="№#{v.coordinates.id} #{v.coordinates}"/></p:column>
+            <p:column headerText="Тип"><h:outputText value="#{v.type}"/></p:column>
+            <p:column headerText="Мощность"><h:outputText value="#{v.enginePower}"/></p:column>
+            <p:column headerText="Колёса"><h:outputText value="#{v.numberOfWheels}"/></p:column>
+            <p:column headerText="Вместимость"><h:outputText value="#{v.capacity}"/></p:column>
+            <p:column headerText="Пробег"><h:outputText value="#{v.distanceTravelled}"/></p:column>
+            <p:column headerText="Расход"><h:outputText value="#{v.fuelConsumption}"/></p:column>
+            <p:column headerText="Топливо"><h:outputText value="#{v.fuelType}"/></p:column>
+        </p:dataTable>
+    </h:form>
+
+</ui:define>
+</ui:composition>

@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="jakarta.faces.html"
+      xmlns:ui="jakarta.faces.facelets"
+      xmlns:p="http://primefaces.org/ui">
+<h:head>
+    <title><ui:insert name="title">Лабораторная работа 1</ui:insert></title>
+    <style>
+        .content { padding: 1rem; }
+        .actions .ui-button { margin-right: .25rem; }
+        .ui-panelgrid.ui-noborder td { border: none; }
+        .ui-panel { margin-bottom: 1rem; }
+    </style>
+</h:head>
+<h:body>
+    <h:form id="menuForm">
+        <p:menubar>
+            <p:menuitem value="Транспортные средства" outcome="/index" icon="pi pi-car"/>
+            <p:menuitem value="Координаты" outcome="/coordinates" icon="pi pi-map-marker"/>
+            <p:menuitem value="Спецоперации" outcome="/operations" icon="pi pi-cog"/>
+        </p:menubar>
+    </h:form>
+
+    <p:growl id="growl" showDetail="false" life="5000">
+        <p:autoUpdate/>
+    </p:growl>
+
+    <div class="content">
+        <ui:insert name="content"/>
+    </div>
+</h:body>
+</html>

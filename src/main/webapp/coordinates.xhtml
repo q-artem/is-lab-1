@@ -1,0 +1,82 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="jakarta.faces.html"
+                xmlns:f="jakarta.faces.core"
+                xmlns:ui="jakarta.faces.facelets"
+                xmlns:p="http://primefaces.org/ui"
+                template="/WEB-INF/template.xhtml">
+
+<ui:define name="title">Координаты</ui:define>
+
+<ui:define name="content">
+
+    <h:form id="listForm">
+        <p:poll interval="3" listener="#{coordinatesBean.refresh}" update="coordinatesTable"/>
+
+        <p:toolbar>
+            <p:toolbarGroup>
+                <p:commandButton value="Создать" icon="pi pi-plus"
+                                 actionListener="#{coordinatesBean.openNew}"
+                                 update=":editForm:editContent"
+                                 oncomplete="PF('coordinatesDialog').show()"/>
+            </p:toolbarGroup>
+        </p:toolbar>
+
+        <p:dataTable id="coordinatesTable" var="c" value="#{coordinatesBean.list}" rowKey="#{c.id}"
+                     paginator="true" rows="10" paginatorPosition="bottom"
+                     emptyMessage="Объектов нет">
+            <p:column headerText="ID" sortBy="#{c.id}" filterBy="#{c.id}" filterMatchMode="contains">
+                <h:outputText value="#{c.id}"/>
+            </p:column>
+            <p:column headerText="X" sortBy="#{c.x}" filterBy="#{c.x}" filterMatchMode="contains">
+                <h:outputText value="#{c.x}"/>
+            </p:column>
+            <p:column headerText="Y" sortBy="#{c.y}" filterBy="#{c.y}" filterMatchMode="contains">
+                <h:outputText value="#{c.y}"/>
+            </p:column>
+            <p:column headerText="Действия" styleClass="actions" style="width: 6rem">
+                <p:commandButton icon="pi pi-pencil" title="Изменить"
+                                 actionListener="#{coordinatesBean.openEdit(c)}"
+                                 update=":editForm:editContent"
+                                 oncomplete="if(!args.validationFailed) PF('coordinatesDialog').show()"/>
+                <p:commandButton icon="pi pi-trash" title="Удалить"
+                                 actionListener="#{coordinatesBean.delete(c)}"
+                                 update="coordinatesTable">
+                    <p:confirm header="Удаление" message="Удалить координаты №#{c.id}?" icon="pi pi-exclamation-triangle"/>
+                </p:commandButton>
+            </p:column>
+        </p:dataTable>
+
+        <p:confirmDialog global="true">
+            <p:commandButton value="Да" type="button" styleClass="ui-confirmdialog-yes" icon="pi pi-check"/>
+            <p:commandButton value="Нет" type="button" styleClass="ui-confirmdialog-no" icon="pi pi-times"/>
+        </p:confirmDialog>
+    </h:form>
+
+    <h:form id="editForm">
+        <p:dialog header="Координаты" widgetVar="coordinatesDialog" modal="true"
+                  resizable="false" closeOnEscape="true" width="420">
+            <p:outputPanel id="editContent">
+                <p:panelGrid columns="3" styleClass="ui-noborder">
+                    <p:outputLabel for="x" value="X"/>
+                    <p:inputText id="x" value="#{coordinatesBean.selected.x}" label="X"/>
+                    <p:message for="x"/>
+
+                    <p:outputLabel for="y" value="Y"/>
+                    <p:inputText id="y" value="#{coordinatesBean.selected.y}" label="Y"/>
+                    <p:message for="y"/>
+                </p:panelGrid>
+            </p:outputPanel>
+
+            <f:facet name="footer">
+                <p:commandButton value="Сохранить" icon="pi pi-check"
+                                 action="#{coordinatesBean.save}"
+                                 update="editContent :listForm:coordinatesTable"
+                                 oncomplete="if(!args.validationFailed) PF('coordinatesDialog').hide()"/>
+                <p:commandButton value="Отмена" icon="pi pi-times" type="button"
+                                 onclick="PF('coordinatesDialog').hide()"/>
+            </f:facet>
+        </p:dialog>
+    </h:form>
+
+</ui:define>
+</ui:composition>

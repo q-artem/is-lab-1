@@ -1,0 +1,227 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="jakarta.faces.html"
+                xmlns:f="jakarta.faces.core"
+                xmlns:ui="jakarta.faces.facelets"
+                xmlns:p="http://primefaces.org/ui"
+                template="/WEB-INF/template.xhtml">
+
+<ui:define name="title">Транспортные средства</ui:define>
+
+<ui:define name="content">
+
+    <h:form id="listForm">
+        <p:poll interval="3" listener="#{vehicleBean.refresh}" update="vehicleTable"/>
+
+        <p:toolbar>
+            <p:toolbarGroup>
+                <p:commandButton value="Создать" icon="pi pi-plus"
+                                 actionListener="#{vehicleBean.openNew}"
+                                 update=":vehicleForm:vehicleContent"
+                                 oncomplete="PF('vehicleDialog').show()"/>
+            </p:toolbarGroup>
+        </p:toolbar>
+
+        <p:dataTable id="vehicleTable" var="v" value="#{vehicleBean.vehicles}" rowKey="#{v.id}"
+                     paginator="true" rows="10" paginatorPosition="bottom"
+                     emptyMessage="Объектов нет">
+            <p:column headerText="ID" sortBy="#{v.id}" filterBy="#{v.id}" filterMatchMode="contains">
+                <h:outputText value="#{v.id}"/>
+            </p:column>
+            <p:column headerText="Название" sortBy="#{v.name}" filterBy="#{v.name}" filterMatchMode="contains">
+                <h:outputText value="#{v.name}"/>
+            </p:column>
+            <p:column headerText="Координаты" sortBy="#{v.coordinates.id}">
+                <h:outputText value="№#{v.coordinates.id} #{v.coordinates}"/>
+            </p:column>
+            <p:column headerText="Создан" sortBy="#{v.creationDate}">
+                <h:outputText value="#{v.creationDate}">
+                    <f:convertDateTime type="localDateTime" pattern="dd.MM.yyyy HH:mm"/>
+                </h:outputText>
+            </p:column>
+            <p:column headerText="Тип" sortBy="#{v.type}" filterBy="#{v.type}" filterMatchMode="contains">
+                <h:outputText value="#{v.type}"/>
+            </p:column>
+            <p:column headerText="Мощность" sortBy="#{v.enginePower}">
+                <h:outputText value="#{v.enginePower}"/>
+            </p:column>
+            <p:column headerText="Колёса" sortBy="#{v.numberOfWheels}">
+                <h:outputText value="#{v.numberOfWheels}"/>
+            </p:column>
+            <p:column headerText="Вместимость" sortBy="#{v.capacity}">
+                <h:outputText value="#{v.capacity}"/>
+            </p:column>
+            <p:column headerText="Пробег" sortBy="#{v.distanceTravelled}">
+                <h:outputText value="#{v.distanceTravelled}"/>
+            </p:column>
+            <p:column headerText="Расход" sortBy="#{v.fuelConsumption}">
+                <h:outputText value="#{v.fuelConsumption}"/>
+            </p:column>
+            <p:column headerText="Топливо" sortBy="#{v.fuelType}" filterBy="#{v.fuelType}" filterMatchMode="contains">
+                <h:outputText value="#{v.fuelType}"/>
+            </p:column>
+            <p:column headerText="Действия" styleClass="actions" style="width: 9rem">
+                <p:commandButton icon="pi pi-eye" title="Просмотр"
+                                 actionListener="#{vehicleBean.openView(v)}"
+                                 update=":viewForm:viewContent"
+                                 oncomplete="if(!args.validationFailed) PF('viewDialog').show()"/>
+                <p:commandButton icon="pi pi-pencil" title="Изменить"
+                                 actionListener="#{vehicleBean.openEdit(v)}"
+                                 update=":vehicleForm:vehicleContent"
+                                 oncomplete="if(!args.validationFailed) PF('vehicleDialog').show()"/>
+                <p:commandButton icon="pi pi-trash" title="Удалить"
+                                 actionListener="#{vehicleBean.delete(v)}"
+                                 update="vehicleTable">
+                    <p:confirm header="Удаление" message="Удалить объект №#{v.id}?" icon="pi pi-exclamation-triangle"/>
+                </p:commandButton>
+            </p:column>
+        </p:dataTable>
+
+        <p:confirmDialog global="true">
+            <p:commandButton value="Да" type="button" styleClass="ui-confirmdialog-yes" icon="pi pi-check"/>
+            <p:commandButton value="Нет" type="button" styleClass="ui-confirmdialog-no" icon="pi pi-times"/>
+        </p:confirmDialog>
+    </h:form>
+
+    <h:form id="vehicleForm">
+        <p:dialog header="Транспортное средство" widgetVar="vehicleDialog" modal="true"
+                  resizable="false" closeOnEscape="true" width="600">
+            <p:outputPanel id="vehicleContent">
+                <p:panelGrid columns="3" styleClass="ui-noborder">
+                    <p:outputLabel for="name" value="Название"/>
+                    <p:inputText id="name" value="#{vehicleBean.selected.name}" label="Название"/>
+                    <p:message for="name"/>
+
+                    <p:outputLabel for="type" value="Тип"/>
+                    <p:selectOneMenu id="type" value="#{vehicleBean.selected.type}" label="Тип">
+                        <f:selectItem itemLabel="— не задан —" itemValue="#{null}" noSelectionOption="true"/>
+                        <f:selectItems value="#{vehicleBean.types}"/>
+                    </p:selectOneMenu>
+                    <p:message for="type"/>
+
+                    <p:outputLabel for="enginePower" value="Мощность двигателя"/>
+                    <p:inputText id="enginePower" value="#{vehicleBean.selected.enginePower}" label="Мощность двигателя"/>
+                    <p:message for="enginePower"/>
+
+                    <p:outputLabel for="numberOfWheels" value="Число колёс"/>
+                    <p:inputText id="numberOfWheels" value="#{vehicleBean.selected.numberOfWheels}" label="Число колёс"/>
+                    <p:message for="numberOfWheels"/>
+
+                    <p:outputLabel for="capacity" value="Вместимость"/>
+                    <p:inputText id="capacity" value="#{vehicleBean.selected.capacity}" label="Вместимость"
+                                 required="true" requiredMessage="Вместимость: поле обязательно"/>
+                    <p:message for="capacity"/>
+
+                    <p:outputLabel for="distanceTravelled" value="Пробег"/>
+                    <p:inputText id="distanceTravelled" value="#{vehicleBean.selected.distanceTravelled}" label="Пробег"
+                                 required="true" requiredMessage="Пробег: поле обязательно"/>
+                    <p:message for="distanceTravelled"/>
+
+                    <p:outputLabel for="fuelConsumption" value="Расход топлива"/>
+                    <p:inputText id="fuelConsumption" value="#{vehicleBean.selected.fuelConsumption}" label="Расход топлива"
+                                 required="true" requiredMessage="Расход топлива: поле обязательно"/>
+                    <p:message for="fuelConsumption"/>
+
+                    <p:outputLabel for="fuelType" value="Тип топлива"/>
+                    <p:selectOneMenu id="fuelType" value="#{vehicleBean.selected.fuelType}" label="Тип топлива">
+                        <f:selectItem itemLabel="— не задан —" itemValue="#{null}" noSelectionOption="true"/>
+                        <f:selectItems value="#{vehicleBean.fuelTypes}"/>
+                    </p:selectOneMenu>
+                    <p:message for="fuelType"/>
+
+                    <p:outputLabel for="newCoordinates" value="Создать новые координаты"/>
+                    <p:selectBooleanCheckbox id="newCoordinates" value="#{vehicleBean.newCoordinates}">
+                        <p:ajax process="@this" update="coordinatesPanel"/>
+                    </p:selectBooleanCheckbox>
+                    <p:message for="newCoordinates"/>
+                </p:panelGrid>
+
+                <p:outputPanel id="coordinatesPanel">
+                    <p:panelGrid columns="3" styleClass="ui-noborder" rendered="#{not vehicleBean.newCoordinates}">
+                        <p:outputLabel for="coordinatesId" value="Координаты"/>
+                        <p:selectOneMenu id="coordinatesId" value="#{vehicleBean.coordinatesId}" label="Координаты"
+                                         required="true" requiredMessage="Выберите координаты">
+                            <f:selectItem itemLabel="— выберите —" itemValue="#{null}" noSelectionOption="true"/>
+                            <f:selectItems value="#{vehicleBean.coordinatesList}" var="c"
+                                           itemLabel="№#{c.id} #{c}" itemValue="#{c.id}"/>
+                        </p:selectOneMenu>
+                        <p:message for="coordinatesId"/>
+                    </p:panelGrid>
+
+                    <p:panelGrid columns="3" styleClass="ui-noborder" rendered="#{vehicleBean.newCoordinates}">
+                        <p:outputLabel for="x" value="X"/>
+                        <p:inputText id="x" value="#{vehicleBean.newCoords.x}" label="X"/>
+                        <p:message for="x"/>
+
+                        <p:outputLabel for="y" value="Y"/>
+                        <p:inputText id="y" value="#{vehicleBean.newCoords.y}" label="Y"/>
+                        <p:message for="y"/>
+                    </p:panelGrid>
+                </p:outputPanel>
+            </p:outputPanel>
+
+            <f:facet name="footer">
+                <p:commandButton value="Сохранить" icon="pi pi-check"
+                                 action="#{vehicleBean.save}"
+                                 update="vehicleContent :listForm:vehicleTable"
+                                 oncomplete="if(!args.validationFailed) PF('vehicleDialog').hide()"/>
+                <p:commandButton value="Отмена" icon="pi pi-times" type="button"
+                                 onclick="PF('vehicleDialog').hide()"/>
+            </f:facet>
+        </p:dialog>
+    </h:form>
+
+    <h:form id="viewForm">
+        <p:dialog header="Информация об объекте" widgetVar="viewDialog" modal="true"
+                  resizable="false" closeOnEscape="true" width="520">
+            <p:outputPanel id="viewContent">
+                <p:panelGrid columns="2" styleClass="ui-noborder">
+                    <h:outputText value="ID"/>
+                    <h:outputText value="#{vehicleBean.selected.id}"/>
+
+                    <h:outputText value="Название"/>
+                    <h:outputText value="#{vehicleBean.selected.name}"/>
+
+                    <h:outputText value="Дата создания"/>
+                    <h:outputText value="#{vehicleBean.selected.creationDate}">
+                        <f:convertDateTime type="localDateTime" pattern="dd.MM.yyyy HH:mm:ss"/>
+                    </h:outputText>
+
+                    <h:outputText value="Тип"/>
+                    <h:outputText value="#{vehicleBean.selected.type}"/>
+
+                    <h:outputText value="Мощность двигателя"/>
+                    <h:outputText value="#{vehicleBean.selected.enginePower}"/>
+
+                    <h:outputText value="Число колёс"/>
+                    <h:outputText value="#{vehicleBean.selected.numberOfWheels}"/>
+
+                    <h:outputText value="Вместимость"/>
+                    <h:outputText value="#{vehicleBean.selected.capacity}"/>
+
+                    <h:outputText value="Пробег"/>
+                    <h:outputText value="#{vehicleBean.selected.distanceTravelled}"/>
+
+                    <h:outputText value="Расход топлива"/>
+                    <h:outputText value="#{vehicleBean.selected.fuelConsumption}"/>
+
+                    <h:outputText value="Тип топлива"/>
+                    <h:outputText value="#{vehicleBean.selected.fuelType}"/>
+
+                    <h:outputText value="Координаты" style="font-weight: bold"/>
+                    <h:outputText value="№#{vehicleBean.selected.coordinates.id}: x = #{vehicleBean.selected.coordinates.x}, y = #{vehicleBean.selected.coordinates.y}"/>
+                </p:panelGrid>
+            </p:outputPanel>
+
+            <f:facet name="footer">
+                <p:commandButton value="Изменить" icon="pi pi-pencil"
+                                 actionListener="#{vehicleBean.openEdit(vehicleBean.selected)}"
+                                 update=":vehicleForm:vehicleContent"
+                                 oncomplete="PF('viewDialog').hide(); if(!args.validationFailed) PF('vehicleDialog').show()"/>
+                <p:commandButton value="Закрыть" icon="pi pi-times" type="button"
+                                 onclick="PF('viewDialog').hide()"/>
+            </f:facet>
+        </p:dialog>
+    </h:form>
+
+</ui:define>
+</ui:composition>
