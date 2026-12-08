@@ -345,7 +345,7 @@
                     <div class="pl-4 space-y-1 text-xs text-zinc-500 border-l border-zinc-200 ml-2">
                         <a href="#p1-layers" class="block py-0.5 hover:text-zinc-900">Слои: Web - Service - Repo - DB</a>
                         <a href="#p1-lifecycle" class="block py-0.5 hover:text-zinc-900">6 фаз жизненного цикла JSF</a>
-                        <a href="#p1-poll" class="block py-0.5 hover:text-zinc-900">Синхронизация через p:poll</a>
+                        <a href="#p1-ws" class="block py-0.5 hover:text-zinc-900">Синхронизация через WebSocket</a>
                         <a href="#p1-diagrams" class="block py-0.5 hover:text-zinc-900">Архитектурные схемы (UML)</a>
                     </div>
 
@@ -601,13 +601,35 @@
                     </div>
                 </div>
 
-                <div id="p1-poll" class="space-y-3">
-                    <h3 class="text-base font-semibold text-zinc-900">1.3. Синхронизация между несколькими пользователями (p:poll)</h3>
-                    <div class="prose-custom text-sm text-zinc-700">
+                <div id="p1-ws" class="space-y-3">
+                    <h3 class="text-base font-semibold text-zinc-900">1.3. Синхронизация между пользователями в реальном времени (WebSocket)</h3>
+                    <div class="prose-custom text-sm text-zinc-700 space-y-2.5">
                         <p>Требование: <em>«При добавлении/удалении/изменении объекта, он должен автоматически появиться/исчезнуть/измениться в интерфейсах у других пользователей»</em>.</p>
-                        <p>Вместо сложного и капризного WebSocket-сервера, требующего внешних брокеров, мы применили элегантное и надежное решение:</p>
-                        <pre><code class="language-xml">&lt;p:poll interval="3" listener="#{vehicleBean.refresh}" update="vehicleTable"/&gt;</code></pre>
-                        <p><strong>Как это работает:</strong> JavaScript-таймер PrimeFaces на клиенте каждые 3 секунды отправляет легковесный AJAX-запрос. Сервер выполняет <code>refresh()</code> (перечитывает список из БД) и перерисовывает только саму таблицу <code>vehicleTable</code>. Пользователь не видит морганий страницы, но любые правки другого пользователя отображаются максимум через 3 секунды.</p>
+                        <p>Вместо периодического опроса (polling), который тратит запросы впустую и даёт задержку, в системе используется событийная модель поверх <strong>Jakarta WebSocket</strong> (<code>@ServerEndpoint("/ws/updates")</code>) в связке с транзакционными событиями CDI и PrimeFaces <code>&lt;p:remoteCommand&gt;</code>:</p>
+
+                        <div class="space-y-2 text-xs">
+                            <div class="p-2.5 rounded bg-zinc-100 border border-zinc-200">
+                                <strong>Шаг 1. Публикация CDI-события в сервисе:</strong> Методы <code>VehicleService</code> и <code>CoordinatesService</code> после создания, обновления или удаления вызывают <code>events.fire(DataChanged.VEHICLES / COORDINATES / ALL)</code>.
+                            </div>
+                            <div class="p-2.5 rounded bg-amber-50 border border-amber-300">
+                                <strong>Шаг 2. Ожидание коммита транзакции (AFTER_SUCCESS):</strong> В <code>UpdatesEndpoint</code> метод <code>onDataChanged(@Observes(during = TransactionPhase.AFTER_SUCCESS) DataChanged event)</code> срабатывает только после успешного <code>COMMIT</code> в PostgreSQL. Если транзакция откатится, пуш не уйдёт.
+                            </div>
+                            <div class="p-2.5 rounded bg-zinc-100 border border-zinc-200">
+                                <strong>Шаг 3. Рассылка по всем WebSocket-сессиям:</strong> Сервер проходит по потокобезопасному множеству открытых сессий <code>ConcurrentHashMap.newKeySet()</code> и отправляет строку топика (например, <code>"VEHICLES"</code>) всем подключённым вкладкам.
+                            </div>
+                            <div class="p-2.5 rounded bg-emerald-50 border border-emerald-300">
+                                <strong>Шаг 4. Точечное обновление таблицы в браузере:</strong> JS-клиент <code>connectUpdatesWs(...)</code> в <code>template.xhtml</code> получает сообщение и запускает <code>&lt;p:remoteCommand name="wsRefreshVehicles" ... update="vehicleTable"/&gt;</code> — обновляется только сама таблица, без перезагрузки страницы и без сброса открытых диалогов.
+                            </div>
+                        </div>
+
+                        <pre><code class="language-xml">&lt;!-- index.xhtml --&gt;
+&lt;p:remoteCommand name="wsRefreshVehicles" actionListener="#{vehicleBean.refresh}"
+                 process="@this" update="vehicleTable" global="false"/&gt;
+&lt;h:outputScript&gt;
+    $(function() {
+        connectUpdatesWs(function() { wsRefreshVehicles(); });
+    });
+&lt;/h:outputScript&gt;</code></pre>
                     </div>
                 </div>
 
@@ -667,7 +689,7 @@ private VehicleService vehicleService;</code></pre>
                                 <tr>
                                     <td class="px-3 py-2 font-mono font-bold text-indigo-700">@ApplicationScoped</td>
                                     <td class="px-3 py-2">Один экземпляр на всю работу JVM приложения (Singleton).</td>
-                                    <td class="px-3 py-2 font-mono">VehicleService, CoordinatesService, VehicleRepository, SchemaInitializer</td>
+                                    <td class="px-3 py-2 font-mono">VehicleService, CoordinatesService, VehicleRepository, SchemaInitializer, UpdatesEndpoint</td>
                                     <td class="px-3 py-2">Потокобезопасен (не должен хранить изменяемое состояние конкретного пользователя).</td>
                                 </tr>
                                 <tr>
@@ -703,13 +725,20 @@ private VehicleService vehicleService;</code></pre>
                 </div>
 
                 <div id="p2-events" class="space-y-3">
-                    <h3 class="text-base font-semibold text-zinc-900">2.4. CDI-события: Автоматический запуск schema.sql</h3>
-                    <div class="prose-custom text-sm text-zinc-700">
-                        <p>В классе <code>SchemaInitializer.java</code> применен механизм событий CDI:</p>
+                    <h3 class="text-base font-semibold text-zinc-900">2.4. CDI-события: старт схемы и WebSocket-уведомления</h3>
+                    <div class="prose-custom text-sm text-zinc-700 space-y-2.5">
+                        <p>В проекте механизм CDI Events (<code>@Observes</code>) используется в двух местах:</p>
+                        <p><strong>1) Инициализация БД при старте (<code>SchemaInitializer.java</code>):</strong></p>
                         <pre><code class="language-java">void onStart(@Observes @Initialized(ApplicationScoped.class) Object event) {
     // Чтение schema.sql и накладывание DDL и функций на PostgreSQL
 }</code></pre>
-                        <p>Аннотация <code>@Observes</code> превращает метод в обработчик события. Квалификатор <code>@Initialized(ApplicationScoped.class)</code> означает, что событие публикуется самим CDI-контейнером ровно один раз — в момент старта контекста приложения. Никаких самописных сервлетов с <code>load-on-startup</code> не нужно!</p>
+                        <p>Квалификатор <code>@Initialized(ApplicationScoped.class)</code> означает, что событие публикуется самим CDI-контейнером ровно один раз — в момент старта контекста приложения. Никаких самописных сервлетов с <code>load-on-startup</code> не нужно.</p>
+
+                        <p><strong>2) Транзакционные события для WebSocket (<code>UpdatesEndpoint.java</code>):</strong></p>
+                        <pre><code class="language-java">public void onDataChanged(@Observes(during = TransactionPhase.AFTER_SUCCESS) DataChanged event) {
+    broadcast(event.name());
+}</code></pre>
+                        <p>Параметр <code>during = TransactionPhase.AFTER_SUCCESS</code> синхронизирует наблюдателя с текущей JTA-транзакцией: рассылка произойдёт <strong>строго после успешного коммита</strong> в PostgreSQL, чтобы другие клиенты при обновлении гарантированно увидели уже зафиксированные данные.</p>
                     </div>
                 </div>
             </section>
@@ -956,9 +985,10 @@ public List<Vehicle> findByType(VehicleType type) {
 
                 <div id="p5-service" class="space-y-3">
                     <h3 class="text-base font-semibold text-zinc-900">5.3. Пакет ru.ifmo.is.service</h3>
-                    <p class="text-sm text-zinc-700"><strong>CoordinatesService.java & VehicleService.java:</strong></p>
+                    <p class="text-sm text-zinc-700"><strong>DataChanged.java, CoordinatesService.java & VehicleService.java:</strong></p>
                     <ul class="list-disc pl-5 text-xs text-zinc-600 space-y-1">
                         <li><code>@Transactional</code> (из <code>jakarta.transaction.Transactional</code>) — перехватчик (CDI Interceptor), оборачивающий каждый публичный метод сервиса в транзакцию JTA.</li>
+                        <li><code>DataChanged</code> (<code>VEHICLES</code>, <code>COORDINATES</code>, <code>ALL</code>) и <code>@Inject Event&lt;DataChanged&gt; events</code> — после каждой мутирующей операции сервис публикует событие, которое после коммита запускает WebSocket-пуш.</li>
                         <li>Метод <code>CoordinatesService.delete(id)</code> сначала вызывает <code>vehicles.countByCoordinates(id)</code>. Если результат $>0$, выбрасывается <code>IllegalStateException</code> с пояснением: <em>«Нельзя удалить: координаты используются в N транспортных средствах»</em>.</li>
                     </ul>
                 </div>
@@ -966,9 +996,11 @@ public List<Vehicle> findByType(VehicleType type) {
                 <div id="p5-web" class="space-y-3">
                     <h3 class="text-base font-semibold text-zinc-900">5.4. Пакет ru.ifmo.is.web и представления (*.xhtml)</h3>
                     <ul class="list-disc pl-5 text-xs text-zinc-600 space-y-1">
-                        <li><code>VehicleBean.java</code>: управляет списком машин, выбранным объектом для редактирования/просмотра, логикой открытия диалогов (<code>openNew()</code>, <code>openEdit()</code>, <code>openView()</code>) и сохранением.</li>
+                        <li><code>VehicleBean.java</code>, <code>CoordinatesBean.java</code>, <code>OperationsBean.java</code>: <code>@Named @ViewScoped</code> контроллеры страниц, управляющие таблицами, диалогами (<code>openNew()</code>, <code>openEdit()</code>, <code>openView()</code>), сохранением и спецоперациями.</li>
+                        <li><code>UpdatesEndpoint.java</code>: Jakarta WebSocket-эндпоинт <code>@ServerEndpoint("/ws/updates")</code> со статическим потокобезопасным реестром активных сессий <code>ConcurrentHashMap.newKeySet()</code> и методом <code>onDataChanged(...)</code>.</li>
                         <li><code>Messages.java</code>: утилитный класс для вывода сообщений в <code>&lt;p:growl&gt;</code>. При ошибке дополнительно вызывает <code>FacesContext.getCurrentInstance().validationFailed()</code>, что предотвращает автоматическое закрытие модального окна в JavaScript (<code>if(!args.validationFailed) PF('dialog').hide()</code>).</li>
-                        <li><code>template.xhtml</code>: мастер-шаблон Facelets с меню навигации <code>&lt;p:menubar&gt;</code> и всплывающими сообщениями <code>&lt;p:growl&gt;</code>.</li>
+                        <li><code>template.xhtml</code>: мастер-шаблон Facelets с меню навигации <code>&lt;p:menubar&gt;</code>, уведомлениями <code>&lt;p:growl&gt;</code> и общей JS-функцией <code>connectUpdatesWs(handler)</code> с автопереподключением.</li>
+                        <li><code>index.xhtml</code> и <code>coordinates.xhtml</code>: используют <code>&lt;p:remoteCommand&gt;</code> для обновления только таблицы (<code>vehicleTable</code> / <code>coordinatesTable</code>) при получении сигнала по WebSocket.</li>
                     </ul>
                 </div>
             </section>
@@ -1003,7 +1035,7 @@ public List<Vehicle> findByType(VehicleType type) {
                             <li><strong>MVC (Model-View-Controller):</strong> Реализован средствами Jakarta Faces (JSF). View — XHTML-шаблоны с тегами PrimeFaces; Controller — <code>FacesServlet</code> в связке с бинами <code>VehicleBean</code>; Model — сущности <code>Vehicle</code>, <code>Coordinates</code> и состояние бинов.</li>
                             <li><strong>Repository / DAO:</strong> <code>VehicleRepository</code> скрывает специфику JPA и SQL-запросов от уровня бизнес-логики. Сервис не знает, как устроен <code>EntityManager</code> или вызов нативной функции.</li>
                             <li><strong>Inversion of Control (IoC) & Dependency Injection (DI):</strong> Инверсия управления. Программа не создает зависимости через <code>new</code>, их предоставляет CDI-контейнер через аннотацию <code>@Inject</code>.</li>
-                            <li><strong>Observer (Наблюдатель):</strong> Использован в <code>SchemaInitializer</code> через аннотацию <code>@Observes</code>. Класс подписывается на событие старта контекста приложения.</li>
+                            <li><strong>Observer (Наблюдатель):</strong> Использован через CDI <code>@Observes</code> в двух задачах: <code>SchemaInitializer</code> подписывается на старт приложения (<code>@Initialized</code>), а <code>UpdatesEndpoint</code> — на события изменения данных <code>DataChanged</code> после коммита транзакции (<code>TransactionPhase.AFTER_SUCCESS</code>) для рассылки по WebSocket.</li>
                             <li><strong>Front Controller:</strong> В JSF все HTTP-запросы сначала приходят в единую точку входа — сервлет <code>FacesServlet</code>, который оркеструет прохождение фаз жизненного цикла и вызывает бины.</li>
                         </ol>
                     </div>
@@ -1293,6 +1325,20 @@ asadmin deploy --force=true build/libs/lab1.war
                         <strong class="text-sm font-bold text-zinc-900 block">В: Что будет, если два пользователя одновременно попытаются удалить одни и те же координаты?</strong>
                         <p class="text-zinc-700">
                             <strong>О:</strong> Первый удалит успешно. Второй вызовет <code>CoordinatesService.delete(id)</code>, где метод <code>coordinates.find(id)</code> вернет <code>null</code>. Сервис выбросит понятное исключение <code>IllegalStateException("Координаты уже удалены")</code>, и пользователь увидит сообщение в UI вместо падения сервера с 500 ошибкой.
+                        </p>
+                    </div>
+
+                    <div class="p-3 rounded-lg border border-zinc-200 bg-white space-y-1.5">
+                        <strong class="text-sm font-bold text-zinc-900 block">В: Почему WebSocket-рассылка сделана через @Observes(during = TransactionPhase.AFTER_SUCCESS), а не прямым вызовом из сервиса?</strong>
+                        <p class="text-zinc-700">
+                            <strong>О:</strong> Метод сервиса выполняется под <code>@Transactional</code>, и реальный <code>COMMIT</code> в PostgreSQL происходит только при выходе из метода. Если отправить WebSocket-сообщение прямо внутри сервиса, другой клиент получит сигнал раньше коммита и вычитает старые данные (race condition). <code>TransactionPhase.AFTER_SUCCESS</code> гарантирует рассылку строго после успешной фиксации транзакции, а при откате (rollback) уведомление не отправится вовсе.
+                        </p>
+                    </div>
+
+                    <div class="p-3 rounded-lg border border-zinc-200 bg-white space-y-1.5">
+                        <strong class="text-sm font-bold text-zinc-900 block">В: Зачем при наличии WebSocket используется &lt;p:remoteCommand&gt;, а не ручная перерисовка DOM в JavaScript?</strong>
+                        <p class="text-zinc-700">
+                            <strong>О:</strong> В <code>p:dataTable</code> настроены серверная пагинация, сортировка, фильтры и форматирование дат. WebSocket используется как лёгкий сигнальный канал («данные изменились»), а <code>&lt;p:remoteCommand actionListener="#{vehicleBean.refresh}" update="vehicleTable"/&gt;</code> штатно пересчитывает таблицу на стороне JSF/PrimeFaces и присылает готовый фрагмент разметки только для таблицы, не трогая открытые диалоговые окна.
                         </p>
                     </div>
                 </div>

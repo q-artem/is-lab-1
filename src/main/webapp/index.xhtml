@@ -10,7 +10,15 @@
 <ui:define name="content">
 
     <h:form id="listForm">
-        <p:poll interval="3" listener="#{vehicleBean.refresh}" update="vehicleTable"/>
+        <p:remoteCommand name="wsRefreshVehicles" actionListener="#{vehicleBean.refresh}"
+                         process="@this" update="vehicleTable" global="false"/>
+        <h:outputScript>
+            $(function() {
+                connectUpdatesWs(function() {
+                    wsRefreshVehicles();
+                });
+            });
+        </h:outputScript>
 
         <p:toolbar>
             <p:toolbarGroup>

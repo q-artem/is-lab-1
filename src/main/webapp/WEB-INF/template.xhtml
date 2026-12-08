@@ -11,6 +11,31 @@
         .ui-panelgrid.ui-noborder td { border: none; }
         .ui-panel { margin-bottom: 1rem; }
     </style>
+    <h:outputScript>
+        function connectUpdatesWs(handler) {
+            var proto = window.location.protocol === 'https:' ? 'wss://' : 'ws://';
+            var url = proto + window.location.host + '#{request.contextPath}/ws/updates';
+            var ws = null;
+            var closing = false;
+            function connect() {
+                if (closing) return;
+                ws = new WebSocket(url);
+                ws.onmessage = function(event) {
+                    handler(event.data);
+                };
+                ws.onclose = function() {
+                    if (!closing) {
+                        setTimeout(connect, 2000);
+                    }
+                };
+            }
+            window.addEventListener('beforeunload', function() {
+                closing = true;
+                if (ws) ws.close();
+            });
+            connect();
+        }
+    </h:outputScript>
 </h:head>
 <h:body>
     <h:form id="menuForm">

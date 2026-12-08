@@ -10,7 +10,17 @@
 <ui:define name="content">
 
     <h:form id="listForm">
-        <p:poll interval="3" listener="#{coordinatesBean.refresh}" update="coordinatesTable"/>
+        <p:remoteCommand name="wsRefreshCoordinates" actionListener="#{coordinatesBean.refresh}"
+                         process="@this" update="coordinatesTable" global="false"/>
+        <h:outputScript>
+            $(function() {
+                connectUpdatesWs(function(topic) {
+                    if (topic === 'COORDINATES' || topic === 'ALL') {
+                        wsRefreshCoordinates();
+                    }
+                });
+            });
+        </h:outputScript>
 
         <p:toolbar>
             <p:toolbarGroup>

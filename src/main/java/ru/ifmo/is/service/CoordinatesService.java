@@ -1,6 +1,7 @@
 package ru.ifmo.is.service;
 
 import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.enterprise.event.Event;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
 import ru.ifmo.is.model.Coordinates;
@@ -19,6 +20,9 @@ public class CoordinatesService {
     @Inject
     private VehicleRepository vehicles;
 
+    @Inject
+    private Event<DataChanged> events;
+
     public List<Coordinates> findAll() {
         return coordinates.findAll();
     }
@@ -29,6 +33,7 @@ public class CoordinatesService {
 
     public void create(Coordinates c) {
         coordinates.persist(c);
+        events.fire(DataChanged.COORDINATES);
     }
 
     public void update(Coordinates c) {
@@ -36,6 +41,7 @@ public class CoordinatesService {
             throw new IllegalStateException("Координаты уже удалены другим пользователем");
         }
         coordinates.merge(c);
+        events.fire(DataChanged.COORDINATES);
     }
 
     public void delete(Long id) {
@@ -49,5 +55,6 @@ public class CoordinatesService {
                     "Нельзя удалить: координаты используются в " + used + " транспортных средствах");
         }
         coordinates.remove(c);
+        events.fire(DataChanged.COORDINATES);
     }
 }
