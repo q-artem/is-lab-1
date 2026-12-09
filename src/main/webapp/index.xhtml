@@ -29,7 +29,7 @@
             </p:toolbarGroup>
         </p:toolbar>
 
-        <p:dataTable id="vehicleTable" var="v" value="#{vehicleBean.vehicles}" rowKey="#{v.id}"
+        <p:dataTable id="vehicleTable" widgetVar="vehicleTable" var="v" value="#{vehicleBean.vehicles}" rowKey="#{v.id}"
                      paginator="true" rows="10" paginatorPosition="bottom"
                      emptyMessage="Объектов нет">
             <p:column headerText="ID" sortBy="#{v.id}" filterBy="#{v.id}" filterMatchMode="contains">
@@ -46,7 +46,14 @@
                     <f:convertDateTime type="localDateTime" pattern="dd.MM.yyyy HH:mm"/>
                 </h:outputText>
             </p:column>
-            <p:column headerText="Тип" sortBy="#{v.type}" filterBy="#{v.type}" filterMatchMode="contains">
+            <p:column headerText="Тип" sortBy="#{v.type}" filterBy="#{v.type}" filterMatchMode="exact">
+                <f:facet name="filter">
+                    <p:selectOneMenu onchange="PF('vehicleTable').filter()" filter="true" filterMatchMode="contains"
+                                     style="width: 100%; min-width: 0; box-sizing: border-box;">
+                        <f:selectItem itemLabel="Все" itemValue="#{null}" noSelectionOption="true"/>
+                        <f:selectItems value="#{vehicleBean.types}"/>
+                    </p:selectOneMenu>
+                </f:facet>
                 <h:outputText value="#{v.type}"/>
             </p:column>
             <p:column headerText="Мощность" sortBy="#{v.enginePower}">
@@ -64,7 +71,14 @@
             <p:column headerText="Расход" sortBy="#{v.fuelConsumption}">
                 <h:outputText value="#{v.fuelConsumption}"/>
             </p:column>
-            <p:column headerText="Топливо" sortBy="#{v.fuelType}" filterBy="#{v.fuelType}" filterMatchMode="contains">
+            <p:column headerText="Топливо" sortBy="#{v.fuelType}" filterBy="#{v.fuelType}" filterMatchMode="exact">
+                <f:facet name="filter">
+                    <p:selectOneMenu onchange="PF('vehicleTable').filter()" filter="true" filterMatchMode="contains"
+                                     style="width: 100%; min-width: 0; box-sizing: border-box;">
+                        <f:selectItem itemLabel="Все" itemValue="#{null}" noSelectionOption="true"/>
+                        <f:selectItems value="#{vehicleBean.fuelTypes}"/>
+                    </p:selectOneMenu>
+                </f:facet>
                 <h:outputText value="#{v.fuelType}"/>
             </p:column>
             <p:column headerText="Действия" styleClass="actions" style="width: 9rem">
@@ -92,8 +106,8 @@
 
     <h:form id="vehicleForm">
         <p:dialog header="Транспортное средство" widgetVar="vehicleDialog" modal="true"
-                  resizable="false" closeOnEscape="true" width="600">
-            <p:outputPanel id="vehicleContent">
+                  resizable="false" closeOnEscape="true" width="680" fitViewport="true">
+            <p:outputPanel id="vehicleContent" style="scroll-behavior: auto;">
                 <p:panelGrid columns="3" styleClass="ui-noborder">
                     <p:outputLabel for="name" value="Название"/>
                     <p:inputText id="name" value="#{vehicleBean.selected.name}" label="Название"/>

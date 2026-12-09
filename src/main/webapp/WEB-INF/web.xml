@@ -34,7 +34,7 @@
     <data-source>
         <name>java:app/jdbc/studs</name>
         <class-name>org.postgresql.ds.PGSimpleDataSource</class-name>
-        <server-name>localhost</server-name>
+        <server-name>pg</server-name>
         <port-number>5432</port-number>
         <database-name>studs</database-name>
         <user>s467205</user>

@@ -10,6 +10,16 @@
         .actions .ui-button { margin-right: .25rem; }
         .ui-panelgrid.ui-noborder td { border: none; }
         .ui-panel { margin-bottom: 1rem; }
+        .ui-dialog { max-width: 95vw; }
+        .ui-dialog .ui-dialog-content { max-height: 75vh; overflow-y: auto; }
+        .ui-dialog .ui-panelgrid { width: 100%; }
+        .ui-dialog .ui-panelgrid-cell { min-width: 0; }
+        .ui-dialog .ui-inputfield,
+        .ui-dialog .ui-selectonemenu {
+            width: 100% !important;
+            min-width: 0 !important;
+            box-sizing: border-box;
+        }
     </style>
     <h:outputScript>
         function connectUpdatesWs(handler) {
