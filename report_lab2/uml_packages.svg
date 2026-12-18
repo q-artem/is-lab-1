@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="580" viewBox="0 0 1040 580">
+<defs>
+  <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+    <path d="M0,0 L8,4 L0,8" fill="none" stroke="#64748b" stroke-width="1.2"/>
+  </marker>
+</defs>
+<rect width="100%" height="100%" fill="white"/>
+<g font-family="DejaVu Sans Mono, monospace">
+<path d="M 30,54 V 30 H 204.0 V 54 Z" fill="#f8e287" stroke="#534600" stroke-width="1.3"/>
+<text x="38" y="46" font-size="11" font-weight="bold" fill="#0f4c81">ru.ifmo.is.web</text>
+<rect x="30" y="54" width="290" height="176" fill="#f8fafc" stroke="#64748b" stroke-width="1.3"/>
+<text x="42" y="74" font-size="10.5" fill="#1e293b">- VehicleBean, CoordinatesBean</text>
+<text x="42" y="91" font-size="10.5" fill="#1e293b">- OperationsBean, ImportBean</text>
+<text x="42" y="108" font-size="10.5" fill="#1e293b">- AuthBean, AuthFilter</text>
+<text x="42" y="125" font-size="10.5" fill="#1e293b">- UpdatesEndpoint (WebSocket)</text>
+<text x="42" y="142" font-size="10.5" fill="#1e293b">- Messages</text>
+<path d="M 375,54 V 30 H 549.0 V 54 Z" fill="#f8e287" stroke="#534600" stroke-width="1.3"/>
+<text x="383" y="46" font-size="11" font-weight="bold" fill="#0f4c81">ru.ifmo.is.service</text>
+<rect x="375" y="54" width="290" height="176" fill="#f8fafc" stroke="#64748b" stroke-width="1.3"/>
+<text x="387" y="74" font-size="10.5" fill="#1e293b">- VehicleService, CoordinatesService</text>
+<text x="387" y="91" font-size="10.5" fill="#1e293b">- ImportService, ImportHistoryService</text>
+<text x="387" y="108" font-size="10.5" fill="#1e293b">- ImportParser (YAML / CSV)</text>
+<text x="387" y="125" font-size="10.5" fill="#1e293b">- AuthService, PasswordUtil</text>
+<text x="387" y="142" font-size="10.5" fill="#1e293b">- TxExecutor (SERIALIZABLE), DataChanged</text>
+<path d="M 720,54 V 30 H 894.0 V 54 Z" fill="#c5ecce" stroke="#2c4e38" stroke-width="1.3"/>
+<text x="728" y="46" font-size="11" font-weight="bold" fill="#0f4c81">ru.ifmo.is.repository</text>
+<rect x="720" y="54" width="290" height="176" fill="#f8fafc" stroke="#64748b" stroke-width="1.3"/>
+<text x="732" y="74" font-size="10.5" fill="#1e293b">- VehicleRepository</text>
+<text x="732" y="91" font-size="10.5" fill="#1e293b">- CoordinatesRepository</text>
+<text x="732" y="108" font-size="10.5" fill="#1e293b">- ImportOperationRepository</text>
+<text x="732" y="125" font-size="10.5" fill="#1e293b">- UserRepository</text>
+<path d="M 375,319 V 295 H 549.0 V 319 Z" fill="#c5ecce" stroke="#2c4e38" stroke-width="1.3"/>
+<text x="383" y="311" font-size="11" font-weight="bold" fill="#0f4c81">ru.ifmo.is.model</text>
+<rect x="375" y="319" width="290" height="186" fill="#f8fafc" stroke="#64748b" stroke-width="1.3"/>
+<text x="387" y="339" font-size="10.5" fill="#1e293b">- Vehicle (@Version)</text>
+<text x="387" y="356" font-size="10.5" fill="#1e293b">- Coordinates (@Version)</text>
+<text x="387" y="373" font-size="10.5" fill="#1e293b">- ImportOperation, ImportStatus</text>
+<text x="387" y="390" font-size="10.5" fill="#1e293b">- AppUser, Role</text>
+<text x="387" y="407" font-size="10.5" fill="#1e293b">- VehicleType, FuelType</text>
+<path d="M 30,319 V 295 H 204.0 V 319 Z" fill="#f8e287" stroke="#534600" stroke-width="1.3"/>
+<text x="38" y="311" font-size="11" font-weight="bold" fill="#0f4c81">ru.ifmo.is.config</text>
+<rect x="30" y="319" width="290" height="106" fill="#f8fafc" stroke="#64748b" stroke-width="1.3"/>
+<text x="42" y="339" font-size="10.5" fill="#1e293b">- SchemaInitializer</text>
+<text x="42" y="356" font-size="10.5" fill="#1e293b">- (applies schema.sql at startup)</text>
+<rect x="720" y="305" width="290" height="165" fill="#c5ecce" stroke="#2c4e38" stroke-width="1.3"/>
+<text x="865" y="335" font-size="13" font-weight="bold" fill="#2c4e38" text-anchor="middle">PostgreSQL Database</text>
+<path d="M 735,347 h 260" stroke="#2c4e38" stroke-width="0.8"/>
+<text x="735" y="369" font-size="10.5" fill="#1e293b">• vehicle, coordinates</text>
+<text x="735" y="389" font-size="10.5" fill="#1e293b">• app_user, import_operation</text>
+<text x="735" y="409" font-size="10.5" fill="#1e293b">• non-unique indexes (name, xy)</text>
+<text x="735" y="429" font-size="10.5" fill="#1e293b">• 5 PL/pgSQL / SQL functions</text>
+<text x="735" y="449" font-size="10.5" fill="#1e293b">• SERIALIZABLE SSI</text>
+<path d="M320,110 L375,110" stroke="#64748b" stroke-width="1.2" fill="none" stroke-dasharray="6,4" marker-end="url(#arrow)"/><text x="347.5" y="106.0" font-size="9.5" fill="#4b4739" text-anchor="middle">calls</text>
+<path d="M665,110 L720,110" stroke="#64748b" stroke-width="1.2" fill="none" stroke-dasharray="6,4" marker-end="url(#arrow)"/><text x="692.5" y="106.0" font-size="9.5" fill="#4b4739" text-anchor="middle">calls</text>
+<path d="M865,230 L865,305" stroke="#64748b" stroke-width="1.2" fill="none" marker-end="url(#arrow)"/><text x="865.0" y="263.5" font-size="9.5" fill="#4b4739" text-anchor="middle">JDBC / SQL</text>
+<path d="M520,230 L520,295" stroke="#64748b" stroke-width="1.2" fill="none" stroke-dasharray="6,4" marker-end="url(#arrow)"/><text x="520.0" y="258.5" font-size="9.5" fill="#4b4739" text-anchor="middle">uses</text>
+<path d="M780,230 L780,265 L580,265 L580,295" stroke="#64748b" stroke-width="1.2" fill="none" stroke-dasharray="6,4" marker-end="url(#arrow)"/><text x="780.0" y="243.5" font-size="9.5" fill="#4b4739" text-anchor="middle">persists</text>
+<path d="M175,425 L175,535 L865,535 L865,470" stroke="#64748b" stroke-width="1.2" fill="none" stroke-dasharray="6,4" marker-end="url(#arrow)"/><text x="175.0" y="476.0" font-size="9.5" fill="#4b4739" text-anchor="middle">applies schema.sql</text>
+</g></svg>
