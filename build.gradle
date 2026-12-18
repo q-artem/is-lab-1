@@ -19,13 +19,25 @@ dependencies {
     compileOnly 'jakarta.platform:jakarta.jakartaee-api:10.0.0'
     implementation 'org.primefaces:primefaces:14.0.0:jakarta'
     implementation 'org.postgresql:postgresql:42.7.4'
+    implementation 'org.yaml:snakeyaml:2.3'
+    implementation 'org.apache.commons:commons-csv:1.12.0'
 
     compileOnly 'org.projectlombok:lombok:1.18.48'
     annotationProcessor 'org.projectlombok:lombok:1.18.48'
+
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.11.4'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+    testImplementation 'jakarta.platform:jakarta.jakartaee-api:10.0.0'
+    testImplementation 'org.hibernate.validator:hibernate-validator:8.0.1.Final'
+    testImplementation 'org.glassfish.expressly:expressly:5.0.0'
+}
+
+test {
+    useJUnitPlatform()
 }
 
 war {
-    archiveFileName = 'lab1.war'
+    archiveFileName = 'lab2.war'
     from('src/main/media') {
         into('media')
     }

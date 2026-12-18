@@ -35,6 +35,21 @@ public class VehicleRepository {
         em.remove(em.contains(vehicle) ? vehicle : em.merge(vehicle));
     }
 
+    public boolean existsByNameIgnoreCase(String name, Integer excludeId) {
+        if (name == null) {
+            return false;
+        }
+        String normalized = name.trim().toLowerCase();
+        String jpql = excludeId == null
+                ? "SELECT COUNT(v) FROM Vehicle v WHERE LOWER(TRIM(v.name)) = :name"
+                : "SELECT COUNT(v) FROM Vehicle v WHERE LOWER(TRIM(v.name)) = :name AND v.id <> :id";
+        var query = em.createQuery(jpql, Long.class).setParameter("name", normalized);
+        if (excludeId != null) {
+            query.setParameter("id", excludeId);
+        }
+        return query.getSingleResult() > 0;
+    }
+
     public long countByCoordinates(Long coordinatesId) {
         return em.createQuery("SELECT COUNT(v) FROM Vehicle v WHERE v.coordinates.id = :id", Long.class)
                 .setParameter("id", coordinatesId)

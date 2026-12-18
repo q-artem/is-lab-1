@@ -1,0 +1,89 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="jakarta.faces.html"
+                xmlns:f="jakarta.faces.core"
+                xmlns:ui="jakarta.faces.facelets"
+                xmlns:p="http://primefaces.org/ui"
+                template="/WEB-INF/template.xhtml">
+
+<ui:define name="title">Импорт и история</ui:define>
+
+<ui:define name="content">
+
+    <p:panel header="Массовый импорт транспортных средств (YAML / CSV)">
+        <h:form id="importForm" enctype="multipart/form-data">
+            <div style="display: flex; flex-wrap: wrap; gap: .75rem; align-items: center;">
+                <p:fileUpload id="file" value="#{importBean.file}" mode="simple" skinSimple="true"
+                              label="Выбрать файл" accept=".yaml,.yml,.csv"/>
+                <p:commandButton id="uploadBtn" value="Импортировать" icon="pi pi-upload"
+                                 action="#{importBean.upload}" ajax="false"/>
+            </div>
+        </h:form>
+
+        <p:accordionPanel activeIndex="-1" style="margin-top: .75rem;">
+            <p:tab title="Примеры форматов (YAML и CSV)">
+                <p><b>YAML (.yaml / .yml):</b></p>
+                <pre style="background: #f6f6f6; padding: .5rem; overflow-x: auto;">- name: "УАЗ Патриот"
+  coordinates:
+    x: 45.2
+    y: 39
+  type: CAR
+  enginePower: 150
+  numberOfWheels: 4
+  capacity: 5.0
+  distanceTravelled: 42000
+  fuelConsumption: 14
+  fuelType: KEROSENE</pre>
+                <p><b>CSV (.csv):</b></p>
+                <pre style="background: #f6f6f6; padding: .5rem; overflow-x: auto;">name,x,y,type,enginePower,numberOfWheels,capacity,distanceTravelled,fuelConsumption,fuelType
+УАЗ Патриот,45.2,39,CAR,150,4,5.0,42000,14,KEROSENE</pre>
+            </p:tab>
+        </p:accordionPanel>
+    </p:panel>
+
+    <h:form id="historyForm">
+        <p:remoteCommand name="wsRefreshHistory" actionListener="#{importBean.refresh}"
+                         process="@this" update="historyTable" global="false"/>
+        <h:outputScript>
+            $(function() {
+                connectUpdatesWs(function(topic) {
+                    if (topic === 'IMPORTS' || topic === 'ALL') {
+                        wsRefreshHistory();
+                    }
+                });
+            });
+        </h:outputScript>
+
+        <p:panel header="#{authBean.admin ? 'История импорта (все пользователи)' : 'История импорта (мои операции)'}">
+            <p:dataTable id="historyTable" var="op" value="#{importBean.history}" rowKey="#{op.id}"
+                         paginator="true" rows="10" paginatorPosition="bottom"
+                         emptyMessage="Операций импорта ещё не было">
+                <p:column headerText="ID" sortBy="#{op.id}" style="width: 5rem;">
+                    <h:outputText value="#{op.id}"/>
+                </p:column>
+                <p:column headerText="Статус" sortBy="#{op.status}" style="width: 8rem;">
+                    <p:tag value="#{op.status}"
+                           severity="#{op.status == 'SUCCESS' ? 'success' : 'danger'}"/>
+                </p:column>
+                <p:column headerText="Пользователь" sortBy="#{op.user.username}">
+                    <h:outputText value="#{op.user.username}"/>
+                </p:column>
+                <p:column headerText="Добавлено объектов" sortBy="#{op.addedCount}" style="width: 11rem;">
+                    <h:outputText value="#{op.status == 'SUCCESS' ? op.addedCount : '—'}"/>
+                </p:column>
+                <p:column headerText="Файл" sortBy="#{op.fileName}">
+                    <h:outputText value="#{op.fileName}"/>
+                </p:column>
+                <p:column headerText="Дата" sortBy="#{op.createdAt}">
+                    <h:outputText value="#{op.createdAt}">
+                        <f:convertDateTime type="localDateTime" pattern="dd.MM.yyyy HH:mm:ss"/>
+                    </h:outputText>
+                </p:column>
+                <p:column headerText="Детали">
+                    <h:outputText value="#{op.errorMessage}"/>
+                </p:column>
+            </p:dataTable>
+        </p:panel>
+    </h:form>
+
+</ui:define>
+</ui:composition>

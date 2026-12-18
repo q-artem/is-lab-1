@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="jakarta.faces.html"
+      xmlns:p="http://primefaces.org/ui">
+<h:head>
+    <title>Вход в систему — Лабораторная работа 2</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            margin: 0;
+            padding: 2rem 1rem;
+            background: #f5f7fa;
+        }
+        .auth-wrap {
+            max-width: 820px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.25rem;
+        }
+        .auth-hint {
+            max-width: 820px;
+            margin: 1rem auto 0;
+        }
+        .ui-panelgrid.ui-noborder td { border: none; }
+        .ui-inputfield { width: 100%; box-sizing: border-box; }
+        @media (max-width: 720px) {
+            .auth-wrap { grid-template-columns: 1fr; }
+        }
+    </style>
+</h:head>
+<h:body>
+    <p:growl id="growl" showDetail="false" life="5000">
+        <p:autoUpdate/>
+    </p:growl>
+
+    <div class="auth-wrap">
+        <p:panel header="Вход в систему">
+            <h:form id="loginForm">
+                <p:panelGrid columns="2" styleClass="ui-noborder" style="width: 100%">
+                    <p:outputLabel for="username" value="Логин"/>
+                    <p:inputText id="username" value="#{authBean.username}" required="true"
+                                 requiredMessage="Введите логин"/>
+
+                    <p:outputLabel for="password" value="Пароль"/>
+                    <p:password id="password" value="#{authBean.password}" feedback="false"
+                                required="true" requiredMessage="Введите пароль"/>
+                </p:panelGrid>
+                <div style="margin-top: .75rem;">
+                    <p:commandButton id="loginBtn" value="Войти" icon="pi pi-sign-in"
+                                     action="#{authBean.login}" ajax="false"/>
+                </div>
+            </h:form>
+        </p:panel>
+
+        <p:panel header="Регистрация (роль USER)">
+            <h:form id="registerForm">
+                <p:panelGrid columns="2" styleClass="ui-noborder" style="width: 100%">
+                    <p:outputLabel for="regUsername" value="Логин"/>
+                    <p:inputText id="regUsername" value="#{authBean.regUsername}" required="true"
+                                 requiredMessage="Введите логин"/>
+
+                    <p:outputLabel for="regPassword" value="Пароль"/>
+                    <p:password id="regPassword" value="#{authBean.regPassword}" feedback="false"
+                                required="true" requiredMessage="Введите пароль"/>
+                </p:panelGrid>
+                <div style="margin-top: .75rem;">
+                    <p:commandButton id="registerBtn" value="Зарегистрироваться" icon="pi pi-user-plus"
+                                     action="#{authBean.register}" ajax="false"
+                                     styleClass="ui-button-secondary"/>
+                </div>
+            </h:form>
+        </p:panel>
+    </div>
+
+    <div class="auth-hint">
+        <p:panel header="Тестовые учётные записи">
+            <p style="margin: 0;">
+                Администраторы: <code>admin / admin</code>, <code>admin2 / admin2</code><br/>
+                Пользователи: <code>user1 / user1</code>, <code>user2 / user2</code>
+            </p>
+        </p:panel>
+    </div>
+</h:body>
+</html>

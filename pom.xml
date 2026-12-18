@@ -5,7 +5,7 @@
     <modelVersion>4.0.0</modelVersion>
 
     <groupId>ru.ifmo.is</groupId>
-    <artifactId>lab1</artifactId>
+    <artifactId>lab2</artifactId>
     <version>1.0</version>
     <packaging>war</packaging>
 
@@ -34,6 +34,16 @@
             <version>42.7.4</version>
         </dependency>
         <dependency>
+            <groupId>org.yaml</groupId>
+            <artifactId>snakeyaml</artifactId>
+            <version>2.3</version>
+        </dependency>
+        <dependency>
+            <groupId>org.apache.commons</groupId>
+            <artifactId>commons-csv</artifactId>
+            <version>1.12.0</version>
+        </dependency>
+        <dependency>
             <groupId>org.projectlombok</groupId>
             <artifactId>lombok</artifactId>
             <version>${lombok.version}</version>
@@ -42,7 +52,7 @@
     </dependencies>
 
     <build>
-        <finalName>lab1</finalName>
+        <finalName>lab2</finalName>
         <plugins>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>

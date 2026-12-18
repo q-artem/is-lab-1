@@ -8,6 +8,8 @@
         <jta-data-source>java:app/jdbc/studs</jta-data-source>
         <class>ru.ifmo.is.model.Vehicle</class>
         <class>ru.ifmo.is.model.Coordinates</class>
+        <class>ru.ifmo.is.model.AppUser</class>
+        <class>ru.ifmo.is.model.ImportOperation</class>
         <exclude-unlisted-classes>true</exclude-unlisted-classes>
         <shared-cache-mode>NONE</shared-cache-mode>
         <properties>

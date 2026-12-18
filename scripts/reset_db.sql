@@ -1,7 +1,14 @@
 -- Полная очистка таблиц (сброс автоинкремента ID на 1) и заполнение тестовыми данными
 BEGIN;
 
-TRUNCATE TABLE vehicle, coordinates RESTART IDENTITY CASCADE;
+TRUNCATE TABLE import_operation, vehicle, coordinates RESTART IDENTITY CASCADE;
+
+INSERT INTO app_user (username, password_hash, role) VALUES
+    ('admin',  '8c6976e5b5410415bde908bd4dee15dfb167a9c873fc4bb8a81f6f2ab448a918', 'ADMIN'),
+    ('admin2', '1c142b2d01aa34e9a36bde480645a57fd69e14155dacfab5a3f9257b77fdc8d8', 'ADMIN'),
+    ('user1',  '0a041b9462caa4a31bac3567e0b6e6fd9100787db2ab433d96f6d178cabfce90', 'USER'),
+    ('user2',  '6025d18fe48abd45168528f18a82e265dd98d421a7084aa09f61b341703901a3', 'USER')
+ON CONFLICT (username) DO NOTHING;
 
 INSERT INTO coordinates (x, y) VALUES
     (53.5, 49),     -- 1: Тольятти (гараж Нивы)

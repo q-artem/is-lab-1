@@ -13,7 +13,6 @@ import ru.ifmo.is.repository.VehicleRepository;
 import java.util.List;
 
 @ApplicationScoped
-@Transactional
 public class VehicleService {
 
     @Inject
@@ -25,71 +24,104 @@ public class VehicleService {
     @Inject
     private Event<DataChanged> events;
 
+    @Inject
+    private TxExecutor tx;
+
+    @Transactional(Transactional.TxType.SUPPORTS)
     public List<Vehicle> findAll() {
         return vehicles.findAll();
     }
 
+    @Transactional(Transactional.TxType.SUPPORTS)
     public Vehicle find(Integer id) {
         return vehicles.find(id);
     }
 
     public void create(Vehicle vehicle, Long coordinatesId, Coordinates newCoordinates) {
-        vehicle.setCoordinates(resolveCoordinates(coordinatesId, newCoordinates));
-        vehicles.persist(vehicle);
-        events.fire(newCoordinates != null ? DataChanged.ALL : DataChanged.VEHICLES);
+        tx.runSerializableVoid(() -> {
+            ensureUniqueName(vehicle.getName(), null);
+            boolean createdCoords = resolveAndAttachCoordinates(vehicle, coordinatesId, newCoordinates);
+            vehicles.persist(vehicle);
+            events.fire(createdCoords ? DataChanged.ALL : DataChanged.VEHICLES);
+        });
     }
 
     public void update(Vehicle vehicle, Long coordinatesId, Coordinates newCoordinates) {
-        if (vehicles.find(vehicle.getId()) == null) {
-            throw new IllegalStateException("Объект уже удалён другим пользователем");
-        }
-        vehicle.setCoordinates(resolveCoordinates(coordinatesId, newCoordinates));
-        vehicles.merge(vehicle);
-        events.fire(newCoordinates != null ? DataChanged.ALL : DataChanged.VEHICLES);
+        tx.runSerializableVoid(() -> {
+            if (vehicles.find(vehicle.getId()) == null) {
+                throw new IllegalStateException("Объект уже удалён другим пользователем");
+            }
+            ensureUniqueName(vehicle.getName(), vehicle.getId());
+            boolean createdCoords = resolveAndAttachCoordinates(vehicle, coordinatesId, newCoordinates);
+            vehicles.merge(vehicle);
+            events.fire(createdCoords ? DataChanged.ALL : DataChanged.VEHICLES);
+        });
     }
 
     public void delete(Integer id) {
-        Vehicle vehicle = vehicles.find(id);
-        if (vehicle == null) {
-            throw new IllegalStateException("Объект уже удалён");
-        }
-        vehicles.remove(vehicle);
-        events.fire(DataChanged.VEHICLES);
+        tx.runSerializableVoid(() -> {
+            Vehicle vehicle = vehicles.find(id);
+            if (vehicle == null) {
+                throw new IllegalStateException("Объект уже удалён");
+            }
+            vehicles.remove(vehicle);
+            events.fire(DataChanged.VEHICLES);
+        });
     }
 
     public int deleteByFuelConsumption(long value) {
-        int deleted = vehicles.deleteByFuelConsumption(value);
-        if (deleted > 0) {
-            events.fire(DataChanged.VEHICLES);
-        }
-        return deleted;
+        return tx.runSerializable(() -> {
+            int deleted = vehicles.deleteByFuelConsumption(value);
+            if (deleted > 0) {
+                events.fire(DataChanged.VEHICLES);
+            }
+            return deleted;
+        });
     }
 
+    @Transactional(Transactional.TxType.SUPPORTS)
     public long countFuelConsumptionGreaterThan(long value) {
         return vehicles.countFuelConsumptionGreaterThan(value);
     }
 
+    @Transactional(Transactional.TxType.SUPPORTS)
     public List<Vehicle> findFuelConsumptionGreaterThan(long value) {
         return vehicles.findFuelConsumptionGreaterThan(value);
     }
 
+    @Transactional(Transactional.TxType.SUPPORTS)
     public List<Vehicle> findByType(VehicleType type) {
         return vehicles.findByType(type);
     }
 
+    @Transactional(Transactional.TxType.SUPPORTS)
     public List<Vehicle> findByWheelsBetween(long min, long max) {
         return vehicles.findByWheelsBetween(min, max);
     }
 
-    private Coordinates resolveCoordinates(Long id, Coordinates fresh) {
+    private void ensureUniqueName(String name, Integer excludeId) {
+        if (vehicles.existsByNameIgnoreCase(name, excludeId)) {
+            throw new IllegalStateException(
+                    "Транспортное средство с названием '" + name.trim() + "' уже существует");
+        }
+    }
+
+    private boolean resolveAndAttachCoordinates(Vehicle vehicle, Long id, Coordinates fresh) {
         if (fresh != null) {
+            Coordinates existing = coordinates.findByXY(fresh.getX(), fresh.getY(), null);
+            if (existing != null) {
+                vehicle.setCoordinates(existing);
+                return false;
+            }
             coordinates.persist(fresh);
-            return fresh;
+            vehicle.setCoordinates(fresh);
+            return true;
         }
         Coordinates existing = coordinates.find(id);
         if (existing == null) {
             throw new IllegalStateException("Выбранные координаты не найдены");
         }
-        return existing;
+        vehicle.setCoordinates(existing);
+        return false;
     }
 }

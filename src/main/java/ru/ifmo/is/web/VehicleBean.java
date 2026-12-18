@@ -61,6 +61,7 @@ public class VehicleBean implements Serializable {
     }
 
     public void openNew() {
+        coordinatesList = coordinatesService.findAll();
         selected = new Vehicle();
         coordinatesId = null;
         newCoords = new Coordinates();
@@ -68,6 +69,7 @@ public class VehicleBean implements Serializable {
     }
 
     public void openEdit(Vehicle vehicle) {
+        coordinatesList = coordinatesService.findAll();
         Vehicle fresh = vehicleService.find(vehicle.getId());
         if (fresh == null) {
             Messages.error("Объект уже удалён");

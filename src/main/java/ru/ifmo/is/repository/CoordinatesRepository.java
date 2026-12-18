@@ -32,4 +32,22 @@ public class CoordinatesRepository {
     public void remove(Coordinates coordinates) {
         em.remove(em.contains(coordinates) ? coordinates : em.merge(coordinates));
     }
+
+    public Coordinates findByXY(Float x, Long y, Long excludeId) {
+        if (x == null || y == null) {
+            return null;
+        }
+        String jpql = excludeId == null
+                ? "SELECT c FROM Coordinates c WHERE c.x = :x AND c.y = :y ORDER BY c.id"
+                : "SELECT c FROM Coordinates c WHERE c.x = :x AND c.y = :y AND c.id <> :id ORDER BY c.id";
+        var query = em.createQuery(jpql, Coordinates.class)
+                .setParameter("x", x)
+                .setParameter("y", y)
+                .setMaxResults(1);
+        if (excludeId != null) {
+            query.setParameter("id", excludeId);
+        }
+        List<Coordinates> list = query.getResultList();
+        return list.isEmpty() ? null : list.get(0);
+    }
 }

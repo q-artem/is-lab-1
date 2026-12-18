@@ -1,8 +1,13 @@
 CREATE TABLE IF NOT EXISTS coordinates (
-    id BIGSERIAL PRIMARY KEY,
-    x  REAL   NOT NULL CHECK (x > -340),
-    y  BIGINT NOT NULL CHECK (y > -535)
+    id      BIGSERIAL PRIMARY KEY,
+    x       REAL   NOT NULL CHECK (x > -340),
+    y       BIGINT NOT NULL CHECK (y > -535),
+    version BIGINT NOT NULL DEFAULT 0
 );
+
+ALTER TABLE coordinates ADD COLUMN IF NOT EXISTS version BIGINT NOT NULL DEFAULT 0;
+
+CREATE INDEX IF NOT EXISTS idx_coordinates_xy ON coordinates (x, y);
 
 CREATE TABLE IF NOT EXISTS vehicle (
     id                 SERIAL PRIMARY KEY,
@@ -15,8 +20,39 @@ CREATE TABLE IF NOT EXISTS vehicle (
     capacity           DOUBLE PRECISION NOT NULL CHECK (capacity > 0),
     distance_travelled INTEGER          NOT NULL CHECK (distance_travelled > 0),
     fuel_consumption   BIGINT           NOT NULL CHECK (fuel_consumption > 0),
-    fuel_type          VARCHAR(32)      CHECK (fuel_type IN ('KEROSENE', 'ELECTRICITY', 'MANPOWER', 'PLASMA'))
+    fuel_type          VARCHAR(32)      CHECK (fuel_type IN ('KEROSENE', 'ELECTRICITY', 'MANPOWER', 'PLASMA')),
+    version            BIGINT           NOT NULL DEFAULT 0
 );
+
+ALTER TABLE vehicle ADD COLUMN IF NOT EXISTS version BIGINT NOT NULL DEFAULT 0;
+
+CREATE INDEX IF NOT EXISTS idx_vehicle_name_lower ON vehicle (lower(btrim(name)));
+
+CREATE TABLE IF NOT EXISTS app_user (
+    id            BIGSERIAL PRIMARY KEY,
+    username      VARCHAR(64) NOT NULL UNIQUE,
+    password_hash VARCHAR(64) NOT NULL,
+    role          VARCHAR(16) NOT NULL CHECK (role IN ('USER', 'ADMIN'))
+);
+
+INSERT INTO app_user (username, password_hash, role) VALUES
+    ('admin',  '8c6976e5b5410415bde908bd4dee15dfb167a9c873fc4bb8a81f6f2ab448a918', 'ADMIN'),
+    ('admin2', '1c142b2d01aa34e9a36bde480645a57fd69e14155dacfab5a3f9257b77fdc8d8', 'ADMIN'),
+    ('user1',  '0a041b9462caa4a31bac3567e0b6e6fd9100787db2ab433d96f6d178cabfce90', 'USER'),
+    ('user2',  '6025d18fe48abd45168528f18a82e265dd98d421a7084aa09f61b341703901a3', 'USER')
+ON CONFLICT (username) DO NOTHING;
+
+CREATE TABLE IF NOT EXISTS import_operation (
+    id            BIGSERIAL PRIMARY KEY,
+    status        VARCHAR(16)  NOT NULL CHECK (status IN ('SUCCESS', 'FAILED')),
+    user_id       BIGINT       NOT NULL REFERENCES app_user (id),
+    added_count   INTEGER,
+    file_name     VARCHAR(255) NOT NULL,
+    error_message TEXT,
+    created_at    TIMESTAMP    NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_import_operation_user ON import_operation (user_id, id DESC);
 
 CREATE OR REPLACE FUNCTION delete_vehicles_by_fuel_consumption(fc BIGINT) RETURNS INTEGER AS $$
 DECLARE

@@ -14,15 +14,17 @@
                          process="@this" update="vehicleTable" global="false"/>
         <h:outputScript>
             $(function() {
-                connectUpdatesWs(function() {
-                    wsRefreshVehicles();
+                connectUpdatesWs(function(topic) {
+                    if (topic === 'VEHICLES' || topic === 'ALL') {
+                        wsRefreshVehicles();
+                    }
                 });
             });
         </h:outputScript>
 
         <p:toolbar>
             <p:toolbarGroup>
-                <p:commandButton value="Создать" icon="pi pi-plus"
+                <p:commandButton id="createBtn" value="Создать" icon="pi pi-plus"
                                  actionListener="#{vehicleBean.openNew}"
                                  update=":vehicleForm:vehicleContent"
                                  oncomplete="PF('vehicleDialog').show()"/>
@@ -82,15 +84,15 @@
                 <h:outputText value="#{v.fuelType}"/>
             </p:column>
             <p:column headerText="Действия" styleClass="actions" style="width: 9rem">
-                <p:commandButton icon="pi pi-eye" title="Просмотр"
+                <p:commandButton id="viewBtn" icon="pi pi-eye" title="Просмотр"
                                  actionListener="#{vehicleBean.openView(v)}"
                                  update=":viewForm:viewContent"
                                  oncomplete="if(!args.validationFailed) PF('viewDialog').show()"/>
-                <p:commandButton icon="pi pi-pencil" title="Изменить"
+                <p:commandButton id="editBtn" icon="pi pi-pencil" title="Изменить"
                                  actionListener="#{vehicleBean.openEdit(v)}"
                                  update=":vehicleForm:vehicleContent"
                                  oncomplete="if(!args.validationFailed) PF('vehicleDialog').show()"/>
-                <p:commandButton icon="pi pi-trash" title="Удалить"
+                <p:commandButton id="deleteBtn" icon="pi pi-trash" title="Удалить"
                                  actionListener="#{vehicleBean.delete(v)}"
                                  update="vehicleTable">
                     <p:confirm header="Удаление" message="Удалить объект №#{v.id}?" icon="pi pi-exclamation-triangle"/>
@@ -190,7 +192,7 @@
             </div>
 
             <f:facet name="footer">
-                <p:commandButton value="Сохранить" icon="pi pi-check"
+                <p:commandButton id="saveBtn" value="Сохранить" icon="pi pi-check"
                                  action="#{vehicleBean.save}"
                                  update="vehicleContent :listForm:vehicleTable"
                                  oncomplete="if(!args.validationFailed) PF('vehicleDialog').hide()"/>

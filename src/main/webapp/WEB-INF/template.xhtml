@@ -1,10 +1,11 @@
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml"
       xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
       xmlns:ui="jakarta.faces.facelets"
       xmlns:p="http://primefaces.org/ui">
 <h:head>
-    <title><ui:insert name="title">Лабораторная работа 1</ui:insert></title>
+    <title><ui:insert name="title">Лабораторная работа 2</ui:insert></title>
     <style>
         .content { padding: 1rem; }
         .actions .ui-button { margin-right: .25rem; }
@@ -83,6 +84,15 @@
             <p:menuitem value="Транспортные средства" outcome="/index" icon="pi pi-car"/>
             <p:menuitem value="Координаты" outcome="/coordinates" icon="pi pi-map-marker"/>
             <p:menuitem value="Спецоперации" outcome="/operations" icon="pi pi-cog"/>
+            <p:menuitem value="Импорт и история" outcome="/import" icon="pi pi-upload"/>
+            <f:facet name="options">
+                <h:panelGroup rendered="#{authBean.loggedIn}" style="display: inline-flex; align-items: center; gap: .6rem;">
+                    <h:outputText value="#{authBean.currentUser.username} (#{authBean.currentUser.role})"/>
+                    <p:commandButton id="logoutBtn" value="Выйти" icon="pi pi-sign-out"
+                                     action="#{authBean.logout}" ajax="false"
+                                     styleClass="ui-button-secondary ui-button-flat"/>
+                </h:panelGroup>
+            </f:facet>
         </p:menubar>
     </h:form>
 
