@@ -16,7 +16,7 @@ public class VehicleRepository {
     private EntityManager em;
 
     public List<Vehicle> findAll() {
-        return em.createQuery("SELECT v FROM Vehicle v ORDER BY v.id", Vehicle.class).getResultList();
+        return em.createQuery("SELECT v FROM Vehicle v ORDER BY v.id DESC", Vehicle.class).getResultList();
     }
 
     public Vehicle find(Integer id) {
