@@ -1,0 +1,10 @@
+- name: "JMeter-Conflict-Ship"
+  coordinates:
+    x: 20.0
+    y: 30
+  type: SPACESHIP
+  enginePower: 5000
+  capacity: 15.0
+  distanceTravelled: 100000
+  fuelConsumption: 75
+  fuelType: PLASMA

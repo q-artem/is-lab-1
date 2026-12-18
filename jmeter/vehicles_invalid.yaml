@@ -1,0 +1,20 @@
+- name: "JMeter-Rollback-First"
+  coordinates:
+    x: 10.0
+    y: 10
+  type: CAR
+  enginePower: 100
+  numberOfWheels: 4
+  capacity: 4.0
+  distanceTravelled: 1000
+  fuelConsumption: 7
+  fuelType: KEROSENE
+- name: "JMeter-Rollback-Broken"
+  coordinates:
+    x: -500.0
+    y: 10
+  type: CAR
+  enginePower: -5
+  capacity: 4.0
+  distanceTravelled: 1000
+  fuelConsumption: 7

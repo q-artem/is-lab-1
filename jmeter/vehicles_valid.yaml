@@ -1,0 +1,22 @@
+- name: "JMeter-YAML-Урал"
+  coordinates:
+    x: 61.4
+    y: 55
+  type: CAR
+  enginePower: 240
+  numberOfWheels: 6
+  capacity: 12.0
+  distanceTravelled: 35000
+  fuelConsumption: 28
+  fuelType: KEROSENE
+- name: "JMeter-YAML-Ка-52"
+  coordinates:
+    x: 37.6
+    y: 55
+  type: HELICOPTER
+  enginePower: 2400
+  numberOfWheels: 3
+  capacity: 2.0
+  distanceTravelled: 1200
+  fuelConsumption: 60
+  fuelType: KEROSENE

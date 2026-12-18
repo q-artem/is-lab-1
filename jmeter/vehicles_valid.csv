@@ -1,0 +1,3 @@
+name,x,y,type,enginePower,numberOfWheels,capacity,distanceTravelled,fuelConsumption,fuelType
+JMeter-CSV-Союз,63.3,45,SPACESHIP,15000,,3.0,500000,90,PLASMA
+JMeter-CSV-Тайфун,30.3,59,SUBMARINE,4200,,40.0,22000,55,ELECTRICITY

@@ -1,0 +1,687 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jmeterTestPlan version="1.2" properties="5.0" jmeter="5.6.3">
+  <hashTree>
+    <TestPlan guiclass="TestPlanGui" testclass="TestPlan" testname="Lab2 Concurrency and Isolation Test" enabled="true">
+      <stringProp name="TestPlan.comments">JMeter scenario for IS Lab 2: CRUD, Import, Concurrent Update/Delete, Uniqueness Race</stringProp>
+      <boolProp name="TestPlan.functional_mode">false</boolProp>
+      <boolProp name="TestPlan.tearDown_on_shutdown">true</boolProp>
+      <boolProp name="TestPlan.serialize_threadgroups">true</boolProp>
+      <elementProp name="TestPlan.user_defined_variables" elementType="Arguments" guiclass="ArgumentsPanel" testclass="Arguments" testname="User Defined Variables" enabled="true">
+        <collectionProp name="Arguments.arguments">
+          <elementProp name="host" elementType="Argument">
+            <stringProp name="Argument.name">host</stringProp>
+            <stringProp name="Argument.value">${__P(host,localhost)}</stringProp>
+            <stringProp name="Argument.metadata">=</stringProp>
+          </elementProp>
+          <elementProp name="port" elementType="Argument">
+            <stringProp name="Argument.name">port</stringProp>
+            <stringProp name="Argument.value">${__P(port,8080)}</stringProp>
+            <stringProp name="Argument.metadata">=</stringProp>
+          </elementProp>
+          <elementProp name="ctx" elementType="Argument">
+            <stringProp name="Argument.name">ctx</stringProp>
+            <stringProp name="Argument.value">${__P(ctx,/lab2)}</stringProp>
+            <stringProp name="Argument.metadata">=</stringProp>
+          </elementProp>
+          <elementProp name="runId" elementType="Argument">
+            <stringProp name="Argument.name">runId</stringProp>
+            <stringProp name="Argument.value">${__time(yyyyMMddHHmmss,)}</stringProp>
+            <stringProp name="Argument.metadata">=</stringProp>
+          </elementProp>
+        </collectionProp>
+      </elementProp>
+    </TestPlan>
+    <hashTree>
+      <ConfigTestElement guiclass="HttpDefaultsGui" testclass="ConfigTestElement" testname="HTTP Request Defaults" enabled="true">
+        <elementProp name="HTTPsampler.Arguments" elementType="Arguments" guiclass="HTTPArgumentsPanel" testclass="Arguments" testname="User Defined Variables" enabled="true">
+          <collectionProp name="Arguments.arguments"/>
+        </elementProp>
+        <stringProp name="HTTPSampler.domain">${host}</stringProp>
+        <stringProp name="HTTPSampler.port">${port}</stringProp>
+        <stringProp name="HTTPSampler.protocol">http</stringProp>
+        <stringProp name="HTTPSampler.contentEncoding">UTF-8</stringProp>
+      </ConfigTestElement>
+      <hashTree/>
+      <CookieManager guiclass="CookiePanel" testclass="CookieManager" testname="HTTP Cookie Manager" enabled="true">
+        <collectionProp name="CookieManager.cookies"/>
+        <boolProp name="CookieManager.clearEachIteration">false</boolProp>
+        <boolProp name="CookieManager.controlledByThreadGroup">false</boolProp>
+      </CookieManager>
+      <hashTree/>
+      <RegexExtractor guiclass="RegexExtractorGui" testclass="RegexExtractor" testname="Extract JSF ViewState" enabled="true">
+        <stringProp name="RegexExtractor.useHeaders">false</stringProp>
+        <stringProp name="RegexExtractor.refname">viewState</stringProp>
+        <stringProp name="RegexExtractor.regex">(?:name=&quot;jakarta\.faces\.ViewState&quot;[^&gt;]*value=&quot;|jakarta\.faces\.ViewState[^&quot;]*&quot;&gt;&lt;!\[CDATA\[)([^&quot;&lt;\]]+)</stringProp>
+        <stringProp name="RegexExtractor.template">$1$</stringProp>
+        <stringProp name="RegexExtractor.default">MISSING_VIEWSTATE</stringProp>
+        <stringProp name="RegexExtractor.match_number">1</stringProp>
+      </RegexExtractor>
+      <hashTree/>
+
+      <!-- ==================== 1. SETUP: Create target vehicle for Update/Delete conflict ==================== -->
+      <SetupThreadGroup guiclass="SetupThreadGroupGui" testclass="SetupThreadGroup" testname="Setup Target Vehicle" enabled="true">
+        <stringProp name="ThreadGroup.on_sample_error">stoptest</stringProp>
+        <elementProp name="ThreadGroup.main_controller" elementType="LoopController" guiclass="LoopControlPanel" testclass="LoopController" enabled="true">
+          <stringProp name="LoopController.loops">1</stringProp>
+          <boolProp name="LoopController.continue_forever">false</boolProp>
+        </elementProp>
+        <stringProp name="ThreadGroup.num_threads">1</stringProp>
+        <stringProp name="ThreadGroup.ramp_time">1</stringProp>
+      </SetupThreadGroup>
+      <hashTree>
+        <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="GET login.xhtml" enabled="true">
+          <stringProp name="HTTPSampler.path">${ctx}/login.xhtml</stringProp>
+          <stringProp name="HTTPSampler.method">GET</stringProp>
+          <boolProp name="HTTPSampler.follow_redirects">true</boolProp>
+        </HTTPSamplerProxy>
+        <hashTree/>
+        <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="POST login (admin)" enabled="true">
+          <elementProp name="HTTPsampler.Arguments" elementType="Arguments" guiclass="HTTPArgumentsPanel" testclass="Arguments" enabled="true">
+            <collectionProp name="Arguments.arguments">
+              <elementProp name="loginForm" elementType="HTTPArgument"><boolProp name="HTTPArgument.always_encode">true</boolProp><stringProp name="Argument.name">loginForm</stringProp><stringProp name="Argument.value">loginForm</stringProp><stringProp name="Argument.metadata">=</stringProp></elementProp>
+              <elementProp name="loginForm:username" elementType="HTTPArgument"><boolProp name="HTTPArgument.always_encode">true</boolProp><stringProp name="Argument.name">loginForm:username</stringProp><stringProp name="Argument.value">admin</stringProp><stringProp name="Argument.metadata">=</stringProp></elementProp>
+              <elementProp name="loginForm:password" elementType="HTTPArgument"><boolProp name="HTTPArgument.always_encode">true</boolProp><stringProp name="Argument.name">loginForm:password</stringProp><stringProp name="Argument.value">admin</stringProp><stringProp name="Argument.metadata">=</stringProp></elementProp>
+              <elementProp name="loginForm:loginBtn" elementType="HTTPArgument"><boolProp name="HTTPArgument.always_encode">true</boolProp><stringProp name="Argument.name">loginForm:loginBtn</stringProp><stringProp name="Argument.value"></stringProp><stringProp name="Argument.metadata">=</stringProp></elementProp>
+              <elementProp name="jakarta.faces.ViewState" elementType="HTTPArgument"><boolProp name="HTTPArgument.always_encode">true</boolProp><stringProp name="Argument.name">jakarta.faces.ViewState</stringProp><stringProp name="Argument.value">${viewState}</stringProp><stringProp name="Argument.metadata">=</stringProp></elementProp>
+            </collectionProp>
+          </elementProp>
+          <stringProp name="HTTPSampler.path">${ctx}/login.xhtml</stringProp>
+          <stringProp name="HTTPSampler.method">POST</stringProp>
+          <boolProp name="HTTPSampler.follow_redirects">true</boolProp>
+        </HTTPSamplerProxy>
+        <hashTree/>
+        <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="AJAX openNew (Setup)" enabled="true">
+          <elementProp name="HTTPsampler.Arguments" elementType="Arguments" guiclass="HTTPArgumentsPanel" testclass="Arguments" enabled="true">
+            <collectionProp name="Arguments.arguments">
+              <elementProp name="jakarta.faces.partial.ajax" elementType="HTTPArgument"><boolProp name="HTTPArgument.always_encode">true</boolProp><stringProp name="Argument.name">jakarta.faces.partial.ajax</stringProp><stringProp name="Argument.value">true</stringProp><stringProp name="Argument.metadata">=</stringProp></elementProp>
+              <elementProp name="jakarta.faces.source" elementType="HTTPArgument"><boolProp name="HTTPArgument.always_encode">true</boolProp><stringProp name="Argument.name">jakarta.faces.source</stringProp><stringProp name="Argument.value">listForm:createBtn</stringProp><stringProp name="Argument.metadata">=</stringProp></elementProp>
+              <elementProp name="jakarta.faces.partial.execute" elementType="HTTPArgument"><boolProp name="HTTPArgument.always_encode">true</boolProp><stringProp name="Argument.name">jakarta.faces.partial.execute</stringProp><stringProp name="Argument.value">listForm:createBtn</stringProp><stringProp name="Argument.metadata">=</stringProp></elementProp>
+              <elementProp name="jakarta.faces.partial.render" elementType="HTTPArgument"><boolProp name="HTTPArgument.always_encode">true</boolProp><stringProp name="Argument.name">jakarta.faces.partial.render</stringProp><stringProp name="Argument.value">vehicleForm:vehicleContent</stringProp><stringProp name="Argument.metadata">=</stringProp></elementProp>
+              <elementProp name="listForm:createBtn" elementType="HTTPArgument"><boolProp name="HTTPArgument.always_encode">true</boolProp><stringProp name="Argument.name">listForm:createBtn</stringProp><stringProp name="Argument.value">listForm:createBtn</stringProp><stringProp name="Argument.metadata">=</stringProp></elementProp>
+              <elementProp name="listForm" elementType="HTTPArgument"><boolProp name="HTTPArgument.always_encode">true</boolProp><stringProp name="Argument.name">listForm</stringProp><stringProp name="Argument.value">listForm</stringProp><stringProp name="Argument.metadata">=</stringProp></elementProp>
+              <elementProp name="jakarta.faces.ViewState" elementType="HTTPArgument"><boolProp name="HTTPArgument.always_encode">true</boolProp><stringProp name="Argument.name">jakarta.faces.ViewState</stringProp><stringProp name="Argument.value">${viewState}</stringProp><stringProp name="Argument.metadata">=</stringProp></elementProp>
+            </collectionProp>
+          </elementProp>
+          <stringProp name="HTTPSampler.path">${ctx}/index.xhtml</stringProp>
+          <stringProp name="HTTPSampler.method">POST</stringProp>
+        </HTTPSamplerProxy>
+        <hashTree/>
+        <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="AJAX toggle newCoordinates (Setup)" enabled="true">
+          <elementProp name="HTTPsampler.Arguments" elementType="Arguments" guiclass="HTTPArgumentsPanel" testclass="Arguments" enabled="true">
+            <collectionProp name="Arguments.arguments">
+              <elementProp name="jakarta.faces.partial.ajax" elementType="HTTPArgument"><boolProp name="HTTPArgument.always_encode">true</boolProp><stringProp name="Argument.name">jakarta.faces.partial.ajax</stringProp><stringProp name="Argument.value">true</stringProp><stringProp name="Argument.metadata">=</stringProp></elementProp>
+              <elementProp name="jakarta.faces.source" elementType="HTTPArgument"><boolProp name="HTTPArgument.always_encode">true</boolProp><stringProp name="Argument.name">jakarta.faces.source</stringProp><stringProp name="Argument.value">vehicleForm:newCoordinates</stringProp><stringProp name="Argument.metadata">=</stringProp></elementProp>
+              <elementProp name="jakarta.faces.partial.execute" elementType="HTTPArgument"><boolProp name="HTTPArgument.always_encode">true</boolProp><stringProp name="Argument.name">jakarta.faces.partial.execute</stringProp><stringProp name="Argument.value">vehicleForm:newCoordinates</stringProp><stringProp name="Argument.metadata">=</stringProp></elementProp>
+              <elementProp name="jakarta.faces.partial.render" elementType="HTTPArgument"><boolProp name="HTTPArgument.always_encode">true</boolProp><stringProp name="Argument.name">jakarta.faces.partial.render</stringProp><stringProp name="Argument.value">vehicleForm:coordinatesPanel</stringProp><stringProp name="Argument.metadata">=</stringProp></elementProp>
+              <elementProp name="jakarta.faces.behavior.event" elementType="HTTPArgument"><boolProp name="HTTPArgument.always_encode">true</boolProp><stringProp name="Argument.name">jakarta.faces.behavior.event</stringProp><stringProp name="Argument.value">change</stringProp><stringProp name="Argument.metadata">=</stringProp></elementProp>
+              <elementProp name="vehicleForm" elementType="HTTPArgument"><boolProp name="HTTPArgument.always_encode">true</boolProp><stringProp name="Argument.name">vehicleForm</stringProp><stringProp name="Argument.value">vehicleForm</stringProp><stringProp name="Argument.metadata">=</stringProp></elementProp>
+              <elementProp name="vehicleForm:newCoordinates_input" elementType="HTTPArgument"><boolProp name="HTTPArgument.always_encode">true</boolProp><stringProp name="Argument.name">vehicleForm:newCoordinates_input</stringProp><stringProp name="Argument.value">on</stringProp><stringProp name="Argument.metadata">=</stringProp></elementProp>
+              <elementProp name="jakarta.faces.ViewState" elementType="HTTPArgument"><boolProp name="HTTPArgument.always_encode">true</boolProp><stringProp name="Argument.name">jakarta.faces.ViewState</stringProp><stringProp name="Argument.value">${viewState}</stringProp><stringProp name="Argument.metadata">=</stringProp></elementProp>
+            </collectionProp>
+          </elementProp>
+          <stringProp name="HTTPSampler.path">${ctx}/index.xhtml</stringProp>
+          <stringProp name="HTTPSampler.method">POST</stringProp>
+        </HTTPSamplerProxy>
+        <hashTree/>
+        <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="AJAX save Target Vehicle" enabled="true">
+          <elementProp name="HTTPsampler.Arguments" elementType="Arguments" guiclass="HTTPArgumentsPanel" testclass="Arguments" enabled="true">
+            <collectionProp name="Arguments.arguments">
+              <elementProp name="jakarta.faces.partial.ajax" elementType="HTTPArgument"><boolProp name="HTTPArgument.always_encode">true</boolProp><stringProp name="Argument.name">jakarta.faces.partial.ajax</stringProp><stringProp name="Argument.value">true</stringProp><stringProp name="Argument.metadata">=</stringProp></elementProp>
+              <elementProp name="jakarta.faces.source" elementType="HTTPArgument"><boolProp name="HTTPArgument.always_encode">true</boolProp><stringProp name="Argument.name">jakarta.faces.source</stringProp><stringProp name="Argument.value">vehicleForm:saveBtn</stringProp><stringProp name="Argument.metadata">=</stringProp></elementProp>
+              <elementProp name="jakarta.faces.partial.execute" elementType="HTTPArgument"><boolProp name="HTTPArgument.always_encode">true</boolProp><stringProp name="Argument.name">jakarta.faces.partial.execute</stringProp><stringProp name="Argument.value">@all</stringProp><stringProp name="Argument.metadata">=</stringProp></elementProp>
+              <elementProp name="jakarta.faces.partial.render" elementType="HTTPArgument"><boolProp name="HTTPArgument.always_encode">true</boolProp><stringProp name="Argument.name">jakarta.faces.partial.render</stringProp><stringProp name="Argument.value">vehicleForm:vehicleContent listForm:vehicleTable growl</stringProp><stringProp name="Argument.metadata">=</stringProp></elementProp>
+              <elementProp name="vehicleForm" elementType="HTTPArgument"><boolProp name="HTTPArgument.always_encode">true</boolProp><stringProp name="Argument.name">vehicleForm</stringProp><stringProp name="Argument.value">vehicleForm</stringProp><stringProp name="Argument.metadata">=</stringProp></elementProp>
+              <elementProp name="vehicleForm:name" elementType="HTTPArgument"><boolProp name="HTTPArgument.always_encode">true</boolProp><stringProp name="Argument.name">vehicleForm:name</stringProp><stringProp name="Argument.value">JMeterTarget-${runId}</stringProp><stringProp name="Argument.metadata">=</stringProp></elementProp>
+              <elementProp name="vehicleForm:type_input" elementType="HTTPArgument"><boolProp name="HTTPArgument.always_encode">true</boolProp><stringProp name="Argument.name">vehicleForm:type_input</stringProp><stringProp name="Argument.value">CAR</stringProp><stringProp name="Argument.metadata">=</stringProp></elementProp>
+              <elementProp name="vehicleForm:enginePower" elementType="HTTPArgument"><boolProp name="HTTPArgument.always_encode">true</boolProp><stringProp name="Argument.name">vehicleForm:enginePower</stringProp><stringProp name="Argument.value">200</stringProp><stringProp name="Argument.metadata">=</stringProp></elementProp>
+              <elementProp name="vehicleForm:numberOfWheels" elementType="HTTPArgument"><boolProp name="HTTPArgument.always_encode">true</boolProp><stringProp name="Argument.name">vehicleForm:numberOfWheels</stringProp><stringProp name="Argument.value">4</stringProp><stringProp name="Argument.metadata">=</stringProp></elementProp>
+              <elementProp name="vehicleForm:capacity" elementType="HTTPArgument"><boolProp name="HTTPArgument.always_encode">true</boolProp><stringProp name="Argument.name">vehicleForm:capacity</stringProp><stringProp name="Argument.value">5.0</stringProp><stringProp name="Argument.metadata">=</stringProp></elementProp>
+              <elementProp name="vehicleForm:distanceTravelled" elementType="HTTPArgument"><boolProp name="HTTPArgument.always_encode">true</boolProp><stringProp name="Argument.name">vehicleForm:distanceTravelled</stringProp><stringProp name="Argument.value">1000</stringProp><stringProp name="Argument.metadata">=</stringProp></elementProp>
+              <elementProp name="vehicleForm:fuelConsumption" elementType="HTTPArgument"><boolProp name="HTTPArgument.always_encode">true</boolProp><stringProp name="Argument.name">vehicleForm:fuelConsumption</stringProp><stringProp name="Argument.value">10</stringProp><stringProp name="Argument.metadata">=</stringProp></elementProp>
+              <elementProp name="vehicleForm:fuelType_input" elementType="HTTPArgument"><boolProp name="HTTPArgument.always_encode">true</boolProp><stringProp name="Argument.name">vehicleForm:fuelType_input</stringProp><stringProp name="Argument.value">KEROSENE</stringProp><stringProp name="Argument.metadata">=</stringProp></elementProp>
+              <elementProp name="vehicleForm:newCoordinates_input" elementType="HTTPArgument"><boolProp name="HTTPArgument.always_encode">true</boolProp><stringProp name="Argument.name">vehicleForm:newCoordinates_input</stringProp><stringProp name="Argument.value">on</stringProp><stringProp name="Argument.metadata">=</stringProp></elementProp>
+              <elementProp name="vehicleForm:x" elementType="HTTPArgument"><boolProp name="HTTPArgument.always_encode">true</boolProp><stringProp name="Argument.name">vehicleForm:x</stringProp><stringProp name="Argument.value">77.7</stringProp><stringProp name="Argument.metadata">=</stringProp></elementProp>
+              <elementProp name="vehicleForm:y" elementType="HTTPArgument"><boolProp name="HTTPArgument.always_encode">true</boolProp><stringProp name="Argument.name">vehicleForm:y</stringProp><stringProp name="Argument.value">88</stringProp><stringProp name="Argument.metadata">=</stringProp></elementProp>
+              <elementProp name="vehicleForm:saveBtn" elementType="HTTPArgument"><boolProp name="HTTPArgument.always_encode">true</boolProp><stringProp name="Argument.name">vehicleForm:saveBtn</stringProp><stringProp name="Argument.value">vehicleForm:saveBtn</stringProp><stringProp name="Argument.metadata">=</stringProp></elementProp>
+              <elementProp name="jakarta.faces.ViewState" elementType="HTTPArgument"><boolProp name="HTTPArgument.always_encode">true</boolProp><stringProp name="Argument.name">jakarta.faces.ViewState</stringProp><stringProp name="Argument.value">${viewState}</stringProp><stringProp name="Argument.metadata">=</stringProp></elementProp>
+            </collectionProp>
+          </elementProp>
+          <stringProp name="HTTPSampler.path">${ctx}/index.xhtml</stringProp>
+          <stringProp name="HTTPSampler.method">POST</stringProp>
+        </HTTPSamplerProxy>
+        <hashTree/>
+      </hashTree>
+
+      <!-- ==================== 2. CONCURRENT CRUD AND IMPORT ==================== -->
+      <ThreadGroup guiclass="ThreadGroupGui" testclass="ThreadGroup" testname="1. Concurrent CRUD and Import" enabled="true">
+        <stringProp name="ThreadGroup.on_sample_error">continue</stringProp>
+        <elementProp name="ThreadGroup.main_controller" elementType="LoopController" guiclass="LoopControlPanel" testclass="LoopController" enabled="true">
+          <stringProp name="LoopController.loops">1</stringProp>
+          <boolProp name="LoopController.continue_forever">false</boolProp>
+        </elementProp>
+        <stringProp name="ThreadGroup.num_threads">4</stringProp>
+        <stringProp name="ThreadGroup.ramp_time">1</stringProp>
+      </ThreadGroup>
+      <hashTree>
+        <CSVDataSet guiclass="TestBeanGUI" testclass="CSVDataSet" testname="Users CSV" enabled="true">
+          <stringProp name="filename">users.csv</stringProp>
+          <stringProp name="fileEncoding">UTF-8</stringProp>
+          <stringProp name="variableNames">username,password</stringProp>
+          <boolProp name="ignoreFirstLine">false</boolProp>
+          <stringProp name="delimiter">,</stringProp>
+          <boolProp name="quotedData">false</boolProp>
+          <boolProp name="recycle">true</boolProp>
+          <boolProp name="stopThread">false</boolProp>
+          <stringProp name="shareMode">shareMode.group</stringProp>
+        </CSVDataSet>
+        <hashTree/>
+        <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="GET login.xhtml" enabled="true">
+          <stringProp name="HTTPSampler.path">${ctx}/login.xhtml</stringProp>
+          <stringProp name="HTTPSampler.method">GET</stringProp>
+        </HTTPSamplerProxy>
+        <hashTree/>
+        <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="POST login (${username})" enabled="true">
+          <elementProp name="HTTPsampler.Arguments" elementType="Arguments" guiclass="HTTPArgumentsPanel" testclass="Arguments" enabled="true">
+            <collectionProp name="Arguments.arguments">
+              <elementProp name="loginForm" elementType="HTTPArgument"><boolProp name="HTTPArgument.always_encode">true</boolProp><stringProp name="Argument.name">loginForm</stringProp><stringProp name="Argument.value">loginForm</stringProp><stringProp name="Argument.metadata">=</stringProp></elementProp>
+              <elementProp name="loginForm:username" elementType="HTTPArgument"><boolProp name="HTTPArgument.always_encode">true</boolProp><stringProp name="Argument.name">loginForm:username</stringProp><stringProp name="Argument.value">${username}</stringProp><stringProp name="Argument.metadata">=</stringProp></elementProp>
+              <elementProp name="loginForm:password" elementType="HTTPArgument"><boolProp name="HTTPArgument.always_encode">true</boolProp><stringProp name="Argument.name">loginForm:password</stringProp><stringProp name="Argument.value">${password}</stringProp><stringProp name="Argument.metadata">=</stringProp></elementProp>
+              <elementProp name="loginForm:loginBtn" elementType="HTTPArgument"><boolProp name="HTTPArgument.always_encode">true</boolProp><stringProp name="Argument.name">loginForm:loginBtn</stringProp><stringProp name="Argument.value"></stringProp><stringProp name="Argument.metadata">=</stringProp></elementProp>
+              <elementProp name="jakarta.faces.ViewState" elementType="HTTPArgument"><boolProp name="HTTPArgument.always_encode">true</boolProp><stringProp name="Argument.name">jakarta.faces.ViewState</stringProp><stringProp name="Argument.value">${viewState}</stringProp><stringProp name="Argument.metadata">=</stringProp></elementProp>
+            </collectionProp>
+          </elementProp>
+          <stringProp name="HTTPSampler.path">${ctx}/login.xhtml</stringProp>
+          <stringProp name="HTTPSampler.method">POST</stringProp>
+          <boolProp name="HTTPSampler.follow_redirects">true</boolProp>
+        </HTTPSamplerProxy>
+        <hashTree/>
+        <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="AJAX openNew" enabled="true">
+          <elementProp name="HTTPsampler.Arguments" elementType="Arguments" guiclass="HTTPArgumentsPanel" testclass="Arguments" enabled="true">
+            <collectionProp name="Arguments.arguments">
+              <elementProp name="jakarta.faces.partial.ajax" elementType="HTTPArgument"><boolProp name="HTTPArgument.always_encode">true</boolProp><stringProp name="Argument.name">jakarta.faces.partial.ajax</stringProp><stringProp name="Argument.value">true</stringProp><stringProp name="Argument.metadata">=</stringProp></elementProp>
+              <elementProp name="jakarta.faces.source" elementType="HTTPArgument"><boolProp name="HTTPArgument.always_encode">true</boolProp><stringProp name="Argument.name">jakarta.faces.source</stringProp><stringProp name="Argument.value">listForm:createBtn</stringProp><stringProp name="Argument.metadata">=</stringProp></elementProp>
+              <elementProp name="jakarta.faces.partial.execute" elementType="HTTPArgument"><boolProp name="HTTPArgument.always_encode">true</boolProp><stringProp name="Argument.name">jakarta.faces.partial.execute</stringProp><stringProp name="Argument.value">listForm:createBtn</stringProp><stringProp name="Argument.metadata">=</stringProp></elementProp>
+              <elementProp name="jakarta.faces.partial.render" elementType="HTTPArgument"><boolProp name="HTTPArgument.always_encode">true</boolProp><stringProp name="Argument.name">jakarta.faces.partial.render</stringProp><stringProp name="Argument.value">vehicleForm:vehicleContent</stringProp><stringProp name="Argument.metadata">=</stringProp></elementProp>
+              <elementProp name="listForm:createBtn" elementType="HTTPArgument"><boolProp name="HTTPArgument.always_encode">true</boolProp><stringProp name="Argument.name">listForm:createBtn</stringProp><stringProp name="Argument.value">listForm:createBtn</stringProp><stringProp name="Argument.metadata">=</stringProp></elementProp>
+              <elementProp name="listForm" elementType="HTTPArgument"><boolProp name="HTTPArgument.always_encode">true</boolProp><stringProp name="Argument.name">listForm</stringProp><stringProp name="Argument.value">listForm</stringProp><stringProp name="Argument.metadata">=</stringProp></elementProp>
+              <elementProp name="jakarta.faces.ViewState" elementType="HTTPArgument"><boolProp name="HTTPArgument.always_encode">true</boolProp><stringProp name="Argument.name">jakarta.faces.ViewState</stringProp><stringProp name="Argument.value">${viewState}</stringProp><stringProp name="Argument.metadata">=</stringProp></elementProp>
+            </collectionProp>
+          </elementProp>
+          <stringProp name="HTTPSampler.path">${ctx}/index.xhtml</stringProp>
+          <stringProp name="HTTPSampler.method">POST</stringProp>
+        </HTTPSamplerProxy>
+        <hashTree/>
+        <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="AJAX toggle newCoordinates" enabled="true">
+          <elementProp name="HTTPsampler.Arguments" elementType="Arguments" guiclass="HTTPArgumentsPanel" testclass="Arguments" enabled="true">
+            <collectionProp name="Arguments.arguments">
+              <elementProp name="jakarta.faces.partial.ajax" elementType="HTTPArgument"><boolProp name="HTTPArgument.always_encode">true</boolProp><stringProp name="Argument.name">jakarta.faces.partial.ajax</stringProp><stringProp name="Argument.value">true</stringProp><stringProp name="Argument.metadata">=</stringProp></elementProp>
+              <elementProp name="jakarta.faces.source" elementType="HTTPArgument"><boolProp name="HTTPArgument.always_encode">true</boolProp><stringProp name="Argument.name">jakarta.faces.source</stringProp><stringProp name="Argument.value">vehicleForm:newCoordinates</stringProp><stringProp name="Argument.metadata">=</stringProp></elementProp>
+              <elementProp name="jakarta.faces.partial.execute" elementType="HTTPArgument"><boolProp name="HTTPArgument.always_encode">true</boolProp><stringProp name="Argument.name">jakarta.faces.partial.execute</stringProp><stringProp name="Argument.value">vehicleForm:newCoordinates</stringProp><stringProp name="Argument.metadata">=</stringProp></elementProp>
+              <elementProp name="jakarta.faces.partial.render" elementType="HTTPArgument"><boolProp name="HTTPArgument.always_encode">true</boolProp><stringProp name="Argument.name">jakarta.faces.partial.render</stringProp><stringProp name="Argument.value">vehicleForm:coordinatesPanel</stringProp><stringProp name="Argument.metadata">=</stringProp></elementProp>
+              <elementProp name="jakarta.faces.behavior.event" elementType="HTTPArgument"><boolProp name="HTTPArgument.always_encode">true</boolProp><stringProp name="Argument.name">jakarta.faces.behavior.event</stringProp><stringProp name="Argument.value">change</stringProp><stringProp name="Argument.metadata">=</stringProp></elementProp>
+              <elementProp name="vehicleForm" elementType="HTTPArgument"><boolProp name="HTTPArgument.always_encode">true</boolProp><stringProp name="Argument.name">vehicleForm</stringProp><stringProp name="Argument.value">vehicleForm</stringProp><stringProp name="Argument.metadata">=</stringProp></elementProp>
+              <elementProp name="vehicleForm:newCoordinates_input" elementType="HTTPArgument"><boolProp name="HTTPArgument.always_encode">true</boolProp><stringProp name="Argument.name">vehicleForm:newCoordinates_input</stringProp><stringProp name="Argument.value">on</stringProp><stringProp name="Argument.metadata">=</stringProp></elementProp>
+              <elementProp name="jakarta.faces.ViewState" elementType="HTTPArgument"><boolProp name="HTTPArgument.always_encode">true</boolProp><stringProp name="Argument.name">jakarta.faces.ViewState</stringProp><stringProp name="Argument.value">${viewState}</stringProp><stringProp name="Argument.metadata">=</stringProp></elementProp>
+            </collectionProp>
+          </elementProp>
+          <stringProp name="HTTPSampler.path">${ctx}/index.xhtml</stringProp>
+          <stringProp name="HTTPSampler.method">POST</stringProp>
+        </HTTPSamplerProxy>
+        <hashTree/>
+        <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="AJAX save Unique Vehicle" enabled="true">
+          <elementProp name="HTTPsampler.Arguments" elementType="Arguments" guiclass="HTTPArgumentsPanel" testclass="Arguments" enabled="true">
+            <collectionProp name="Arguments.arguments">
+              <elementProp name="jakarta.faces.partial.ajax" elementType="HTTPArgument"><boolProp name="HTTPArgument.always_encode">true</boolProp><stringProp name="Argument.name">jakarta.faces.partial.ajax</stringProp><stringProp name="Argument.value">true</stringProp><stringProp name="Argument.metadata">=</stringProp></elementProp>
+              <elementProp name="jakarta.faces.source" elementType="HTTPArgument"><boolProp name="HTTPArgument.always_encode">true</boolProp><stringProp name="Argument.name">jakarta.faces.source</stringProp><stringProp name="Argument.value">vehicleForm:saveBtn</stringProp><stringProp name="Argument.metadata">=</stringProp></elementProp>
+              <elementProp name="jakarta.faces.partial.execute" elementType="HTTPArgument"><boolProp name="HTTPArgument.always_encode">true</boolProp><stringProp name="Argument.name">jakarta.faces.partial.execute</stringProp><stringProp name="Argument.value">@all</stringProp><stringProp name="Argument.metadata">=</stringProp></elementProp>
+              <elementProp name="jakarta.faces.partial.render" elementType="HTTPArgument"><boolProp name="HTTPArgument.always_encode">true</boolProp><stringProp name="Argument.name">jakarta.faces.partial.render</stringProp><stringProp name="Argument.value">vehicleForm:vehicleContent listForm:vehicleTable growl</stringProp><stringProp name="Argument.metadata">=</stringProp></elementProp>
+              <elementProp name="vehicleForm" elementType="HTTPArgument"><boolProp name="HTTPArgument.always_encode">true</boolProp><stringProp name="Argument.name">vehicleForm</stringProp><stringProp name="Argument.value">vehicleForm</stringProp><stringProp name="Argument.metadata">=</stringProp></elementProp>
+              <elementProp name="vehicleForm:name" elementType="HTTPArgument"><boolProp name="HTTPArgument.always_encode">true</boolProp><stringProp name="Argument.name">vehicleForm:name</stringProp><stringProp name="Argument.value">JMeter-${__threadNum}-${runId}</stringProp><stringProp name="Argument.metadata">=</stringProp></elementProp>
+              <elementProp name="vehicleForm:type_input" elementType="HTTPArgument"><boolProp name="HTTPArgument.always_encode">true</boolProp><stringProp name="Argument.name">vehicleForm:type_input</stringProp><stringProp name="Argument.value">CAR</stringProp><stringProp name="Argument.metadata">=</stringProp></elementProp>
+              <elementProp name="vehicleForm:enginePower" elementType="HTTPArgument"><boolProp name="HTTPArgument.always_encode">true</boolProp><stringProp name="Argument.name">vehicleForm:enginePower</stringProp><stringProp name="Argument.value">150</stringProp><stringProp name="Argument.metadata">=</stringProp></elementProp>
+              <elementProp name="vehicleForm:numberOfWheels" elementType="HTTPArgument"><boolProp name="HTTPArgument.always_encode">true</boolProp><stringProp name="Argument.name">vehicleForm:numberOfWheels</stringProp><stringProp name="Argument.value">4</stringProp><stringProp name="Argument.metadata">=</stringProp></elementProp>
+              <elementProp name="vehicleForm:capacity" elementType="HTTPArgument"><boolProp name="HTTPArgument.always_encode">true</boolProp><stringProp name="Argument.name">vehicleForm:capacity</stringProp><stringProp name="Argument.value">4.5</stringProp><stringProp name="Argument.metadata">=</stringProp></elementProp>
+              <elementProp name="vehicleForm:distanceTravelled" elementType="HTTPArgument"><boolProp name="HTTPArgument.always_encode">true</boolProp><stringProp name="Argument.name">vehicleForm:distanceTravelled</stringProp><stringProp name="Argument.value">1200</stringProp><stringProp name="Argument.metadata">=</stringProp></elementProp>
+              <elementProp name="vehicleForm:fuelConsumption" elementType="HTTPArgument"><boolProp name="HTTPArgument.always_encode">true</boolProp><stringProp name="Argument.name">vehicleForm:fuelConsumption</stringProp><stringProp name="Argument.value">9</stringProp><stringProp name="Argument.metadata">=</stringProp></elementProp>
+              <elementProp name="vehicleForm:fuelType_input" elementType="HTTPArgument"><boolProp name="HTTPArgument.always_encode">true</boolProp><stringProp name="Argument.name">vehicleForm:fuelType_input</stringProp><stringProp name="Argument.value">ELECTRICITY</stringProp><stringProp name="Argument.metadata">=</stringProp></elementProp>
+              <elementProp name="vehicleForm:newCoordinates_input" elementType="HTTPArgument"><boolProp name="HTTPArgument.always_encode">true</boolProp><stringProp name="Argument.name">vehicleForm:newCoordinates_input</stringProp><stringProp name="Argument.value">on</stringProp><stringProp name="Argument.metadata">=</stringProp></elementProp>
+              <elementProp name="vehicleForm:x" elementType="HTTPArgument"><boolProp name="HTTPArgument.always_encode">true</boolProp><stringProp name="Argument.name">vehicleForm:x</stringProp><stringProp name="Argument.value">${__threadNum}1.5</stringProp><stringProp name="Argument.metadata">=</stringProp></elementProp>
+              <elementProp name="vehicleForm:y" elementType="HTTPArgument"><boolProp name="HTTPArgument.always_encode">true</boolProp><stringProp name="Argument.name">vehicleForm:y</stringProp><stringProp name="Argument.value">${__threadNum}2</stringProp><stringProp name="Argument.metadata">=</stringProp></elementProp>
+              <elementProp name="vehicleForm:saveBtn" elementType="HTTPArgument"><boolProp name="HTTPArgument.always_encode">true</boolProp><stringProp name="Argument.name">vehicleForm:saveBtn</stringProp><stringProp name="Argument.value">vehicleForm:saveBtn</stringProp><stringProp name="Argument.metadata">=</stringProp></elementProp>
+              <elementProp name="jakarta.faces.ViewState" elementType="HTTPArgument"><boolProp name="HTTPArgument.always_encode">true</boolProp><stringProp name="Argument.name">jakarta.faces.ViewState</stringProp><stringProp name="Argument.value">${viewState}</stringProp><stringProp name="Argument.metadata">=</stringProp></elementProp>
+            </collectionProp>
+          </elementProp>
+          <stringProp name="HTTPSampler.path">${ctx}/index.xhtml</stringProp>
+          <stringProp name="HTTPSampler.method">POST</stringProp>
+        </HTTPSamplerProxy>
+        <hashTree/>
+        <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="GET import.xhtml" enabled="true">
+          <stringProp name="HTTPSampler.path">${ctx}/import.xhtml</stringProp>
+          <stringProp name="HTTPSampler.method">GET</stringProp>
+        </HTTPSamplerProxy>
+        <hashTree/>
+        <IfController guiclass="IfControllerPanel" testclass="IfController" testname="Thread 1 uploads CSV" enabled="true">
+          <stringProp name="IfController.condition">${__groovy(${__threadNum} == 1)}</stringProp>
+          <boolProp name="IfController.evaluateAll">false</boolProp>
+        </IfController>
+        <hashTree>
+          <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="POST import valid CSV" enabled="true">
+            <elementProp name="HTTPsampler.Files" elementType="HTTPFileArgs">
+              <collectionProp name="HTTPFileArgs.files">
+                <elementProp name="vehicles_valid.csv" elementType="HTTPFileArg">
+                  <stringProp name="File.path">vehicles_valid.csv</stringProp>
+                  <stringProp name="File.paramname">importForm:file_input</stringProp>
+                  <stringProp name="File.mimetype">text/csv</stringProp>
+                </elementProp>
+              </collectionProp>
+            </elementProp>
+            <elementProp name="HTTPsampler.Arguments" elementType="Arguments" guiclass="HTTPArgumentsPanel" testclass="Arguments" enabled="true">
+              <collectionProp name="Arguments.arguments">
+                <elementProp name="importForm" elementType="HTTPArgument"><boolProp name="HTTPArgument.always_encode">true</boolProp><stringProp name="Argument.name">importForm</stringProp><stringProp name="Argument.value">importForm</stringProp><stringProp name="Argument.metadata">=</stringProp></elementProp>
+                <elementProp name="importForm:uploadBtn" elementType="HTTPArgument"><boolProp name="HTTPArgument.always_encode">true</boolProp><stringProp name="Argument.name">importForm:uploadBtn</stringProp><stringProp name="Argument.value"></stringProp><stringProp name="Argument.metadata">=</stringProp></elementProp>
+                <elementProp name="jakarta.faces.ViewState" elementType="HTTPArgument"><boolProp name="HTTPArgument.always_encode">true</boolProp><stringProp name="Argument.name">jakarta.faces.ViewState</stringProp><stringProp name="Argument.value">${viewState}</stringProp><stringProp name="Argument.metadata">=</stringProp></elementProp>
+              </collectionProp>
+            </elementProp>
+            <stringProp name="HTTPSampler.path">${ctx}/import.xhtml</stringProp>
+            <stringProp name="HTTPSampler.method">POST</stringProp>
+            <boolProp name="HTTPSampler.DO_MULTIPART_POST">true</boolProp>
+          </HTTPSamplerProxy>
+          <hashTree/>
+        </hashTree>
+        <IfController guiclass="IfControllerPanel" testclass="IfController" testname="Thread 2 uploads YAML" enabled="true">
+          <stringProp name="IfController.condition">${__groovy(${__threadNum} == 2)}</stringProp>
+          <boolProp name="IfController.evaluateAll">false</boolProp>
+        </IfController>
+        <hashTree>
+          <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="POST import valid YAML" enabled="true">
+            <elementProp name="HTTPsampler.Files" elementType="HTTPFileArgs">
+              <collectionProp name="HTTPFileArgs.files">
+                <elementProp name="vehicles_valid.yaml" elementType="HTTPFileArg">
+                  <stringProp name="File.path">vehicles_valid.yaml</stringProp>
+                  <stringProp name="File.paramname">importForm:file_input</stringProp>
+                  <stringProp name="File.mimetype">application/x-yaml</stringProp>
+                </elementProp>
+              </collectionProp>
+            </elementProp>
+            <elementProp name="HTTPsampler.Arguments" elementType="Arguments" guiclass="HTTPArgumentsPanel" testclass="Arguments" enabled="true">
+              <collectionProp name="Arguments.arguments">
+                <elementProp name="importForm" elementType="HTTPArgument"><boolProp name="HTTPArgument.always_encode">true</boolProp><stringProp name="Argument.name">importForm</stringProp><stringProp name="Argument.value">importForm</stringProp><stringProp name="Argument.metadata">=</stringProp></elementProp>
+                <elementProp name="importForm:uploadBtn" elementType="HTTPArgument"><boolProp name="HTTPArgument.always_encode">true</boolProp><stringProp name="Argument.name">importForm:uploadBtn</stringProp><stringProp name="Argument.value"></stringProp><stringProp name="Argument.metadata">=</stringProp></elementProp>
+                <elementProp name="jakarta.faces.ViewState" elementType="HTTPArgument"><boolProp name="HTTPArgument.always_encode">true</boolProp><stringProp name="Argument.name">jakarta.faces.ViewState</stringProp><stringProp name="Argument.value">${viewState}</stringProp><stringProp name="Argument.metadata">=</stringProp></elementProp>
+              </collectionProp>
+            </elementProp>
+            <stringProp name="HTTPSampler.path">${ctx}/import.xhtml</stringProp>
+            <stringProp name="HTTPSampler.method">POST</stringProp>
+            <boolProp name="HTTPSampler.DO_MULTIPART_POST">true</boolProp>
+          </HTTPSamplerProxy>
+          <hashTree/>
+        </hashTree>
+        <IfController guiclass="IfControllerPanel" testclass="IfController" testname="Thread 3 uploads invalid YAML (rollback)" enabled="true">
+          <stringProp name="IfController.condition">${__groovy(${__threadNum} == 3)}</stringProp>
+          <boolProp name="IfController.evaluateAll">false</boolProp>
+        </IfController>
+        <hashTree>
+          <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="POST import invalid YAML" enabled="true">
+            <elementProp name="HTTPsampler.Files" elementType="HTTPFileArgs">
+              <collectionProp name="HTTPFileArgs.files">
+                <elementProp name="vehicles_invalid.yaml" elementType="HTTPFileArg">
+                  <stringProp name="File.path">vehicles_invalid.yaml</stringProp>
+                  <stringProp name="File.paramname">importForm:file_input</stringProp>
+                  <stringProp name="File.mimetype">application/x-yaml</stringProp>
+                </elementProp>
+              </collectionProp>
+            </elementProp>
+            <elementProp name="HTTPsampler.Arguments" elementType="Arguments" guiclass="HTTPArgumentsPanel" testclass="Arguments" enabled="true">
+              <collectionProp name="Arguments.arguments">
+                <elementProp name="importForm" elementType="HTTPArgument"><boolProp name="HTTPArgument.always_encode">true</boolProp><stringProp name="Argument.name">importForm</stringProp><stringProp name="Argument.value">importForm</stringProp><stringProp name="Argument.metadata">=</stringProp></elementProp>
+                <elementProp name="importForm:uploadBtn" elementType="HTTPArgument"><boolProp name="HTTPArgument.always_encode">true</boolProp><stringProp name="Argument.name">importForm:uploadBtn</stringProp><stringProp name="Argument.value"></stringProp><stringProp name="Argument.metadata">=</stringProp></elementProp>
+                <elementProp name="jakarta.faces.ViewState" elementType="HTTPArgument"><boolProp name="HTTPArgument.always_encode">true</boolProp><stringProp name="Argument.name">jakarta.faces.ViewState</stringProp><stringProp name="Argument.value">${viewState}</stringProp><stringProp name="Argument.metadata">=</stringProp></elementProp>
+              </collectionProp>
+            </elementProp>
+            <stringProp name="HTTPSampler.path">${ctx}/import.xhtml</stringProp>
+            <stringProp name="HTTPSampler.method">POST</stringProp>
+            <boolProp name="HTTPSampler.DO_MULTIPART_POST">true</boolProp>
+          </HTTPSamplerProxy>
+          <hashTree/>
+        </hashTree>
+      </hashTree>
+
+      <!-- ==================== 3. CONCURRENT UPDATE & DELETE ON SAME OBJECT ==================== -->
+      <ThreadGroup guiclass="ThreadGroupGui" testclass="ThreadGroup" testname="2. Concurrent Update and Delete Same Object" enabled="true">
+        <stringProp name="ThreadGroup.on_sample_error">continue</stringProp>
+        <elementProp name="ThreadGroup.main_controller" elementType="LoopController" guiclass="LoopControlPanel" testclass="LoopController" enabled="true">
+          <stringProp name="LoopController.loops">1</stringProp>
+          <boolProp name="LoopController.continue_forever">false</boolProp>
+        </elementProp>
+        <stringProp name="ThreadGroup.num_threads">2</stringProp>
+        <stringProp name="ThreadGroup.ramp_time">1</stringProp>
+      </ThreadGroup>
+      <hashTree>
+        <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="GET login.xhtml" enabled="true">
+          <stringProp name="HTTPSampler.path">${ctx}/login.xhtml</stringProp>
+          <stringProp name="HTTPSampler.method">GET</stringProp>
+        </HTTPSamplerProxy>
+        <hashTree/>
+        <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="POST login (admin/admin2)" enabled="true">
+          <elementProp name="HTTPsampler.Arguments" elementType="Arguments" guiclass="HTTPArgumentsPanel" testclass="Arguments" enabled="true">
+            <collectionProp name="Arguments.arguments">
+              <elementProp name="loginForm" elementType="HTTPArgument"><boolProp name="HTTPArgument.always_encode">true</boolProp><stringProp name="Argument.name">loginForm</stringProp><stringProp name="Argument.value">loginForm</stringProp><stringProp name="Argument.metadata">=</stringProp></elementProp>
+              <elementProp name="loginForm:username" elementType="HTTPArgument"><boolProp name="HTTPArgument.always_encode">true</boolProp><stringProp name="Argument.name">loginForm:username</stringProp><stringProp name="Argument.value">${__groovy(${__threadNum} == 1 ? 'admin' : 'admin2')}</stringProp><stringProp name="Argument.metadata">=</stringProp></elementProp>
+              <elementProp name="loginForm:password" elementType="HTTPArgument"><boolProp name="HTTPArgument.always_encode">true</boolProp><stringProp name="Argument.name">loginForm:password</stringProp><stringProp name="Argument.value">${__groovy(${__threadNum} == 1 ? 'admin' : 'admin2')}</stringProp><stringProp name="Argument.metadata">=</stringProp></elementProp>
+              <elementProp name="loginForm:loginBtn" elementType="HTTPArgument"><boolProp name="HTTPArgument.always_encode">true</boolProp><stringProp name="Argument.name">loginForm:loginBtn</stringProp><stringProp name="Argument.value"></stringProp><stringProp name="Argument.metadata">=</stringProp></elementProp>
+              <elementProp name="jakarta.faces.ViewState" elementType="HTTPArgument"><boolProp name="HTTPArgument.always_encode">true</boolProp><stringProp name="Argument.name">jakarta.faces.ViewState</stringProp><stringProp name="Argument.value">${viewState}</stringProp><stringProp name="Argument.metadata">=</stringProp></elementProp>
+            </collectionProp>
+          </elementProp>
+          <stringProp name="HTTPSampler.path">${ctx}/login.xhtml</stringProp>
+          <stringProp name="HTTPSampler.method">POST</stringProp>
+          <boolProp name="HTTPSampler.follow_redirects">true</boolProp>
+        </HTTPSamplerProxy>
+        <hashTree>
+          <RegexExtractor guiclass="RegexExtractorGui" testclass="RegexExtractor" testname="Extract Target Row Index" enabled="true">
+            <stringProp name="RegexExtractor.useHeaders">false</stringProp>
+            <stringProp name="RegexExtractor.refname">rowIdx</stringProp>
+            <stringProp name="RegexExtractor.regex">(?s)JMeterTarget-${runId}.*?listForm:vehicleTable:(\d+):editBtn</stringProp>
+            <stringProp name="RegexExtractor.template">$1$</stringProp>
+            <stringProp name="RegexExtractor.default">0</stringProp>
+            <stringProp name="RegexExtractor.match_number">1</stringProp>
+          </RegexExtractor>
+          <hashTree/>
+        </hashTree>
+        <IfController guiclass="IfControllerPanel" testclass="IfController" testname="Admin1 prepares edit" enabled="true">
+          <stringProp name="IfController.condition">${__groovy(${__threadNum} == 1)}</stringProp>
+          <boolProp name="IfController.evaluateAll">false</boolProp>
+        </IfController>
+        <hashTree>
+          <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="AJAX openEdit Target" enabled="true">
+            <elementProp name="HTTPsampler.Arguments" elementType="Arguments" guiclass="HTTPArgumentsPanel" testclass="Arguments" enabled="true">
+              <collectionProp name="Arguments.arguments">
+                <elementProp name="jakarta.faces.partial.ajax" elementType="HTTPArgument"><boolProp name="HTTPArgument.always_encode">true</boolProp><stringProp name="Argument.name">jakarta.faces.partial.ajax</stringProp><stringProp name="Argument.value">true</stringProp><stringProp name="Argument.metadata">=</stringProp></elementProp>
+                <elementProp name="jakarta.faces.source" elementType="HTTPArgument"><boolProp name="HTTPArgument.always_encode">true</boolProp><stringProp name="Argument.name">jakarta.faces.source</stringProp><stringProp name="Argument.value">listForm:vehicleTable:${rowIdx}:editBtn</stringProp><stringProp name="Argument.metadata">=</stringProp></elementProp>
+                <elementProp name="jakarta.faces.partial.execute" elementType="HTTPArgument"><boolProp name="HTTPArgument.always_encode">true</boolProp><stringProp name="Argument.name">jakarta.faces.partial.execute</stringProp><stringProp name="Argument.value">listForm:vehicleTable:${rowIdx}:editBtn</stringProp><stringProp name="Argument.metadata">=</stringProp></elementProp>
+                <elementProp name="jakarta.faces.partial.render" elementType="HTTPArgument"><boolProp name="HTTPArgument.always_encode">true</boolProp><stringProp name="Argument.name">jakarta.faces.partial.render</stringProp><stringProp name="Argument.value">vehicleForm:vehicleContent</stringProp><stringProp name="Argument.metadata">=</stringProp></elementProp>
+                <elementProp name="listForm:vehicleTable:${rowIdx}:editBtn" elementType="HTTPArgument"><boolProp name="HTTPArgument.always_encode">true</boolProp><stringProp name="Argument.name">listForm:vehicleTable:${rowIdx}:editBtn</stringProp><stringProp name="Argument.value">listForm:vehicleTable:${rowIdx}:editBtn</stringProp><stringProp name="Argument.metadata">=</stringProp></elementProp>
+                <elementProp name="listForm" elementType="HTTPArgument"><boolProp name="HTTPArgument.always_encode">true</boolProp><stringProp name="Argument.name">listForm</stringProp><stringProp name="Argument.value">listForm</stringProp><stringProp name="Argument.metadata">=</stringProp></elementProp>
+                <elementProp name="jakarta.faces.ViewState" elementType="HTTPArgument"><boolProp name="HTTPArgument.always_encode">true</boolProp><stringProp name="Argument.name">jakarta.faces.ViewState</stringProp><stringProp name="Argument.value">${viewState}</stringProp><stringProp name="Argument.metadata">=</stringProp></elementProp>
+              </collectionProp>
+            </elementProp>
+            <stringProp name="HTTPSampler.path">${ctx}/index.xhtml</stringProp>
+            <stringProp name="HTTPSampler.method">POST</stringProp>
+          </HTTPSamplerProxy>
+          <hashTree/>
+        </hashTree>
+        <SyncTimer guiclass="TestBeanGUI" testclass="SyncTimer" testname="Sync Admin Update vs Delete" enabled="true">
+          <intProp name="groupSize">2</intProp>
+          <longProp name="timeoutInMs">10000</longProp>
+        </SyncTimer>
+        <hashTree/>
+        <IfController guiclass="IfControllerPanel" testclass="IfController" testname="Admin1 fires Update" enabled="true">
+          <stringProp name="IfController.condition">${__groovy(${__threadNum} == 1)}</stringProp>
+          <boolProp name="IfController.evaluateAll">false</boolProp>
+        </IfController>
+        <hashTree>
+          <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="AJAX save Edit Target" enabled="true">
+            <elementProp name="HTTPsampler.Arguments" elementType="Arguments" guiclass="HTTPArgumentsPanel" testclass="Arguments" enabled="true">
+              <collectionProp name="Arguments.arguments">
+                <elementProp name="jakarta.faces.partial.ajax" elementType="HTTPArgument"><boolProp name="HTTPArgument.always_encode">true</boolProp><stringProp name="Argument.name">jakarta.faces.partial.ajax</stringProp><stringProp name="Argument.value">true</stringProp><stringProp name="Argument.metadata">=</stringProp></elementProp>
+                <elementProp name="jakarta.faces.source" elementType="HTTPArgument"><boolProp name="HTTPArgument.always_encode">true</boolProp><stringProp name="Argument.name">jakarta.faces.source</stringProp><stringProp name="Argument.value">vehicleForm:saveBtn</stringProp><stringProp name="Argument.metadata">=</stringProp></elementProp>
+                <elementProp name="jakarta.faces.partial.execute" elementType="HTTPArgument"><boolProp name="HTTPArgument.always_encode">true</boolProp><stringProp name="Argument.name">jakarta.faces.partial.execute</stringProp><stringProp name="Argument.value">@all</stringProp><stringProp name="Argument.metadata">=</stringProp></elementProp>
+                <elementProp name="jakarta.faces.partial.render" elementType="HTTPArgument"><boolProp name="HTTPArgument.always_encode">true</boolProp><stringProp name="Argument.name">jakarta.faces.partial.render</stringProp><stringProp name="Argument.value">vehicleForm:vehicleContent listForm:vehicleTable growl</stringProp><stringProp name="Argument.metadata">=</stringProp></elementProp>
+                <elementProp name="vehicleForm" elementType="HTTPArgument"><boolProp name="HTTPArgument.always_encode">true</boolProp><stringProp name="Argument.name">vehicleForm</stringProp><stringProp name="Argument.value">vehicleForm</stringProp><stringProp name="Argument.metadata">=</stringProp></elementProp>
+                <elementProp name="vehicleForm:name" elementType="HTTPArgument"><boolProp name="HTTPArgument.always_encode">true</boolProp><stringProp name="Argument.name">vehicleForm:name</stringProp><stringProp name="Argument.value">JMeterTarget-${runId}</stringProp><stringProp name="Argument.metadata">=</stringProp></elementProp>
+                <elementProp name="vehicleForm:type_input" elementType="HTTPArgument"><boolProp name="HTTPArgument.always_encode">true</boolProp><stringProp name="Argument.name">vehicleForm:type_input</stringProp><stringProp name="Argument.value">CAR</stringProp><stringProp name="Argument.metadata">=</stringProp></elementProp>
+                <elementProp name="vehicleForm:enginePower" elementType="HTTPArgument"><boolProp name="HTTPArgument.always_encode">true</boolProp><stringProp name="Argument.name">vehicleForm:enginePower</stringProp><stringProp name="Argument.value">999</stringProp><stringProp name="Argument.metadata">=</stringProp></elementProp>
+                <elementProp name="vehicleForm:numberOfWheels" elementType="HTTPArgument"><boolProp name="HTTPArgument.always_encode">true</boolProp><stringProp name="Argument.name">vehicleForm:numberOfWheels</stringProp><stringProp name="Argument.value">4</stringProp><stringProp name="Argument.metadata">=</stringProp></elementProp>
+                <elementProp name="vehicleForm:capacity" elementType="HTTPArgument"><boolProp name="HTTPArgument.always_encode">true</boolProp><stringProp name="Argument.name">vehicleForm:capacity</stringProp><stringProp name="Argument.value">5.0</stringProp><stringProp name="Argument.metadata">=</stringProp></elementProp>
+                <elementProp name="vehicleForm:distanceTravelled" elementType="HTTPArgument"><boolProp name="HTTPArgument.always_encode">true</boolProp><stringProp name="Argument.name">vehicleForm:distanceTravelled</stringProp><stringProp name="Argument.value">1000</stringProp><stringProp name="Argument.metadata">=</stringProp></elementProp>
+                <elementProp name="vehicleForm:fuelConsumption" elementType="HTTPArgument"><boolProp name="HTTPArgument.always_encode">true</boolProp><stringProp name="Argument.name">vehicleForm:fuelConsumption</stringProp><stringProp name="Argument.value">10</stringProp><stringProp name="Argument.metadata">=</stringProp></elementProp>
+                <elementProp name="vehicleForm:fuelType_input" elementType="HTTPArgument"><boolProp name="HTTPArgument.always_encode">true</boolProp><stringProp name="Argument.name">vehicleForm:fuelType_input</stringProp><stringProp name="Argument.value">KEROSENE</stringProp><stringProp name="Argument.metadata">=</stringProp></elementProp>
+                <elementProp name="vehicleForm:coordinatesId_input" elementType="HTTPArgument"><boolProp name="HTTPArgument.always_encode">true</boolProp><stringProp name="Argument.name">vehicleForm:coordinatesId_input</stringProp><stringProp name="Argument.value">1</stringProp><stringProp name="Argument.metadata">=</stringProp></elementProp>
+                <elementProp name="vehicleForm:saveBtn" elementType="HTTPArgument"><boolProp name="HTTPArgument.always_encode">true</boolProp><stringProp name="Argument.name">vehicleForm:saveBtn</stringProp><stringProp name="Argument.value">vehicleForm:saveBtn</stringProp><stringProp name="Argument.metadata">=</stringProp></elementProp>
+                <elementProp name="jakarta.faces.ViewState" elementType="HTTPArgument"><boolProp name="HTTPArgument.always_encode">true</boolProp><stringProp name="Argument.name">jakarta.faces.ViewState</stringProp><stringProp name="Argument.value">${viewState}</stringProp><stringProp name="Argument.metadata">=</stringProp></elementProp>
+              </collectionProp>
+            </elementProp>
+            <stringProp name="HTTPSampler.path">${ctx}/index.xhtml</stringProp>
+            <stringProp name="HTTPSampler.method">POST</stringProp>
+          </HTTPSamplerProxy>
+          <hashTree/>
+        </hashTree>
+        <IfController guiclass="IfControllerPanel" testclass="IfController" testname="Admin2 fires Delete" enabled="true">
+          <stringProp name="IfController.condition">${__groovy(${__threadNum} == 2)}</stringProp>
+          <boolProp name="IfController.evaluateAll">false</boolProp>
+        </IfController>
+        <hashTree>
+          <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="AJAX delete Target" enabled="true">
+            <elementProp name="HTTPsampler.Arguments" elementType="Arguments" guiclass="HTTPArgumentsPanel" testclass="Arguments" enabled="true">
+              <collectionProp name="Arguments.arguments">
+                <elementProp name="jakarta.faces.partial.ajax" elementType="HTTPArgument"><boolProp name="HTTPArgument.always_encode">true</boolProp><stringProp name="Argument.name">jakarta.faces.partial.ajax</stringProp><stringProp name="Argument.value">true</stringProp><stringProp name="Argument.metadata">=</stringProp></elementProp>
+                <elementProp name="jakarta.faces.source" elementType="HTTPArgument"><boolProp name="HTTPArgument.always_encode">true</boolProp><stringProp name="Argument.name">jakarta.faces.source</stringProp><stringProp name="Argument.value">listForm:vehicleTable:${rowIdx}:deleteBtn</stringProp><stringProp name="Argument.metadata">=</stringProp></elementProp>
+                <elementProp name="jakarta.faces.partial.execute" elementType="HTTPArgument"><boolProp name="HTTPArgument.always_encode">true</boolProp><stringProp name="Argument.name">jakarta.faces.partial.execute</stringProp><stringProp name="Argument.value">listForm:vehicleTable:${rowIdx}:deleteBtn</stringProp><stringProp name="Argument.metadata">=</stringProp></elementProp>
+                <elementProp name="jakarta.faces.partial.render" elementType="HTTPArgument"><boolProp name="HTTPArgument.always_encode">true</boolProp><stringProp name="Argument.name">jakarta.faces.partial.render</stringProp><stringProp name="Argument.value">listForm:vehicleTable growl</stringProp><stringProp name="Argument.metadata">=</stringProp></elementProp>
+                <elementProp name="listForm:vehicleTable:${rowIdx}:deleteBtn" elementType="HTTPArgument"><boolProp name="HTTPArgument.always_encode">true</boolProp><stringProp name="Argument.name">listForm:vehicleTable:${rowIdx}:deleteBtn</stringProp><stringProp name="Argument.value">listForm:vehicleTable:${rowIdx}:deleteBtn</stringProp><stringProp name="Argument.metadata">=</stringProp></elementProp>
+                <elementProp name="listForm" elementType="HTTPArgument"><boolProp name="HTTPArgument.always_encode">true</boolProp><stringProp name="Argument.name">listForm</stringProp><stringProp name="Argument.value">listForm</stringProp><stringProp name="Argument.metadata">=</stringProp></elementProp>
+                <elementProp name="jakarta.faces.ViewState" elementType="HTTPArgument"><boolProp name="HTTPArgument.always_encode">true</boolProp><stringProp name="Argument.name">jakarta.faces.ViewState</stringProp><stringProp name="Argument.value">${viewState}</stringProp><stringProp name="Argument.metadata">=</stringProp></elementProp>
+              </collectionProp>
+            </elementProp>
+            <stringProp name="HTTPSampler.path">${ctx}/index.xhtml</stringProp>
+            <stringProp name="HTTPSampler.method">POST</stringProp>
+          </HTTPSamplerProxy>
+          <hashTree/>
+        </hashTree>
+      </hashTree>
+
+      <!-- ==================== 4. CONCURRENT UNIQUENESS RACE ==================== -->
+      <ThreadGroup guiclass="ThreadGroupGui" testclass="ThreadGroup" testname="3. Concurrent Uniqueness Race" enabled="true">
+        <stringProp name="ThreadGroup.on_sample_error">continue</stringProp>
+        <elementProp name="ThreadGroup.main_controller" elementType="LoopController" guiclass="LoopControlPanel" testclass="LoopController" enabled="true">
+          <stringProp name="LoopController.loops">1</stringProp>
+          <boolProp name="LoopController.continue_forever">false</boolProp>
+        </elementProp>
+        <stringProp name="ThreadGroup.num_threads">5</stringProp>
+        <stringProp name="ThreadGroup.ramp_time">1</stringProp>
+      </ThreadGroup>
+      <hashTree>
+        <CSVDataSet guiclass="TestBeanGUI" testclass="CSVDataSet" testname="Users CSV" enabled="true">
+          <stringProp name="filename">users.csv</stringProp>
+          <stringProp name="fileEncoding">UTF-8</stringProp>
+          <stringProp name="variableNames">username,password</stringProp>
+          <boolProp name="ignoreFirstLine">false</boolProp>
+          <stringProp name="delimiter">,</stringProp>
+          <boolProp name="quotedData">false</boolProp>
+          <boolProp name="recycle">true</boolProp>
+          <boolProp name="stopThread">false</boolProp>
+          <stringProp name="shareMode">shareMode.group</stringProp>
+        </CSVDataSet>
+        <hashTree/>
+        <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="GET login.xhtml" enabled="true">
+          <stringProp name="HTTPSampler.path">${ctx}/login.xhtml</stringProp>
+          <stringProp name="HTTPSampler.method">GET</stringProp>
+        </HTTPSamplerProxy>
+        <hashTree/>
+        <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="POST login (${username})" enabled="true">
+          <elementProp name="HTTPsampler.Arguments" elementType="Arguments" guiclass="HTTPArgumentsPanel" testclass="Arguments" enabled="true">
+            <collectionProp name="Arguments.arguments">
+              <elementProp name="loginForm" elementType="HTTPArgument"><boolProp name="HTTPArgument.always_encode">true</boolProp><stringProp name="Argument.name">loginForm</stringProp><stringProp name="Argument.value">loginForm</stringProp><stringProp name="Argument.metadata">=</stringProp></elementProp>
+              <elementProp name="loginForm:username" elementType="HTTPArgument"><boolProp name="HTTPArgument.always_encode">true</boolProp><stringProp name="Argument.name">loginForm:username</stringProp><stringProp name="Argument.value">${username}</stringProp><stringProp name="Argument.metadata">=</stringProp></elementProp>
+              <elementProp name="loginForm:password" elementType="HTTPArgument"><boolProp name="HTTPArgument.always_encode">true</boolProp><stringProp name="Argument.name">loginForm:password</stringProp><stringProp name="Argument.value">${password}</stringProp><stringProp name="Argument.metadata">=</stringProp></elementProp>
+              <elementProp name="loginForm:loginBtn" elementType="HTTPArgument"><boolProp name="HTTPArgument.always_encode">true</boolProp><stringProp name="Argument.name">loginForm:loginBtn</stringProp><stringProp name="Argument.value"></stringProp><stringProp name="Argument.metadata">=</stringProp></elementProp>
+              <elementProp name="jakarta.faces.ViewState" elementType="HTTPArgument"><boolProp name="HTTPArgument.always_encode">true</boolProp><stringProp name="Argument.name">jakarta.faces.ViewState</stringProp><stringProp name="Argument.value">${viewState}</stringProp><stringProp name="Argument.metadata">=</stringProp></elementProp>
+            </collectionProp>
+          </elementProp>
+          <stringProp name="HTTPSampler.path">${ctx}/login.xhtml</stringProp>
+          <stringProp name="HTTPSampler.method">POST</stringProp>
+          <boolProp name="HTTPSampler.follow_redirects">true</boolProp>
+        </HTTPSamplerProxy>
+        <hashTree/>
+        <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="AJAX openNew (Race)" enabled="true">
+          <elementProp name="HTTPsampler.Arguments" elementType="Arguments" guiclass="HTTPArgumentsPanel" testclass="Arguments" enabled="true">
+            <collectionProp name="Arguments.arguments">
+              <elementProp name="jakarta.faces.partial.ajax" elementType="HTTPArgument"><boolProp name="HTTPArgument.always_encode">true</boolProp><stringProp name="Argument.name">jakarta.faces.partial.ajax</stringProp><stringProp name="Argument.value">true</stringProp><stringProp name="Argument.metadata">=</stringProp></elementProp>
+              <elementProp name="jakarta.faces.source" elementType="HTTPArgument"><boolProp name="HTTPArgument.always_encode">true</boolProp><stringProp name="Argument.name">jakarta.faces.source</stringProp><stringProp name="Argument.value">listForm:createBtn</stringProp><stringProp name="Argument.metadata">=</stringProp></elementProp>
+              <elementProp name="jakarta.faces.partial.execute" elementType="HTTPArgument"><boolProp name="HTTPArgument.always_encode">true</boolProp><stringProp name="Argument.name">jakarta.faces.partial.execute</stringProp><stringProp name="Argument.value">listForm:createBtn</stringProp><stringProp name="Argument.metadata">=</stringProp></elementProp>
+              <elementProp name="jakarta.faces.partial.render" elementType="HTTPArgument"><boolProp name="HTTPArgument.always_encode">true</boolProp><stringProp name="Argument.name">jakarta.faces.partial.render</stringProp><stringProp name="Argument.value">vehicleForm:vehicleContent</stringProp><stringProp name="Argument.metadata">=</stringProp></elementProp>
+              <elementProp name="listForm:createBtn" elementType="HTTPArgument"><boolProp name="HTTPArgument.always_encode">true</boolProp><stringProp name="Argument.name">listForm:createBtn</stringProp><stringProp name="Argument.value">listForm:createBtn</stringProp><stringProp name="Argument.metadata">=</stringProp></elementProp>
+              <elementProp name="listForm" elementType="HTTPArgument"><boolProp name="HTTPArgument.always_encode">true</boolProp><stringProp name="Argument.name">listForm</stringProp><stringProp name="Argument.value">listForm</stringProp><stringProp name="Argument.metadata">=</stringProp></elementProp>
+              <elementProp name="jakarta.faces.ViewState" elementType="HTTPArgument"><boolProp name="HTTPArgument.always_encode">true</boolProp><stringProp name="Argument.name">jakarta.faces.ViewState</stringProp><stringProp name="Argument.value">${viewState}</stringProp><stringProp name="Argument.metadata">=</stringProp></elementProp>
+            </collectionProp>
+          </elementProp>
+          <stringProp name="HTTPSampler.path">${ctx}/index.xhtml</stringProp>
+          <stringProp name="HTTPSampler.method">POST</stringProp>
+        </HTTPSamplerProxy>
+        <hashTree/>
+        <SyncTimer guiclass="TestBeanGUI" testclass="SyncTimer" testname="Sync 5 Duplicate Creates" enabled="true">
+          <intProp name="groupSize">5</intProp>
+          <longProp name="timeoutInMs">10000</longProp>
+        </SyncTimer>
+        <hashTree/>
+        <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="AJAX save Same Unique Name" enabled="true">
+          <elementProp name="HTTPsampler.Arguments" elementType="Arguments" guiclass="HTTPArgumentsPanel" testclass="Arguments" enabled="true">
+            <collectionProp name="Arguments.arguments">
+              <elementProp name="jakarta.faces.partial.ajax" elementType="HTTPArgument"><boolProp name="HTTPArgument.always_encode">true</boolProp><stringProp name="Argument.name">jakarta.faces.partial.ajax</stringProp><stringProp name="Argument.value">true</stringProp><stringProp name="Argument.metadata">=</stringProp></elementProp>
+              <elementProp name="jakarta.faces.source" elementType="HTTPArgument"><boolProp name="HTTPArgument.always_encode">true</boolProp><stringProp name="Argument.name">jakarta.faces.source</stringProp><stringProp name="Argument.value">vehicleForm:saveBtn</stringProp><stringProp name="Argument.metadata">=</stringProp></elementProp>
+              <elementProp name="jakarta.faces.partial.execute" elementType="HTTPArgument"><boolProp name="HTTPArgument.always_encode">true</boolProp><stringProp name="Argument.name">jakarta.faces.partial.execute</stringProp><stringProp name="Argument.value">@all</stringProp><stringProp name="Argument.metadata">=</stringProp></elementProp>
+              <elementProp name="jakarta.faces.partial.render" elementType="HTTPArgument"><boolProp name="HTTPArgument.always_encode">true</boolProp><stringProp name="Argument.name">jakarta.faces.partial.render</stringProp><stringProp name="Argument.value">vehicleForm:vehicleContent listForm:vehicleTable growl</stringProp><stringProp name="Argument.metadata">=</stringProp></elementProp>
+              <elementProp name="vehicleForm" elementType="HTTPArgument"><boolProp name="HTTPArgument.always_encode">true</boolProp><stringProp name="Argument.name">vehicleForm</stringProp><stringProp name="Argument.value">vehicleForm</stringProp><stringProp name="Argument.metadata">=</stringProp></elementProp>
+              <elementProp name="vehicleForm:name" elementType="HTTPArgument"><boolProp name="HTTPArgument.always_encode">true</boolProp><stringProp name="Argument.name">vehicleForm:name</stringProp><stringProp name="Argument.value">RaceUnique-${runId}</stringProp><stringProp name="Argument.metadata">=</stringProp></elementProp>
+              <elementProp name="vehicleForm:type_input" elementType="HTTPArgument"><boolProp name="HTTPArgument.always_encode">true</boolProp><stringProp name="Argument.name">vehicleForm:type_input</stringProp><stringProp name="Argument.value">SPACESHIP</stringProp><stringProp name="Argument.metadata">=</stringProp></elementProp>
+              <elementProp name="vehicleForm:enginePower" elementType="HTTPArgument"><boolProp name="HTTPArgument.always_encode">true</boolProp><stringProp name="Argument.name">vehicleForm:enginePower</stringProp><stringProp name="Argument.value">3000</stringProp><stringProp name="Argument.metadata">=</stringProp></elementProp>
+              <elementProp name="vehicleForm:capacity" elementType="HTTPArgument"><boolProp name="HTTPArgument.always_encode">true</boolProp><stringProp name="Argument.name">vehicleForm:capacity</stringProp><stringProp name="Argument.value">10.0</stringProp><stringProp name="Argument.metadata">=</stringProp></elementProp>
+              <elementProp name="vehicleForm:distanceTravelled" elementType="HTTPArgument"><boolProp name="HTTPArgument.always_encode">true</boolProp><stringProp name="Argument.name">vehicleForm:distanceTravelled</stringProp><stringProp name="Argument.value">5000</stringProp><stringProp name="Argument.metadata">=</stringProp></elementProp>
+              <elementProp name="vehicleForm:fuelConsumption" elementType="HTTPArgument"><boolProp name="HTTPArgument.always_encode">true</boolProp><stringProp name="Argument.name">vehicleForm:fuelConsumption</stringProp><stringProp name="Argument.value">40</stringProp><stringProp name="Argument.metadata">=</stringProp></elementProp>
+              <elementProp name="vehicleForm:fuelType_input" elementType="HTTPArgument"><boolProp name="HTTPArgument.always_encode">true</boolProp><stringProp name="Argument.name">vehicleForm:fuelType_input</stringProp><stringProp name="Argument.value">PLASMA</stringProp><stringProp name="Argument.metadata">=</stringProp></elementProp>
+              <elementProp name="vehicleForm:coordinatesId_input" elementType="HTTPArgument"><boolProp name="HTTPArgument.always_encode">true</boolProp><stringProp name="Argument.name">vehicleForm:coordinatesId_input</stringProp><stringProp name="Argument.value">1</stringProp><stringProp name="Argument.metadata">=</stringProp></elementProp>
+              <elementProp name="vehicleForm:saveBtn" elementType="HTTPArgument"><boolProp name="HTTPArgument.always_encode">true</boolProp><stringProp name="Argument.name">vehicleForm:saveBtn</stringProp><stringProp name="Argument.value">vehicleForm:saveBtn</stringProp><stringProp name="Argument.metadata">=</stringProp></elementProp>
+              <elementProp name="jakarta.faces.ViewState" elementType="HTTPArgument"><boolProp name="HTTPArgument.always_encode">true</boolProp><stringProp name="Argument.name">jakarta.faces.ViewState</stringProp><stringProp name="Argument.value">${viewState}</stringProp><stringProp name="Argument.metadata">=</stringProp></elementProp>
+            </collectionProp>
+          </elementProp>
+          <stringProp name="HTTPSampler.path">${ctx}/index.xhtml</stringProp>
+          <stringProp name="HTTPSampler.method">POST</stringProp>
+        </HTTPSamplerProxy>
+        <hashTree/>
+      </hashTree>
+
+      <!-- ==================== 5. CONCURRENT IMPORT RACE ==================== -->
+      <ThreadGroup guiclass="ThreadGroupGui" testclass="ThreadGroup" testname="4. Concurrent Import Race" enabled="true">
+        <stringProp name="ThreadGroup.on_sample_error">continue</stringProp>
+        <elementProp name="ThreadGroup.main_controller" elementType="LoopController" guiclass="LoopControlPanel" testclass="LoopController" enabled="true">
+          <stringProp name="LoopController.loops">1</stringProp>
+          <boolProp name="LoopController.continue_forever">false</boolProp>
+        </elementProp>
+        <stringProp name="ThreadGroup.num_threads">3</stringProp>
+        <stringProp name="ThreadGroup.ramp_time">1</stringProp>
+      </ThreadGroup>
+      <hashTree>
+        <CSVDataSet guiclass="TestBeanGUI" testclass="CSVDataSet" testname="Users CSV" enabled="true">
+          <stringProp name="filename">users.csv</stringProp>
+          <stringProp name="fileEncoding">UTF-8</stringProp>
+          <stringProp name="variableNames">username,password</stringProp>
+          <boolProp name="ignoreFirstLine">false</boolProp>
+          <stringProp name="delimiter">,</stringProp>
+          <boolProp name="quotedData">false</boolProp>
+          <boolProp name="recycle">true</boolProp>
+          <boolProp name="stopThread">false</boolProp>
+          <stringProp name="shareMode">shareMode.group</stringProp>
+        </CSVDataSet>
+        <hashTree/>
+        <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="GET login.xhtml" enabled="true">
+          <stringProp name="HTTPSampler.path">${ctx}/login.xhtml</stringProp>
+          <stringProp name="HTTPSampler.method">GET</stringProp>
+        </HTTPSamplerProxy>
+        <hashTree/>
+        <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="POST login (${username})" enabled="true">
+          <elementProp name="HTTPsampler.Arguments" elementType="Arguments" guiclass="HTTPArgumentsPanel" testclass="Arguments" enabled="true">
+            <collectionProp name="Arguments.arguments">
+              <elementProp name="loginForm" elementType="HTTPArgument"><boolProp name="HTTPArgument.always_encode">true</boolProp><stringProp name="Argument.name">loginForm</stringProp><stringProp name="Argument.value">loginForm</stringProp><stringProp name="Argument.metadata">=</stringProp></elementProp>
+              <elementProp name="loginForm:username" elementType="HTTPArgument"><boolProp name="HTTPArgument.always_encode">true</boolProp><stringProp name="Argument.name">loginForm:username</stringProp><stringProp name="Argument.value">${username}</stringProp><stringProp name="Argument.metadata">=</stringProp></elementProp>
+              <elementProp name="loginForm:password" elementType="HTTPArgument"><boolProp name="HTTPArgument.always_encode">true</boolProp><stringProp name="Argument.name">loginForm:password</stringProp><stringProp name="Argument.value">${password}</stringProp><stringProp name="Argument.metadata">=</stringProp></elementProp>
+              <elementProp name="loginForm:loginBtn" elementType="HTTPArgument"><boolProp name="HTTPArgument.always_encode">true</boolProp><stringProp name="Argument.name">loginForm:loginBtn</stringProp><stringProp name="Argument.value"></stringProp><stringProp name="Argument.metadata">=</stringProp></elementProp>
+              <elementProp name="jakarta.faces.ViewState" elementType="HTTPArgument"><boolProp name="HTTPArgument.always_encode">true</boolProp><stringProp name="Argument.name">jakarta.faces.ViewState</stringProp><stringProp name="Argument.value">${viewState}</stringProp><stringProp name="Argument.metadata">=</stringProp></elementProp>
+            </collectionProp>
+          </elementProp>
+          <stringProp name="HTTPSampler.path">${ctx}/login.xhtml</stringProp>
+          <stringProp name="HTTPSampler.method">POST</stringProp>
+          <boolProp name="HTTPSampler.follow_redirects">true</boolProp>
+        </HTTPSamplerProxy>
+        <hashTree/>
+        <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="GET import.xhtml" enabled="true">
+          <stringProp name="HTTPSampler.path">${ctx}/import.xhtml</stringProp>
+          <stringProp name="HTTPSampler.method">GET</stringProp>
+        </HTTPSamplerProxy>
+        <hashTree/>
+        <SyncTimer guiclass="TestBeanGUI" testclass="SyncTimer" testname="Sync 3 Concurrent Imports" enabled="true">
+          <intProp name="groupSize">3</intProp>
+          <longProp name="timeoutInMs">10000</longProp>
+        </SyncTimer>
+        <hashTree/>
+        <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="POST import conflict YAML" enabled="true">
+          <elementProp name="HTTPsampler.Files" elementType="HTTPFileArgs">
+            <collectionProp name="HTTPFileArgs.files">
+              <elementProp name="vehicles_conflict.yaml" elementType="HTTPFileArg">
+                <stringProp name="File.path">vehicles_conflict.yaml</stringProp>
+                <stringProp name="File.paramname">importForm:file_input</stringProp>
+                <stringProp name="File.mimetype">application/x-yaml</stringProp>
+              </elementProp>
+            </collectionProp>
+          </elementProp>
+          <elementProp name="HTTPsampler.Arguments" elementType="Arguments" guiclass="HTTPArgumentsPanel" testclass="Arguments" enabled="true">
+            <collectionProp name="Arguments.arguments">
+              <elementProp name="importForm" elementType="HTTPArgument"><boolProp name="HTTPArgument.always_encode">true</boolProp><stringProp name="Argument.name">importForm</stringProp><stringProp name="Argument.value">importForm</stringProp><stringProp name="Argument.metadata">=</stringProp></elementProp>
+              <elementProp name="importForm:uploadBtn" elementType="HTTPArgument"><boolProp name="HTTPArgument.always_encode">true</boolProp><stringProp name="Argument.name">importForm:uploadBtn</stringProp><stringProp name="Argument.value"></stringProp><stringProp name="Argument.metadata">=</stringProp></elementProp>
+              <elementProp name="jakarta.faces.ViewState" elementType="HTTPArgument"><boolProp name="HTTPArgument.always_encode">true</boolProp><stringProp name="Argument.name">jakarta.faces.ViewState</stringProp><stringProp name="Argument.value">${viewState}</stringProp><stringProp name="Argument.metadata">=</stringProp></elementProp>
+            </collectionProp>
+          </elementProp>
+          <stringProp name="HTTPSampler.path">${ctx}/import.xhtml</stringProp>
+          <stringProp name="HTTPSampler.method">POST</stringProp>
+          <boolProp name="HTTPSampler.DO_MULTIPART_POST">true</boolProp>
+        </HTTPSamplerProxy>
+        <hashTree/>
+      </hashTree>
+
+      <!-- ==================== 6. TEARDOWN: Verify exactly 1 RaceUnique created ==================== -->
+      <PostThreadGroup guiclass="PostThreadGroupGui" testclass="PostThreadGroup" testname="Verify Uniqueness Post-Check" enabled="true">
+        <stringProp name="ThreadGroup.on_sample_error">continue</stringProp>
+        <elementProp name="ThreadGroup.main_controller" elementType="LoopController" guiclass="LoopControlPanel" testclass="LoopController" enabled="true">
+          <stringProp name="LoopController.loops">1</stringProp>
+          <boolProp name="LoopController.continue_forever">false</boolProp>
+        </elementProp>
+        <stringProp name="ThreadGroup.num_threads">1</stringProp>
+        <stringProp name="ThreadGroup.ramp_time">1</stringProp>
+      </PostThreadGroup>
+      <hashTree>
+        <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="GET login.xhtml" enabled="true">
+          <stringProp name="HTTPSampler.path">${ctx}/login.xhtml</stringProp>
+          <stringProp name="HTTPSampler.method">GET</stringProp>
+        </HTTPSamplerProxy>
+        <hashTree/>
+        <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="POST login (admin)" enabled="true">
+          <elementProp name="HTTPsampler.Arguments" elementType="Arguments" guiclass="HTTPArgumentsPanel" testclass="Arguments" enabled="true">
+            <collectionProp name="Arguments.arguments">
+              <elementProp name="loginForm" elementType="HTTPArgument"><boolProp name="HTTPArgument.always_encode">true</boolProp><stringProp name="Argument.name">loginForm</stringProp><stringProp name="Argument.value">loginForm</stringProp><stringProp name="Argument.metadata">=</stringProp></elementProp>
+              <elementProp name="loginForm:username" elementType="HTTPArgument"><boolProp name="HTTPArgument.always_encode">true</boolProp><stringProp name="Argument.name">loginForm:username</stringProp><stringProp name="Argument.value">admin</stringProp><stringProp name="Argument.metadata">=</stringProp></elementProp>
+              <elementProp name="loginForm:password" elementType="HTTPArgument"><boolProp name="HTTPArgument.always_encode">true</boolProp><stringProp name="Argument.name">loginForm:password</stringProp><stringProp name="Argument.value">admin</stringProp><stringProp name="Argument.metadata">=</stringProp></elementProp>
+              <elementProp name="loginForm:loginBtn" elementType="HTTPArgument"><boolProp name="HTTPArgument.always_encode">true</boolProp><stringProp name="Argument.name">loginForm:loginBtn</stringProp><stringProp name="Argument.value"></stringProp><stringProp name="Argument.metadata">=</stringProp></elementProp>
+              <elementProp name="jakarta.faces.ViewState" elementType="HTTPArgument"><boolProp name="HTTPArgument.always_encode">true</boolProp><stringProp name="Argument.name">jakarta.faces.ViewState</stringProp><stringProp name="Argument.value">${viewState}</stringProp><stringProp name="Argument.metadata">=</stringProp></elementProp>
+            </collectionProp>
+          </elementProp>
+          <stringProp name="HTTPSampler.path">${ctx}/login.xhtml</stringProp>
+          <stringProp name="HTTPSampler.method">POST</stringProp>
+          <boolProp name="HTTPSampler.follow_redirects">true</boolProp>
+        </HTTPSamplerProxy>
+        <hashTree>
+          <JSR223Assertion guiclass="TestBeanGUI" testclass="JSR223Assertion" testname="Assert Strictly 1 RaceUnique Row" enabled="true">
+            <stringProp name="scriptLanguage">groovy</stringProp>
+            <stringProp name="script">
+String body = prev.getResponseDataAsString();
+String target = "RaceUnique-" + vars.get("runId");
+int count = body.split(java.util.regex.Pattern.quote(target), -1).length - 1;
+if (count != 1) {
+    AssertionResult.setFailure(true);
+    AssertionResult.setFailureMessage("Expected exactly 1 occurrence of " + target + ", found " + count);
+}
+            </stringProp>
+          </JSR223Assertion>
+          <hashTree/>
+        </hashTree>
+      </hashTree>
+    </hashTree>
+  </hashTree>
+</jmeterTestPlan>
