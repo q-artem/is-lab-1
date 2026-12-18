@@ -64,8 +64,11 @@
 
     <h:form id="editForm">
         <p:dialog header="Координаты" widgetVar="coordinatesDialog" modal="true"
-                  resizable="false" closeOnEscape="true" width="520" fitViewport="true">
-            <p:outputPanel id="editContent">
+                  resizable="false" closeOnEscape="true" width="1080" fitViewport="true"
+                  onShow="var v=this.jq.find('video')[0];if(v){v.currentTime=0;v.play();}"
+                  onHide="var v=this.jq.find('video')[0];if(v)v.pause();">
+            <div class="dialog-with-media">
+            <p:outputPanel id="editContent" styleClass="dialog-form-pane">
                 <p:panelGrid columns="3" styleClass="ui-noborder">
                     <p:outputLabel for="x" value="X"/>
                     <p:inputText id="x" value="#{coordinatesBean.selected.x}" label="X"/>
@@ -76,6 +79,11 @@
                     <p:message for="y"/>
                 </p:panelGrid>
             </p:outputPanel>
+            <div class="dialog-media-pane">
+                <video src="#{request.contextPath}/media/cat_running_from_cops_racing_cat_runaway_from_the_chasing_by_police.mp4"
+                       autoplay="autoplay" loop="loop" muted="muted" playsinline="playsinline"/>
+            </div>
+            </div>
 
             <f:facet name="footer">
                 <p:commandButton value="Сохранить" icon="pi pi-check"

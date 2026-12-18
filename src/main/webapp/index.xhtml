@@ -106,8 +106,11 @@
 
     <h:form id="vehicleForm">
         <p:dialog header="Транспортное средство" widgetVar="vehicleDialog" modal="true"
-                  resizable="false" closeOnEscape="true" width="680" fitViewport="true">
-            <p:outputPanel id="vehicleContent" style="scroll-behavior: auto;">
+                  resizable="false" closeOnEscape="true" width="1280" fitViewport="true"
+                  onShow="var v=this.jq.find('video')[0];if(v){v.currentTime=0;v.play();}"
+                  onHide="var v=this.jq.find('video')[0];if(v)v.pause();">
+            <div class="dialog-with-media">
+            <p:outputPanel id="vehicleContent" styleClass="dialog-form-pane" style="scroll-behavior: auto;">
                 <p:panelGrid columns="3" styleClass="ui-noborder">
                     <p:outputLabel for="name" value="Название"/>
                     <p:inputText id="name" value="#{vehicleBean.selected.name}" label="Название"/>
@@ -180,6 +183,11 @@
                     </p:panelGrid>
                 </p:outputPanel>
             </p:outputPanel>
+            <div class="dialog-media-pane">
+                <video src="#{request.contextPath}/media/cat_running_from_cops_racing_cat_runaway_from_the_chasing_by_police.mp4"
+                       autoplay="autoplay" loop="loop" muted="muted" playsinline="playsinline"/>
+            </div>
+            </div>
 
             <f:facet name="footer">
                 <p:commandButton value="Сохранить" icon="pi pi-check"

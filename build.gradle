@@ -26,4 +26,7 @@ dependencies {
 
 war {
     archiveFileName = 'lab1.war'
+    from('src/main/media') {
+        into('media')
+    }
 }
