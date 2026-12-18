@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="ru" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ответы на вопросы к защите ЛР №2 • Информационные системы (Вариант 344441)</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = { darkMode: 'class' }
+    </script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+    <link id="hljs-theme" rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/java.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+    <script>hljs.highlightAll();</script>
+
+    <script>
+        (function() {
+            const saved = localStorage.getItem('guide_theme');
+            const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+            if (saved === 'dark' || (!saved && prefersDark)) {
+                document.documentElement.classList.add('dark');
+            }
+        })();
+    </script>
+
+    <style>
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            color: #18181b;
+            background-color: #fafafa;
+            transition: background-color 0.2s, color 0.2s;
+        }
+        code, pre { font-family: 'JetBrains Mono', monospace; }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #f4f4f5; }
+        ::-webkit-scrollbar-thumb { background: #d4d4d8; border-radius: 3px; }
+        .prose-custom p { margin-bottom: 0.75rem; line-height: 1.65; }
+        .callout-info {
+            background-color: #f8fafc;
+            border-left: 4px solid #0f4c81;
+            padding: 0.9rem 1rem;
+            border-radius: 0 0.5rem 0.5rem 0;
+        }
+        .callout-warn {
+            background-color: #fefce8;
+            border-left: 4px solid #ca8a04;
+            padding: 0.9rem 1rem;
+            border-radius: 0 0.5rem 0.5rem 0;
+        }
+        .callout-success {
+            background-color: #f0fdf4;
+            border-left: 4px solid #16a34a;
+            padding: 0.9rem 1rem;
+            border-radius: 0 0.5rem 0.5rem 0;
+        }
+
+        /* Dark Mode */
+        html.dark body { background-color: #0e0e11; color: #d4d4d8; }
+        html.dark ::-webkit-scrollbar-track { background: #18181b; }
+        html.dark ::-webkit-scrollbar-thumb { background: #3f3f46; }
+        html.dark .bg-white { background-color: #16161a !important; border-color: #27272a !important; }
+        html.dark .bg-zinc-50 { background-color: #1c1c22 !important; border-color: #27272a !important; }
+        html.dark .bg-zinc-100 { background-color: #24242c !important; border-color: #3f3f46 !important; }
+        html.dark .border-zinc-200, html.dark .border-zinc-100 { border-color: #27272a !important; }
+        html.dark .divide-zinc-200 > :not([hidden]) ~ :not([hidden]) { border-color: #27272a !important; }
+        html.dark .text-zinc-900 { color: #f4f4f5 !important; }
+        html.dark .text-zinc-800 { color: #e4e4e7 !important; }
+        html.dark .text-zinc-700 { color: #d4d4d8 !important; }
+        html.dark .text-zinc-600 { color: #a1a1aa !important; }
+        html.dark .text-zinc-500 { color: #71717a !important; }
+        html.dark pre, html.dark code { background-color: #121216 !important; color: #e4e4e7 !important; }
+        html.dark pre { border: 1px solid #27272a; }
+        html.dark .callout-info { background-color: #111e38 !important; border-left-color: #3b82f6 !important; color: #bfdbfe !important; }
+        html.dark .callout-warn { background-color: #2d2410 !important; border-left-color: #eab308 !important; color: #fef08a !important; }
+        html.dark .callout-success { background-color: #102419 !important; border-left-color: #22c55e !important; color: #bbf7d0 !important; }
+        html.dark aside nav a:hover { background-color: #24242c !important; color: #ffffff !important; }
+        html.dark thead.bg-zinc-50 { background-color: #1e1e26 !important; }
+        html.dark thead th { color: #e4e4e7 !important; }
+        html.dark select { background-color: #24242c !important; color: #f4f4f5 !important; border-color: #3f3f46 !important; }
+        html.dark header { background-color: rgba(22, 22, 26, 0.95) !important; border-color: #27272a !important; }
+        html.dark .bg-amber-50 { background-color: #271c08 !important; border-color: #854d0e !important; }
+        html.dark .bg-amber-100 { background-color: #3b280a !important; color: #fef08a !important; }
+        html.dark .bg-emerald-50 { background-color: #0b2416 !important; border-color: #166534 !important; }
+        html.dark .bg-emerald-100 { background-color: #103320 !important; color: #86efac !important; }
+        html.dark .bg-sky-50 { background-color: #0c1e33 !important; border-color: #0369a1 !important; }
+        html.dark .bg-sky-100 { background-color: #0c2b4a !important; color: #7dd3fc !important; }
+        html.dark .bg-red-50 { background-color: #2c1014 !important; border-color: #991b1b !important; }
+        html.dark .bg-red-100 { background-color: #3f1419 !important; color: #fecaca !important; }
+        html.dark .bg-zinc-200 { background-color: #27272a !important; color: #d4d4d8 !important; }
+        html.dark .border-amber-300 { border-color: #854d0e !important; }
+        html.dark .border-emerald-300 { border-color: #166534 !important; }
+        html.dark .border-sky-300 { border-color: #0369a1 !important; }
+        html.dark .border-red-300 { border-color: #991b1b !important; }
+        html.dark .border-zinc-300 { border-color: #3f3f46 !important; }
+        html.dark .text-amber-950, html.dark .text-amber-900, html.dark .text-amber-800 { color: #fde68a !important; }
+        html.dark .text-amber-700 { color: #fbbf24 !important; }
+        html.dark .text-emerald-950, html.dark .text-emerald-900, html.dark .text-emerald-800 { color: #86efac !important; }
+        html.dark .text-emerald-700 { color: #4ade80 !important; }
+        html.dark .text-sky-800 { color: #7dd3fc !important; }
+        html.dark .text-red-900, html.dark .text-red-800 { color: #fca5a5 !important; }
+        html.dark .bg-amber-50 strong { color: #fef08a !important; }
+        html.dark .bg-emerald-50 strong { color: #bbf7d0 !important; }
+        html.dark .bg-red-50 strong { color: #fecaca !important; }
+    </style>
+</head>
+<body class="antialiased selection:bg-amber-100 selection:text-amber-950">
+
+    <!-- Mobile Header -->
+    <header class="lg:hidden sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-zinc-200 px-4 py-3 flex items-center justify-between gap-2">
+        <div class="min-w-0">
+            <span class="text-xs font-semibold uppercase tracking-wider text-amber-700 block truncate">ИТМО • Защита ЛР №2</span>
+            <h1 class="text-sm font-bold text-zinc-900 truncate">Ответы на 9 вопросов</h1>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+            <button onclick="toggleTheme()" class="p-1.5 rounded-lg border border-zinc-300 bg-zinc-100 text-zinc-700 hover:bg-zinc-200 focus:outline-none" title="Переключить тему">
+                <svg id="theme-icon-mobile" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/>
+                </svg>
+            </button>
+            <select onchange="if(this.value) window.location.hash=this.value" class="text-xs bg-zinc-100 border border-zinc-300 rounded-md px-2 py-1 text-zinc-800 font-medium focus:outline-none max-w-[150px]">
+                <option value="">Вопросы...</option>
+                <option value="#q-1">1. Бизнес-логика</option>
+                <option value="#q-2">2. Jakarta EJB</option>
+                <option value="#q-3">3. Session Beans</option>
+                <option value="#q-4">4. Транзакции и ACID</option>
+                <option value="#q-5">5. Конфликты и изоляция</option>
+                <option value="#q-6">6. БЛ vs БД транзакции</option>
+                <option value="#q-7">7. JTA</option>
+                <option value="#q-8">8. Транзакции в Jakarta EE</option>
+                <option value="#q-9">9. Spring @Transactional</option>
+            </select>
+        </div>
+    </header>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex gap-8">
+
+        <!-- Desktop Sidebar -->
+        <aside class="hidden lg:block w-80 shrink-0">
+            <div class="sticky top-8 space-y-4">
+                <div class="border-b border-zinc-200 pb-4 flex items-start justify-between gap-2">
+                    <div>
+                        <span class="text-xs font-bold uppercase tracking-wider text-amber-700 block">Подготовка к защите</span>
+                        <h1 class="text-lg font-bold text-zinc-900 leading-tight">Вопросы защиты ЛР №2</h1>
+                        <p class="text-xs text-zinc-500 mt-1">Вариант 344441 • Бизнес-логика, JTA, ACID, изоляция</p>
+                    </div>
+                    <button onclick="toggleTheme()" class="shrink-0 p-2 rounded-lg border border-zinc-200 bg-zinc-50 text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 transition focus:outline-none" title="Переключить тему">
+                        <svg id="theme-icon-desktop" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/>
+                        </svg>
+                    </button>
+                </div>
+                <nav class="space-y-1 text-sm">
+                    <a href="#q-1" class="block px-3 py-1.5 rounded-md text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 font-medium">1. Бизнес-логика в архитектуре</a>
+                    <a href="#q-2" class="block px-3 py-1.5 rounded-md text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 font-medium">2. Jakarta EJB и виды бинов</a>
+                    <a href="#q-3" class="block px-3 py-1.5 rounded-md text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 font-medium">3. Жизненный цикл Session Beans</a>
+                    <a href="#q-4" class="block px-3 py-1.5 rounded-md text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 font-medium">4. Транзакции в БД и ACID</a>
+                    <a href="#q-5" class="block px-3 py-1.5 rounded-md text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 font-medium">5. Конфликты и уровни изоляции</a>
+                    <a href="#q-6" class="block px-3 py-1.5 rounded-md text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 font-medium">6. Транзакции в БЛ vs БД</a>
+                    <a href="#q-7" class="block px-3 py-1.5 rounded-md text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 font-medium">7. Java Transaction API (JTA)</a>
+                    <a href="#q-8" class="block px-3 py-1.5 rounded-md text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 font-medium">8. Транзакции в Jakarta EE</a>
+                    <a href="#q-9" class="block px-3 py-1.5 rounded-md text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 font-medium">9. Транзакции в Spring</a>
+                </nav>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="flex-1 min-w-0 space-y-8">
+
+            <!-- QUESTION 1 -->
+            <section id="q-1" class="bg-white border border-zinc-200 rounded-xl p-6 shadow-sm space-y-4">
+                <div class="flex items-center gap-2 border-b border-zinc-100 pb-3">
+                    <span class="px-2.5 py-0.5 text-xs font-bold bg-amber-100 text-amber-800 rounded">Вопрос 1</span>
+                    <h2 class="text-xl font-bold text-zinc-900">Понятие бизнес-логики и ее место в многоуровневой архитектуре</h2>
+                </div>
+
+                <div class="prose-custom text-sm text-zinc-700 space-y-3">
+                    <p><strong>Бизнес-логика (Business Logic)</strong> — это часть программной системы, реализующая правила предметной области, ограничения целостности, вычисления, политики доступа и сценарии обработки данных, ради которых создавалось приложение.</p>
+
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+                        <div class="p-3 bg-zinc-50 border border-zinc-200 rounded-lg">
+                            <p class="font-bold text-zinc-900 mb-1">1. Presentation Layer</p>
+                            <p class="text-zinc-600">Прием ввода, отображение UI, управление состоянием экрана. В ЛР №2: <code>VehicleBean</code>, <code>ImportBean</code>, <code>AuthBean</code>, <code>AuthFilter</code>, страницы <code>.xhtml</code>.</p>
+                        </div>
+                        <div class="p-3 bg-amber-50 border border-amber-300 rounded-lg">
+                            <p class="font-bold text-amber-900 mb-1">2. Business Logic (Service) Layer</p>
+                            <p class="text-amber-800">Проверка уникальности, оркестрация импорта, управление транзакциями, правила удаления, хэширование паролей. В ЛР №2: пакет <code>ru.ifmo.is.service</code>.</p>
+                        </div>
+                        <div class="p-3 bg-emerald-50 border border-emerald-300 rounded-lg">
+                            <p class="font-bold text-emerald-900 mb-1">3. Persistence / Data Layer</p>
+                            <p class="text-emerald-800">Доступ к СУБД без бизнес-правил: JPA-сущности, JPQL и нативные функции. В ЛР №2: пакет <code>ru.ifmo.is.repository</code> и PostgreSQL.</p>
+                        </div>
+                    </div>
+
+                    <div class="callout-info text-xs">
+                        <strong>Привязка к ЛР №2:</strong> по заданию программная уникальность <code>Vehicle.name</code> (без учета регистра) и <code>Coordinates (x, y)</code> вынесена именно в слой бизнес-логики (<code>VehicleService</code>, <code>CoordinatesService</code>, <code>ImportService</code>), а не в <code>UNIQUE</code>-ограничения СУБД. В БД оставлены только не-уникальные индексы (<code>idx_vehicle_name_lower</code>, <code>idx_coordinates_xy</code>) для скорости поиска.
+                    </div>
+                </div>
+            </section>
+
+            <!-- QUESTION 2 -->
+            <section id="q-2" class="bg-white border border-zinc-200 rounded-xl p-6 shadow-sm space-y-4">
+                <div class="flex items-center gap-2 border-b border-zinc-100 pb-3">
+                    <span class="px-2.5 py-0.5 text-xs font-bold bg-zinc-200 text-zinc-700 rounded">Вопрос 2</span>
+                    <h2 class="text-xl font-bold text-zinc-900">Jakarta Enterprise Beans (EJB). Виды бинов и их назначение</h2>
+                </div>
+
+                <div class="prose-custom text-sm text-zinc-700 space-y-3">
+                    <p><strong>Jakarta Enterprise Beans (EJB)</strong> — серверная компонентная модель Jakarta EE для инкапсуляции бизнес-логики. Контейнер EJB автоматически обеспечивает декларативные транзакции (CMT), пулинг экземпляров, безопасность, асинхронное выполнение и удаленный доступ.</p>
+
+                    <div class="overflow-x-auto border border-zinc-200 rounded-lg">
+                        <table class="min-w-full divide-y divide-zinc-200 text-xs">
+                            <thead class="bg-zinc-50">
+                                <tr>
+                                    <th class="px-3 py-2 text-left font-bold text-zinc-700">Вид EJB</th>
+                                    <th class="px-3 py-2 text-left font-bold text-zinc-700">Аннотация</th>
+                                    <th class="px-3 py-2 text-left font-bold text-zinc-700">Назначение и особенности</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-zinc-200">
+                                <tr>
+                                    <td class="px-3 py-2 font-semibold text-zinc-900">Stateless Session Bean</td>
+                                    <td class="px-3 py-2 font-mono">@Stateless</td>
+                                    <td class="px-3 py-2 text-zinc-600">Не хранит разговорного состояния между вызовами. Контейнер держит пул экземпляров и выдает свободный на один запрос. Основной вид для сервисов.</td>
+                                </tr>
+                                <tr>
+                                    <td class="px-3 py-2 font-semibold text-zinc-900">Stateful Session Bean</td>
+                                    <td class="px-3 py-2 font-mono">@Stateful</td>
+                                    <td class="px-3 py-2 text-zinc-600">Хранит состояние конкретной клиентской сессии (например, многошаговый мастер оформления заказа). Удаляется при вызове <code>@Remove</code> или по таймауту.</td>
+                                </tr>
+                                <tr>
+                                    <td class="px-3 py-2 font-semibold text-zinc-900">Singleton Session Bean</td>
+                                    <td class="px-3 py-2 font-mono">@Singleton</td>
+                                    <td class="px-3 py-2 text-zinc-600">Один экземпляр на приложение. Удобен для общего кэша, счетчиков или инициализации при старте (<code>@Startup</code>) с управлением блокировками (<code>@Lock</code>).</td>
+                                </tr>
+                                <tr>
+                                    <td class="px-3 py-2 font-semibold text-zinc-900">Message-Driven Bean (MDB)</td>
+                                    <td class="px-3 py-2 font-mono">@MessageDriven</td>
+                                    <td class="px-3 py-2 text-zinc-600">Асинхронный обработчик сообщений из Jakarta Messaging (JMS) очередей/топиков. Не имеет клиентского интерфейса (вызывается брокером через <code>onMessage()</code>).</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <p class="text-xs text-zinc-500"><strong>Как в нашей лабе:</strong> вместо классических EJB-бинов сервисы построены на более легкой связке CDI (<code>@ApplicationScoped</code>) + JTA (<code>@Transactional</code>), что в Jakarta EE 10 дает декларативные транзакции без жесткой привязки к EJB-контейнеру.</p>
+                </div>
+            </section>
+
+            <!-- QUESTION 3 -->
+            <section id="q-3" class="bg-white border border-zinc-200 rounded-xl p-6 shadow-sm space-y-4">
+                <div class="flex items-center gap-2 border-b border-zinc-100 pb-3">
+                    <span class="px-2.5 py-0.5 text-xs font-bold bg-zinc-200 text-zinc-700 rounded">Вопрос 3</span>
+                    <h2 class="text-xl font-bold text-zinc-900">EJB Session Beans. Жизненный цикл</h2>
+                </div>
+
+                <div class="prose-custom text-sm text-zinc-700 space-y-3">
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+                        <div class="p-3 bg-zinc-50 border border-zinc-200 rounded-lg space-y-1.5">
+                            <p class="font-bold text-zinc-900">Stateless &amp; Singleton</p>
+                            <ol class="list-decimal pl-4 space-y-1 text-zinc-600">
+                                <li><strong>Does Not Exist:</strong> объект еще не создан.</li>
+                                <li>Контейнер вызывает конструктор, внедряет зависимости (<code>@Inject</code>, <code>@EJB</code>, <code>@PersistenceContext</code>).</li>
+                                <li>Вызов <code>@PostConstruct</code> — переход в <strong>Method-Ready Pool</strong> (для Singleton — сразу активен).</li>
+                                <li>Перед выгрузкой/сокращением пула вызывается <code>@PreDestroy</code>.</li>
+                            </ol>
+                        </div>
+                        <div class="p-3 bg-zinc-50 border border-zinc-200 rounded-lg space-y-1.5 md:col-span-2">
+                            <p class="font-bold text-zinc-900">Stateful Session Bean (с пассивацией)</p>
+                            <ol class="list-decimal pl-4 space-y-1 text-zinc-600">
+                                <li><strong>Does Not Exist &rarr; Method-Ready:</strong> создание при первом обращении клиента, DI и <code>@PostConstruct</code>.</li>
+                                <li><strong>Passivation (<code>@PrePassivate</code> &rarr; Passive):</strong> при долгом простое контейнер сериализует бин на диск для экономии RAM.</li>
+                                <li><strong>Activation (Passive &rarr; <code>@PostActivate</code> &rarr; Method-Ready):</strong> восстановление с диска при новом запросе клиента.</li>
+                                <li><strong>Removal:</strong> вызов метода с <code>@Remove</code> или истечение таймаута &rarr; <code>@PreDestroy</code> &rarr; сборка мусора.</li>
+                            </ol>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- QUESTION 4 -->
+            <section id="q-4" class="bg-white border border-zinc-200 rounded-xl p-6 shadow-sm space-y-4">
+                <div class="flex items-center gap-2 border-b border-zinc-100 pb-3">
+                    <span class="px-2.5 py-0.5 text-xs font-bold bg-amber-100 text-amber-800 rounded">Вопрос 4</span>
+                    <h2 class="text-xl font-bold text-zinc-900">Понятие транзакции. Транзакции в БД. ACID</h2>
+                </div>
+
+                <div class="prose-custom text-sm text-zinc-700 space-y-3">
+                    <p><strong>Транзакция</strong> — логически неделимая последовательность операций над данными, которая либо полностью фиксируется (<code>COMMIT</code>), либо полностью отменяется (<code>ROLLBACK</code>), переводя систему из одного согласованного состояния в другое.</p>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+                        <div class="p-3 bg-sky-50 border border-sky-300 rounded-lg">
+                            <p class="font-bold text-sky-800">A — Atomicity (Атомарность)</p>
+                            <p class="text-zinc-700 mt-1">Принцип «все или ничего». В <code>ImportService.importFile</code> сбой на 2-й записи (невалидный <code>enginePower</code> или дубликат имени) откатывает всю транзакцию <code>TxExecutor</code> — 1-я запись и новые <code>Coordinates</code> в БД не попадают.</p>
+                        </div>
+                        <div class="p-3 bg-emerald-50 border border-emerald-300 rounded-lg">
+                            <p class="font-bold text-emerald-800">C — Consistency (Согласованность)</p>
+                            <p class="text-zinc-700 mt-1">Транзакция сохраняет все инварианты: <code>CHECK</code>/<code>FK</code> в PostgreSQL, Bean Validation и программную уникальность <code>Vehicle.name</code>. Нельзя удалить <code>Coordinates</code>, если на них ссылается хотя бы один <code>Vehicle</code>.</p>
+                        </div>
+                        <div class="p-3 bg-amber-50 border border-amber-300 rounded-lg">
+                            <p class="font-bold text-amber-900">I — Isolation (Изолированность)</p>
+                            <p class="text-zinc-700 mt-1">Параллельные транзакции не видят промежуточных незафиксированных изменений друг друга и не нарушают инварианты (в ЛР №2 задается уровень <code>SERIALIZABLE</code>).</p>
+                        </div>
+                        <div class="p-3 bg-zinc-50 border border-zinc-200 rounded-lg">
+                            <p class="font-bold text-zinc-900">D — Durability (Долговечность)</p>
+                            <p class="text-zinc-700 mt-1">После <code>COMMIT</code> данные записаны в WAL-журнал (Write-Ahead Log) PostgreSQL и переживут сбой питания или перезапуск сервера.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- QUESTION 5 -->
+            <section id="q-5" class="bg-white border border-zinc-200 rounded-xl p-6 shadow-sm space-y-4">
+                <div class="flex items-center gap-2 border-b border-zinc-100 pb-3">
+                    <span class="px-2.5 py-0.5 text-xs font-bold bg-amber-100 text-amber-800 rounded">Вопрос 5</span>
+                    <h2 class="text-xl font-bold text-zinc-900">Виды конфликтов при многопользовательской работе и уровни изоляции</h2>
+                </div>
+
+                <div class="prose-custom text-sm text-zinc-700 space-y-3">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+                        <div class="p-3 bg-zinc-50 border border-zinc-200 rounded-lg space-y-1">
+                            <p class="font-bold text-zinc-900">Основные аномалии (ANSI SQL + расширенные)</p>
+                            <ul class="list-disc pl-4 space-y-1 text-zinc-600">
+                                <li><strong>Dirty Read (грязное чтение):</strong> чтение данных из еще не закоммиченной (и возможно откатываемой) транзакции.</li>
+                                <li><strong>Non-Repeatable Read (неповторяющееся чтение):</strong> два одинаковых <code>SELECT</code> одной строки в одной транзакции дают разные значения из-за чужого <code>UPDATE/DELETE</code>.</li>
+                                <li><strong>Phantom Read (чтение фантомов):</strong> повторный запрос по условию находит новые строки, вставленные и закоммиченные другой транзакцией.</li>
+                                <li><strong>Lost Update (потерянное обновление):</strong> две транзакции читают строку, изменяют локально и перезаписывают друг друга.</li>
+                                <li><strong>Write Skew (перекос записи):</strong> две транзакции под Snapshot Isolation проверяют общее условие (например, отсутствие имени) и вставляют конфликтующие строки.</li>
+                            </ul>
+                        </div>
+                        <div class="overflow-x-auto border border-zinc-200 rounded-lg">
+                            <table class="min-w-full divide-y divide-zinc-200 text-xs">
+                                <thead class="bg-zinc-50">
+                                    <tr>
+                                        <th class="px-2.5 py-2 text-left font-bold text-zinc-700">Уровень (PostgreSQL)</th>
+                                        <th class="px-2.5 py-2 text-left font-bold text-zinc-700">Dirty</th>
+                                        <th class="px-2.5 py-2 text-left font-bold text-zinc-700">Non-Rep</th>
+                                        <th class="px-2.5 py-2 text-left font-bold text-zinc-700">Phantom / Skew</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-zinc-200">
+                                    <tr>
+                                        <td class="px-2.5 py-1.5 font-mono">READ UNCOMMITTED</td>
+                                        <td class="px-2.5 py-1.5 text-emerald-700">Нет*</td>
+                                        <td class="px-2.5 py-1.5 text-red-700">Да</td>
+                                        <td class="px-2.5 py-1.5 text-red-700">Да</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="px-2.5 py-1.5 font-mono">READ COMMITTED</td>
+                                        <td class="px-2.5 py-1.5 text-emerald-700">Нет</td>
+                                        <td class="px-2.5 py-1.5 text-red-700">Да</td>
+                                        <td class="px-2.5 py-1.5 text-red-700">Да</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="px-2.5 py-1.5 font-mono">REPEATABLE READ</td>
+                                        <td class="px-2.5 py-1.5 text-emerald-700">Нет</td>
+                                        <td class="px-2.5 py-1.5 text-emerald-700">Нет</td>
+                                        <td class="px-2.5 py-1.5 text-amber-700">Фантомов нет*, но Write Skew возможен</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="px-2.5 py-1.5 font-mono font-bold">SERIALIZABLE</td>
+                                        <td class="px-2.5 py-1.5 text-emerald-700">Нет</td>
+                                        <td class="px-2.5 py-1.5 text-emerald-700">Нет</td>
+                                        <td class="px-2.5 py-1.5 text-emerald-700 font-bold">Нет (SSI, 40001)</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                            <p class="p-2 text-[11px] text-zinc-500">*В PostgreSQL за счет MVCC <code>READ UNCOMMITTED</code> ведет себя как <code>READ COMMITTED</code>, а <code>REPEATABLE READ</code> (Snapshot Isolation) не допускает фантомов, но допускает Write Skew при конкурентном <code>INSERT</code>.</p>
+                        </div>
+                    </div>
+
+                    <div class="callout-warn text-xs">
+                        <strong>Почему в ЛР №2 выбран <code>SERIALIZABLE</code>:</strong> при программной проверке уникальности (<code>existsByNameIgnoreCase</code>) без <code>UNIQUE</code>-ограничения в БД уровень по умолчанию <code>READ COMMITTED</code> (и даже <code>REPEATABLE READ</code> в PostgreSQL) позволяет двум параллельным транзакциям одновременно не увидеть имя друг друга и вставить два дубликата. Только <code>SERIALIZABLE</code> (механизм SSI в PostgreSQL) отслеживает rw-конфликты предикатов и завершает одну из транзакций ошибкой <code>SQLSTATE 40001</code>. Дополнительно поле <code>@Version</code> защищает от Lost Update между разными HTTP-запросами.
+                    </div>
+                </div>
+            </section>
+
+            <!-- QUESTION 6 -->
+            <section id="q-6" class="bg-white border border-zinc-200 rounded-xl p-6 shadow-sm space-y-4">
+                <div class="flex items-center gap-2 border-b border-zinc-100 pb-3">
+                    <span class="px-2.5 py-0.5 text-xs font-bold bg-amber-100 text-amber-800 rounded">Вопрос 6</span>
+                    <h2 class="text-xl font-bold text-zinc-900">Транзакции на уровне бизнес-логики vs транзакции на уровне БД</h2>
+                </div>
+
+                <div class="prose-custom text-sm text-zinc-700 space-y-3">
+                    <div class="overflow-x-auto border border-zinc-200 rounded-lg">
+                        <table class="min-w-full divide-y divide-zinc-200 text-xs">
+                            <thead class="bg-zinc-50">
+                                <tr>
+                                    <th class="px-3 py-2 text-left font-bold text-zinc-700">Критерий</th>
+                                    <th class="px-3 py-2 text-left font-bold text-zinc-700">Транзакция в БД</th>
+                                    <th class="px-3 py-2 text-left font-bold text-zinc-700">Транзакция на уровне БЛ (JTA / Spring)</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-zinc-200">
+                                <tr>
+                                    <td class="px-3 py-2 font-semibold text-zinc-900">Границы</td>
+                                    <td class="px-3 py-2 text-zinc-600">От <code>BEGIN</code> до <code>COMMIT/ROLLBACK</code> внутри одного подключения к одной СУБД.</td>
+                                    <td class="px-3 py-2 text-zinc-600">Привязаны к бизнес-методу (бизнес-сценарию), могут объединять несколько репозиториев и несколько ресурсов (несколько БД, JMS) через 2PC.</td>
+                                </tr>
+                                <tr>
+                                    <td class="px-3 py-2 font-semibold text-zinc-900">Связь с событиями/кэшем</td>
+                                    <td class="px-3 py-2 text-zinc-600">СУБД не знает про WebSocket, JPA L1-кэш, CDI-события.</td>
+                                    <td class="px-3 py-2 text-zinc-600">Менеджер транзакций координирует flush в JPA и фазы коммита: в нашем коде <code>UpdatesEndpoint</code> слушает <code>TransactionPhase.AFTER_SUCCESS</code> и шлет WebSocket только после реального <code>COMMIT</code>.</td>
+                                </tr>
+                                <tr>
+                                    <td class="px-3 py-2 font-semibold text-zinc-900">Правила отката и вложенность</td>
+                                    <td class="px-3 py-2 text-zinc-600">Ошибка SQL переводит транзакцию в aborted state;savepoints вручную.</td>
+                                    <td class="px-3 py-2 text-zinc-600">Декларативные атрибуты распространения (<code>REQUIRED</code>, <code>REQUIRES_NEW</code>), откат по исключениям, повтор при <code>40001</code>.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <p class="text-xs text-zinc-600"><strong>Пример из ЛР №2:</strong> запись неуспешной операции импорта в <code>ImportHistoryService.recordFailure</code> идет с <code>TxType.REQUIRES_NEW</code>. Благодаря этому откат бизнес-транзакции импорта в <code>TxExecutor</code> отменяет создание всех объектов <code>Vehicle</code>/<code>Coordinates</code>, но не мешает зафиксировать строку <code>FAILED</code> в таблице <code>import_operation</code>.</p>
+                </div>
+            </section>
+
+            <!-- QUESTION 7 -->
+            <section id="q-7" class="bg-white border border-zinc-200 rounded-xl p-6 shadow-sm space-y-4">
+                <div class="flex items-center gap-2 border-b border-zinc-100 pb-3">
+                    <span class="px-2.5 py-0.5 text-xs font-bold bg-amber-100 text-amber-800 rounded">Вопрос 7</span>
+                    <h2 class="text-xl font-bold text-zinc-900">Java Transaction API (JTA). Принципы и интерфейсы</h2>
+                </div>
+
+                <div class="prose-custom text-sm text-zinc-700 space-y-3">
+                    <p><strong>JTA (Jakarta Transactions)</strong> — стандартный API платформы Jakarta EE для координации распределенных и локальных транзакций между приложением, менеджером транзакций сервера (GlassFish/Payara) и ресурс-менеджерами (JDBC DataSource, JMS).</p>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+                        <div class="p-3 bg-zinc-50 border border-zinc-200 rounded-lg space-y-1">
+                            <p class="font-bold text-zinc-900">Основные интерфейсы пакета <code>jakarta.transaction</code></p>
+                            <ul class="list-disc pl-4 space-y-1 text-zinc-600">
+                                <li><code>UserTransaction</code> — программное управление границами транзакции в приложении (<code>begin()</code>, <code>commit()</code>, <code>rollback()</code>, <code>setRollbackOnly()</code>).</li>
+                                <li><code>TransactionManager</code> — внутренний интерфейс контейнера для управления текущим потоком, приостановки/возобновления транзакций (например, при <code>REQUIRES_NEW</code>).</li>
+                                <li><code>Transaction</code> — объект конкретной транзакции, позволяющий регистрировать <code>Synchronization</code> (коллбеки <code>beforeCompletion</code>, <code>afterCompletion</code>) и подключать <code>XAResource</code>.</li>
+                                <li><code>Synchronization</code> / <code>Status</code> — уведомления о завершении транзакции (на этом основан <code>@Observes(during = TransactionPhase.AFTER_SUCCESS)</code>).</li>
+                            </ul>
+                        </div>
+                        <div class="p-3 bg-zinc-50 border border-zinc-200 rounded-lg space-y-1">
+                            <p class="font-bold text-zinc-900">Двухфазный коммит (2PC / XA)</p>
+                            <p class="text-zinc-600">Если в одну JTA-транзакцию вовлечены два ресурса (например, две БД или БД + брокер сообщений), <code>TransactionManager</code> использует протокол <strong>Two-Phase Commit</strong> через <code>javax.transaction.xa.XAResource</code>:</p>
+                            <ol class="list-decimal pl-4 space-y-1 text-zinc-600">
+                                <li><strong>Фаза 1 (Prepare):</strong> все участники подтверждают готовность зафиксировать изменения.</li>
+                                <li><strong>Фаза 2 (Commit / Rollback):</strong> если все готовы — фиксируются все; если хотя бы один отказал — откатываются все.</li>
+                            </ol>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- QUESTION 8 -->
+            <section id="q-8" class="bg-white border border-zinc-200 rounded-xl p-6 shadow-sm space-y-4">
+                <div class="flex items-center gap-2 border-b border-zinc-100 pb-3">
+                    <span class="px-2.5 py-0.5 text-xs font-bold bg-amber-100 text-amber-800 rounded">Вопрос 8</span>
+                    <h2 class="text-xl font-bold text-zinc-900">Управление транзакциями в Jakarta EE: декларативное и программное</h2>
+                </div>
+
+                <div class="prose-custom text-sm text-zinc-700 space-y-3">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+                        <div class="space-y-2">
+                            <p class="font-semibold text-zinc-900">1. Декларативное управление (CMT / CDI <code>@Transactional</code>)</p>
+                            <p class="text-zinc-600">Контейнер (через EJB или CDI-интерцептор) сам открывает, коммитит и откатывает JTA-транзакцию. Типы распространения (<code>TxType</code> / <code>TransactionAttributeType</code>): <code>REQUIRED</code>, <code>REQUIRES_NEW</code>, <code>SUPPORTS</code>, <code>MANDATORY</code>, <code>NOT_SUPPORTED</code>, <code>NEVER</code>.</p>
+                            <pre class="text-xs"><code class="language-java">@Transactional(Transactional.TxType.REQUIRES_NEW)
+public &lt;T&gt; T inSerializableTx(Supplier&lt;T&gt; action) {
+    em.createNativeQuery(
+        "SET TRANSACTION ISOLATION LEVEL SERIALIZABLE"
+    ).executeUpdate();
+    T result = action.get();
+    em.flush();
+    return result;
+}</code></pre>
+                        </div>
+                        <div class="space-y-2">
+                            <p class="font-semibold text-zinc-900">2. Программное управление (BMT / <code>UserTransaction</code>)</p>
+                            <p class="text-zinc-600">Разработчик сам внедряет <code>@Resource UserTransaction utx;</code> (или берет <code>EntityTransaction</code> в <code>RESOURCE_LOCAL</code>) и вручную вызывает <code>begin()</code>, <code>commit()</code>, <code>rollback()</code>. В EJB для этого нужно явно указать <code>@TransactionManagement(BEAN)</code>.</p>
+                            <pre class="text-xs"><code class="language-java">@Resource
+private UserTransaction utx;
+
+public void manualWork() throws Exception {
+    utx.begin();
+    try {
+        // работа с EntityManager
+        utx.commit();
+    } catch (Exception e) {
+        utx.rollback();
+        throw e;
+    }
+}</code></pre>
+                        </div>
+                    </div>
+
+                    <div class="callout-info text-xs">
+                        <strong>Нюанс Jakarta EE (self-invocation и уровень изоляции):</strong> во-первых, аннотация <code>@Transactional</code> в Jakarta EE не имеет параметра <code>isolation</code> (в отличие от Spring), поэтому в <code>TxExecutor</code> уровень изоляции выставляется первым нативным SQL-запросом <code>SET TRANSACTION ISOLATION LEVEL SERIALIZABLE</code> до снятия первого снимка БД. Во-вторых, вызов метода того же класса (<code>this.method()</code>) идет мимо CDI-прокси, поэтому <code>TxExecutor</code> вынесен в отдельный бин.
+                    </div>
+                </div>
+            </section>
+
+            <!-- QUESTION 9 -->
+            <section id="q-9" class="bg-white border border-zinc-200 rounded-xl p-6 shadow-sm space-y-4">
+                <div class="flex items-center gap-2 border-b border-zinc-100 pb-3">
+                    <span class="px-2.5 py-0.5 text-xs font-bold bg-zinc-200 text-zinc-700 rounded">Вопрос 9</span>
+                    <h2 class="text-xl font-bold text-zinc-900">Управление транзакциями в Spring. Аннотация <code>@Transactional</code></h2>
+                </div>
+
+                <div class="prose-custom text-sm text-zinc-700 space-y-3">
+                    <p>В Spring Framework транзакции строятся поверх абстракции <code>PlatformTransactionManager</code> (реализации: <code>JpaTransactionManager</code>, <code>DataSourceTransactionManager</code>, <code>JtaTransactionManager</code>).</p>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+                        <div class="p-3 bg-zinc-50 border border-zinc-200 rounded-lg space-y-1.5">
+                            <p class="font-bold text-zinc-900">Декларативное управление (<code>@Transactional</code>)</p>
+                            <p class="text-zinc-600">Работает через Spring AOP-прокси. Ключевые параметры <code>org.springframework.transaction.annotation.Transactional</code>:</p>
+                            <ul class="list-disc pl-4 space-y-1 text-zinc-600">
+                                <li><code>propagation</code> (<code>REQUIRED</code>, <code>REQUIRES_NEW</code>, <code>NESTED</code> и др.).</li>
+                                <li><code>isolation</code> — задается прямо в аннотации (<code>Isolation.SERIALIZABLE</code>, <code>READ_COMMITTED</code> и др.), в отличие от Jakarta EE!</li>
+                                <li><code>rollbackFor</code> / <code>noRollbackFor</code> — по умолчанию Spring откатывает только на <code>RuntimeException</code> и <code>Error</code> (как и Jakarta <code>@Transactional</code>).</li>
+                                <li><code>readOnly = true</code>, <code>timeout</code>.</li>
+                            </ul>
+                        </div>
+                        <div class="p-3 bg-zinc-50 border border-zinc-200 rounded-lg space-y-1.5">
+                            <p class="font-bold text-zinc-900">Программное управление в Spring</p>
+                            <p class="text-zinc-600">Используется <code>TransactionTemplate</code> (рекомендуемый способ с коллбеком) или напрямую <code>PlatformTransactionManager</code> (<code>getTransaction</code> / <code>commit</code> / <code>rollback</code>).</p>
+                            <pre class="text-xs"><code class="language-java">TransactionTemplate tpl = new TransactionTemplate(txManager);
+tpl.setIsolationLevel(TransactionDefinition.ISOLATION_SERIALIZABLE);
+tpl.execute(status -&gt; {
+    // бизнес-логика в транзакции
+    return result;
+});</code></pre>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <script>
+        function updateThemeUI(isDark) {
+            const moonPath = "M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z";
+            const sunPath = "M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z";
+            const hljsLink = document.getElementById('hljs-theme');
+            if (hljsLink) {
+                hljsLink.href = isDark
+                    ? 'https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css'
+                    : 'https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css';
+            }
+            ['theme-icon-desktop', 'theme-icon-mobile'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) {
+                    el.innerHTML = `<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="${isDark ? sunPath : moonPath}"/>`;
+                }
+            });
+        }
+        function toggleTheme() {
+            const isDark = document.documentElement.classList.toggle('dark');
+            localStorage.setItem('guide_theme', isDark ? 'dark' : 'light');
+            updateThemeUI(isDark);
+        }
+        document.addEventListener('DOMContentLoaded', () => {
+            updateThemeUI(document.documentElement.classList.contains('dark'));
+        });
+    </script>
+</body>
+</html>
