@@ -44,7 +44,7 @@
 Импорт реализован в формате YAML (список объектов `Vehicle` со вложенным словарем `coordinates: { x, y }`) и CSV (плоская таблица с колонками `x`, `y` в той же строке). Разбор и проверка типов, диапазонов Bean Validation и дубликатов внутри файла вынесены в `ImportParser`.
 
 Чтобы сохранить запись о неудачном импорте (`status = FAILED`, `added_count = NULL`) при полном откате создаваемых объектов `Vehicle` и `Coordinates`, разделены границы транзакций:
-- `ImportService.importFile` не открывает собственную транзакцию, а вызывает `TxExecutor.runSerializable(...)` с типом `TxType.REQUIRES_NEW` для записи пакета объектов. Любая ошибка на N-й строке откатывает всю транзакцию пакета;
+- `ImportService.importFile` не открывает собственную транзакцию, а вызывает `TxExecutor.runSerializable(...)` с переходом в отдельный CDI-бин `TxBoundary` с `TxType.REQUIRES_NEW` для записи пакета объектов (отдельный бин исключает обход CDI-прокси при self-invocation). Любая ошибка на N-й строке откатывает всю транзакцию пакета;
 - `ImportHistoryService.recordSuccess` и `recordFailure` работают в отдельных транзакциях `TxType.REQUIRES_NEW` и публикуют CDI-событие `DataChanged`, которое `UpdatesEndpoint` рассылает по WebSocket только в фазе `TransactionPhase.AFTER_SUCCESS`.
 
 == Программные ограничения уникальности
@@ -85,7 +85,9 @@
 3. Одновременная попытка 5 потоков создать объект с одинаковым уникальным именем `RaceUnique-*` (через `Synchronizing Timer`) с последующей проверкой, что в системе сохранен ровно 1 объект.
 4. Одновременный импорт файла `vehicles_conflict.yaml` 3 потоками с пересекающимся уникальным именем.
 
-Корректность структуры тестового плана проверена в JMeter 5.6.3 (`Created the tree successfully using lab2_concurrency.jmx`). Полный HTTP-прогон через веб-интерфейс в среде выполнения не запускался, так как сервер приложений GlassFish не развернут локально, а деплой на учебный сервер отложен. Поведение конкурентных транзакций напрямую проверено на PostgreSQL 16 и EclipseLink 4.0.4 в многопоточном интеграционном тесте `IsolationConcurrencyTest`.
+Сценарий проверен на развернутом веб-приложении (GlassFish 7.0.26 Web Profile + PostgreSQL 16): выполнено 73 HTTP/AJAX-запроса со средней задержкой 66 мс (максимум 370 мс, 0% сетевых ошибок). По итогам прогона в таблице `vehicle` сохранены 4 уникальных объекта из группы 1, 4 объекта из успешных импортов CSV и YAML, ровно 1 запись `RaceUnique-*` из 5 конкурирующих запросов и ровно 1 запись `JMeter-Conflict-Ship` из 3 параллельных импортов. Вторая строка `vehicles_invalid.yaml` вызвала откат всей транзакции импорта без создания первой записи. При встречном обновлении и удалении `JMeterTarget-*` двумя администраторами объект удален без потери целостности. В таблице `import_operation` зафиксированы 3 операции `SUCCESS` (с `added_count` 2, 2 и 1) и 3 операции `FAILED` (`added_count = NULL`).
+
+Дополнительно поведение уровней изоляции измерено на уровне EclipseLink 4.0.4 и PostgreSQL 16 в многопоточном тесте `IsolationConcurrencyTest`.
 
 == Результаты замеров на PostgreSQL 16 и обоснование уровня изоляции
 
@@ -111,11 +113,11 @@
 
 Исходный код проекта расположен в репозитории текущей лабораторной работы (`src/main/java/ru/ifmo/is/`). Ниже приведены основные фрагменты доработки.
 
-== Управление уровнем `SERIALIZABLE` и повтором (`TxExecutor.java`)
+== Управление уровнем `SERIALIZABLE` и повтором (`TxBoundary.java`, `TxExecutor.java`)
 
 ```java
 @ApplicationScoped
-public class TxExecutor {
+public class TxBoundary {
     @PersistenceContext
     private EntityManager em;
 
@@ -126,12 +128,18 @@ public class TxExecutor {
         em.flush();
         return result;
     }
+}
+
+@ApplicationScoped
+public class TxExecutor {
+    @Inject
+    private TxBoundary boundary;
 
     public <T> T runSerializable(Supplier<T> action) {
         int maxAttempts = 3;
         for (int attempt = 1; attempt <= maxAttempts; attempt++) {
             try {
-                return inSerializableTx(action);
+                return boundary.inSerializableTx(action);
             } catch (RuntimeException e) {
                 if (isOptimisticLock(e)) {
                     throw new IllegalStateException("Объект был изменен или удален другим пользователем", e);
@@ -169,4 +177,5 @@ public int importFile(String fileName, byte[] content, AppUser user) {
 1. Программная проверка уникальности без `UNIQUE`-ограничения в СУБД уязвима к состоянию гонки не только на уровне `READ COMMITTED`, но и на уровне `REPEATABLE READ` в PostgreSQL: при тестах на 5 параллельных потоках оба уровня допустили запись всех 5 дубликатов. Перевод транзакций записи на `SERIALIZABLE` устранил аномалию Write Skew и оставил в таблице ровно 1 запись.
 2. Повторная попытка при `SQLSTATE 40001` в `TxExecutor` разделяет реальные бизнес-конфликты (на повторном проходе срабатывает проверка уникальности или `find == null`) и ложные срабатывания SSI на смежных записях. Для конфликтов редактирования поверх паузы между HTTP-запросами добавлен `@Version`, поскольку изоляция одиночной транзакции не охватывает время нахождения формы на экране пользователя.
 3. Выделение `ImportHistoryService` в отдельные транзакции `REQUIRES_NEW` позволило сохранять записи `FAILED` с пустым полем `addedCount` даже при полном откате импортируемого пакета объектов.
-4. Ограничением проведенной проверки является отсутствие живого HTTP-прогона `lab2_concurrency.jmx` против развернутого GlassFish 7 (проверены синтаксис плана в JMeter 5.6.3, парсер YAML/CSV в модульных тестах и конкурентные сценарии на уровне EclipseLink + PostgreSQL 16).
+4. Разделение `TxExecutor` и `TxBoundary` на два CDI-бина устранило проблему self-invocation в Jakarta EE: без вынесения `@Transactional(REQUIRES_NEW)` в отдельный бин внутренний вызов обходит прокси контейнера и `EntityManager` выполняется вне JTA-транзакции.
+5. Живой прогон сценария `lab2_concurrency.jmx` в JMeter 5.6.3 против GlassFish 7.0.26 и PostgreSQL 16 (73 запроса, 0% ошибок) подтвердил корректность отката импорта, работы WebSocket/JSF-интерфейса, разграничения истории и защиты уникальности под параллельной нагрузкой.

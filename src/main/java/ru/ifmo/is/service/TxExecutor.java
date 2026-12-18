@@ -1,10 +1,8 @@
 package ru.ifmo.is.service;
 
 import jakarta.enterprise.context.ApplicationScoped;
-import jakarta.persistence.EntityManager;
+import jakarta.inject.Inject;
 import jakarta.persistence.OptimisticLockException;
-import jakarta.persistence.PersistenceContext;
-import jakarta.transaction.Transactional;
 
 import java.sql.SQLException;
 import java.util.function.Supplier;
@@ -12,22 +10,14 @@ import java.util.function.Supplier;
 @ApplicationScoped
 public class TxExecutor {
 
-    @PersistenceContext
-    private EntityManager em;
-
-    @Transactional(Transactional.TxType.REQUIRES_NEW)
-    public <T> T inSerializableTx(Supplier<T> action) {
-        em.createNativeQuery("SET TRANSACTION ISOLATION LEVEL SERIALIZABLE").executeUpdate();
-        T result = action.get();
-        em.flush();
-        return result;
-    }
+    @Inject
+    private TxBoundary boundary;
 
     public <T> T runSerializable(Supplier<T> action) {
         int maxAttempts = 3;
         for (int attempt = 1; attempt <= maxAttempts; attempt++) {
             try {
-                return inSerializableTx(action);
+                return boundary.inSerializableTx(action);
             } catch (RuntimeException e) {
                 if (isOptimisticLock(e)) {
                     throw new IllegalStateException("Объект был изменён или удалён другим пользователем", e);

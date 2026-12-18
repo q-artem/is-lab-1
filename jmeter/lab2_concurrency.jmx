@@ -409,11 +409,18 @@
           </HTTPSamplerProxy>
           <hashTree/>
         </hashTree>
-        <SyncTimer guiclass="TestBeanGUI" testclass="SyncTimer" testname="Sync Admin Update vs Delete" enabled="true">
-          <intProp name="groupSize">2</intProp>
-          <longProp name="timeoutInMs">10000</longProp>
-        </SyncTimer>
-        <hashTree/>
+        <TestAction guiclass="TestActionGui" testclass="TestAction" testname="Barrier Admin Update vs Delete" enabled="true">
+          <intProp name="ActionProcessor.action">1</intProp>
+          <intProp name="ActionProcessor.target">0</intProp>
+          <stringProp name="ActionProcessor.duration">0</stringProp>
+        </TestAction>
+        <hashTree>
+          <SyncTimer guiclass="TestBeanGUI" testclass="SyncTimer" testname="Sync Admin Update vs Delete" enabled="true">
+            <intProp name="groupSize">2</intProp>
+            <longProp name="timeoutInMs">5000</longProp>
+          </SyncTimer>
+          <hashTree/>
+        </hashTree>
         <IfController guiclass="IfControllerPanel" testclass="IfController" testname="Admin1 fires Update" enabled="true">
           <stringProp name="IfController.condition">${__groovy(${__threadNum} == 1)}</stringProp>
           <boolProp name="IfController.evaluateAll">false</boolProp>
@@ -528,11 +535,6 @@
           <stringProp name="HTTPSampler.method">POST</stringProp>
         </HTTPSamplerProxy>
         <hashTree/>
-        <SyncTimer guiclass="TestBeanGUI" testclass="SyncTimer" testname="Sync 5 Duplicate Creates" enabled="true">
-          <intProp name="groupSize">5</intProp>
-          <longProp name="timeoutInMs">10000</longProp>
-        </SyncTimer>
-        <hashTree/>
         <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="AJAX save Same Unique Name" enabled="true">
           <elementProp name="HTTPsampler.Arguments" elementType="Arguments" guiclass="HTTPArgumentsPanel" testclass="Arguments" enabled="true">
             <collectionProp name="Arguments.arguments">
@@ -556,7 +558,13 @@
           <stringProp name="HTTPSampler.path">${ctx}/index.xhtml</stringProp>
           <stringProp name="HTTPSampler.method">POST</stringProp>
         </HTTPSamplerProxy>
-        <hashTree/>
+        <hashTree>
+          <SyncTimer guiclass="TestBeanGUI" testclass="SyncTimer" testname="Sync 5 Duplicate Creates" enabled="true">
+            <intProp name="groupSize">5</intProp>
+            <longProp name="timeoutInMs">5000</longProp>
+          </SyncTimer>
+          <hashTree/>
+        </hashTree>
       </hashTree>
 
       <!-- ==================== 5. CONCURRENT IMPORT RACE ==================== -->
@@ -607,11 +615,6 @@
           <stringProp name="HTTPSampler.method">GET</stringProp>
         </HTTPSamplerProxy>
         <hashTree/>
-        <SyncTimer guiclass="TestBeanGUI" testclass="SyncTimer" testname="Sync 3 Concurrent Imports" enabled="true">
-          <intProp name="groupSize">3</intProp>
-          <longProp name="timeoutInMs">10000</longProp>
-        </SyncTimer>
-        <hashTree/>
         <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="POST import conflict YAML" enabled="true">
           <elementProp name="HTTPsampler.Files" elementType="HTTPFileArgs">
             <collectionProp name="HTTPFileArgs.files">
@@ -633,7 +636,13 @@
           <stringProp name="HTTPSampler.method">POST</stringProp>
           <boolProp name="HTTPSampler.DO_MULTIPART_POST">true</boolProp>
         </HTTPSamplerProxy>
-        <hashTree/>
+        <hashTree>
+          <SyncTimer guiclass="TestBeanGUI" testclass="SyncTimer" testname="Sync 3 Concurrent Imports" enabled="true">
+            <intProp name="groupSize">3</intProp>
+            <longProp name="timeoutInMs">5000</longProp>
+          </SyncTimer>
+          <hashTree/>
+        </hashTree>
       </hashTree>
 
       <!-- ==================== 6. TEARDOWN: Verify exactly 1 RaceUnique created ==================== -->

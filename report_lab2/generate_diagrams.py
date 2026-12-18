@@ -162,8 +162,9 @@ def build_uml_classes():
     ], header_accent=(COLOR_LOGIC_BG, COLOR_LOGIC_EDGE))
     svg.append(c)
 
-    c, h_tx = render_card(415, 595, 340, "TxExecutor", "ApplicationScoped", [
-        "- em: EntityManager",
+    c, h_tx = render_card(415, 595, 340, "TxExecutor & TxBoundary", "ApplicationScoped", [
+        "- boundary: TxBoundary (separate CDI bean)",
+        "- em: EntityManager (inside TxBoundary)",
         "-------------------------------------------",
         "+ inSerializableTx(...) [REQUIRES_NEW]",
         "+ runSerializable(Supplier<T>): T",

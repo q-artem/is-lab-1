@@ -495,7 +495,7 @@ public void manualWork() throws Exception {
                     </div>
 
                     <div class="callout-info text-xs">
-                        <strong>Нюанс Jakarta EE (self-invocation и уровень изоляции):</strong> во-первых, аннотация <code>@Transactional</code> в Jakarta EE не имеет параметра <code>isolation</code> (в отличие от Spring), поэтому в <code>TxExecutor</code> уровень изоляции выставляется первым нативным SQL-запросом <code>SET TRANSACTION ISOLATION LEVEL SERIALIZABLE</code> до снятия первого снимка БД. Во-вторых, вызов метода того же класса (<code>this.method()</code>) идет мимо CDI-прокси, поэтому <code>TxExecutor</code> вынесен в отдельный бин.
+                        <strong>Нюанс Jakarta EE (self-invocation и уровень изоляции):</strong> во-первых, аннотация <code>@Transactional</code> в Jakarta EE не имеет параметра <code>isolation</code> (в отличие от Spring), поэтому в <code>TxBoundary.inSerializableTx</code> уровень изоляции выставляется первым нативным SQL-запросом <code>SET TRANSACTION ISOLATION LEVEL SERIALIZABLE</code> до снятия первого снимка БД. Во-вторых, вызов метода того же класса (<code>this.method()</code>) идет мимо CDI-прокси, поэтому граница транзакции (<code>TxBoundary</code>) вынесена в отдельный бин и вызывается из цикла повторов в <code>TxExecutor</code> через CDI-прокси.
                     </div>
                 </div>
             </section>
