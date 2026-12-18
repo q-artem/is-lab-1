@@ -1,0 +1,868 @@
+<!DOCTYPE html>
+<html lang="ru" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ответы на вопросы к защите ЛР №1 • Информационные системы (Вариант 96823)</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+        }
+    </script>
+
+    <!-- Fonts: Inter & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+    <!-- Highlight.js -->
+    <link id="hljs-theme" rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/java.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/xml.min.js"></script>
+    <script>hljs.highlightAll();</script>
+
+    <script>
+        (function() {
+            const saved = localStorage.getItem('guide_theme');
+            const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+            if (saved === 'dark' || (!saved && prefersDark)) {
+                document.documentElement.classList.add('dark');
+            }
+        })();
+    </script>
+
+    <style>
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            color: #18181b;
+            background-color: #fafafa;
+            transition: background-color 0.2s, color 0.2s;
+        }
+        code, pre {
+            font-family: 'JetBrains Mono', monospace;
+        }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #f4f4f5; }
+        ::-webkit-scrollbar-thumb { background: #d4d4d8; border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: #a1a1aa; }
+        .prose-custom p { margin-bottom: 0.75rem; line-height: 1.65; }
+        .callout-info {
+            background-color: #f8fafc;
+            border-left: 4px solid #0f4c81;
+            padding: 0.9rem 1rem;
+            border-radius: 0 0.5rem 0.5rem 0;
+        }
+        .callout-warn {
+            background-color: #fefce8;
+            border-left: 4px solid #ca8a04;
+            padding: 0.9rem 1rem;
+            border-radius: 0 0.5rem 0.5rem 0;
+        }
+        .callout-success {
+            background-color: #f0fdf4;
+            border-left: 4px solid #16a34a;
+            padding: 0.9rem 1rem;
+            border-radius: 0 0.5rem 0.5rem 0;
+        }
+
+        /* Dark Mode */
+        html.dark body { background-color: #0e0e11; color: #d4d4d8; }
+        html.dark ::-webkit-scrollbar-track { background: #18181b; }
+        html.dark ::-webkit-scrollbar-thumb { background: #3f3f46; }
+        html.dark ::-webkit-scrollbar-thumb:hover { background: #52525b; }
+        html.dark .bg-white { background-color: #16161a !important; border-color: #27272a !important; }
+        html.dark .bg-zinc-50 { background-color: #1c1c22 !important; border-color: #27272a !important; }
+        html.dark .bg-zinc-100 { background-color: #24242c !important; border-color: #3f3f46 !important; }
+        html.dark .border-zinc-200, html.dark .border-zinc-100 { border-color: #27272a !important; }
+        html.dark .divide-zinc-200 > :not([hidden]) ~ :not([hidden]) { border-color: #27272a !important; }
+        html.dark .text-zinc-900 { color: #f4f4f5 !important; }
+        html.dark .text-zinc-800 { color: #e4e4e7 !important; }
+        html.dark .text-zinc-700 { color: #d4d4d8 !important; }
+        html.dark .text-zinc-600 { color: #a1a1aa !important; }
+        html.dark .text-zinc-500 { color: #71717a !important; }
+        html.dark pre, html.dark code { background-color: #121216 !important; color: #e4e4e7 !important; }
+        html.dark pre { border: 1px solid #27272a; }
+        html.dark .callout-info { background-color: #111e38 !important; border-left-color: #3b82f6 !important; color: #bfdbfe !important; }
+        html.dark .callout-warn { background-color: #2d2410 !important; border-left-color: #eab308 !important; color: #fef08a !important; }
+        html.dark .callout-success { background-color: #102419 !important; border-left-color: #22c55e !important; color: #bbf7d0 !important; }
+        html.dark aside nav a:hover { background-color: #24242c !important; color: #ffffff !important; }
+        html.dark thead.bg-zinc-50 { background-color: #1e1e26 !important; }
+        html.dark thead th { color: #e4e4e7 !important; }
+        html.dark select { background-color: #24242c !important; color: #f4f4f5 !important; border-color: #3f3f46 !important; }
+        html.dark header { background-color: rgba(22, 22, 26, 0.95) !important; border-color: #27272a !important; }
+        html.dark .bg-amber-50 { background-color: #271c08 !important; border-color: #854d0e !important; }
+        html.dark .bg-amber-100 { background-color: #3b280a !important; color: #fef08a !important; }
+        html.dark .bg-emerald-50 { background-color: #0b2416 !important; border-color: #166534 !important; }
+        html.dark .bg-emerald-100 { background-color: #103320 !important; color: #86efac !important; }
+        html.dark .bg-sky-50 { background-color: #0c1e33 !important; border-color: #0369a1 !important; }
+        html.dark .bg-sky-100 { background-color: #0c2b4a !important; color: #7dd3fc !important; }
+        html.dark .bg-zinc-200 { background-color: #27272a !important; color: #d4d4d8 !important; }
+        html.dark .border-amber-300 { border-color: #854d0e !important; }
+        html.dark .border-emerald-300 { border-color: #166534 !important; }
+        html.dark .border-sky-300 { border-color: #0369a1 !important; }
+        html.dark .border-zinc-300 { border-color: #3f3f46 !important; }
+        html.dark .text-amber-950, html.dark .text-amber-900, html.dark .text-amber-800 { color: #fde68a !important; }
+        html.dark .text-amber-700 { color: #fbbf24 !important; }
+        html.dark .text-emerald-950, html.dark .text-emerald-900, html.dark .text-emerald-800 { color: #86efac !important; }
+        html.dark .text-emerald-700 { color: #4ade80 !important; }
+        html.dark .text-sky-800 { color: #7dd3fc !important; }
+        html.dark .text-indigo-700 { color: #a5b4fc !important; }
+        html.dark .bg-amber-50 strong { color: #fef08a !important; }
+        html.dark .bg-emerald-50 strong { color: #bbf7d0 !important; }
+    </style>
+</head>
+<body class="antialiased selection:bg-amber-100 selection:text-amber-950">
+
+    <!-- Mobile Header -->
+    <header class="lg:hidden sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-zinc-200 px-4 py-3 flex items-center justify-between gap-2">
+        <div class="min-w-0">
+            <span class="text-xs font-semibold uppercase tracking-wider text-amber-700 block truncate">ИТМО • Защита ЛР №1</span>
+            <h1 class="text-sm font-bold text-zinc-900 truncate">Ответы на 9 вопросов</h1>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+            <button onclick="toggleTheme()" class="p-1.5 rounded-lg border border-zinc-300 bg-zinc-100 text-zinc-700 hover:bg-zinc-200 focus:outline-none" title="Переключить тему">
+                <svg id="theme-icon-mobile" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/>
+                </svg>
+            </button>
+            <select onchange="if(this.value) window.location.hash=this.value" class="text-xs bg-zinc-100 border border-zinc-300 rounded-md px-2 py-1 text-zinc-800 font-medium focus:outline-none max-w-[140px]">
+                <option value="">Вопросы...</option>
+                <option value="#q-1">1. Шаблоны</option>
+                <option value="#q-2">2. Jakarta EE</option>
+                <option value="#q-3">3. CDI-бины</option>
+                <option value="#q-4">4. ORM: Hibernate vs EclipseLink</option>
+                <option value="#q-5">5. Jakarta Persistence</option>
+                <option value="#q-6">6. Jakarta Data</option>
+                <option value="#q-7">7. Spring vs Java EE</option>
+                <option value="#q-8">8. Spring Boot</option>
+                <option value="#q-9">9. Spring Data</option>
+            </select>
+        </div>
+    </header>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex gap-8">
+
+        <!-- Desktop Sidebar -->
+        <aside class="hidden lg:block w-80 shrink-0">
+            <div class="sticky top-8 space-y-4">
+                <div class="border-b border-zinc-200 pb-4 flex items-start justify-between gap-2">
+                    <div>
+                        <span class="text-xs font-bold uppercase tracking-wider text-amber-700 block">Подготовка к защите</span>
+                        <h1 class="text-lg font-bold text-zinc-900 leading-tight">Вопросы защиты ЛР №1</h1>
+                        <p class="text-xs text-zinc-500 mt-1">Фокус на коде лабы (1–5) + обзор смежных стеков (6–9)</p>
+                    </div>
+                    <button onclick="toggleTheme()" class="shrink-0 p-2 rounded-lg border border-zinc-200 bg-zinc-50 text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 transition focus:outline-none" title="Переключить тему">
+                        <svg id="theme-icon-desktop" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/>
+                        </svg>
+                    </button>
+                </div>
+
+                <nav class="space-y-1 text-sm max-h-[calc(100vh-160px)] overflow-y-auto pr-2">
+                    <p class="text-[11px] font-semibold uppercase tracking-wider text-amber-700 mb-1.5 px-2">Основа лабы (глубоко)</p>
+
+                    <a href="#q-1" class="block px-2 py-1.5 rounded-md text-zinc-700 hover:bg-zinc-100 font-medium">1. Шаблоны и паттерны в лабе</a>
+                    <div class="pl-4 space-y-1 text-xs text-zinc-500 border-l border-zinc-200 ml-2">
+                        <a href="#q1-diff" class="block py-0.5 hover:text-zinc-900">Архитектурные vs GoF vs JEE</a>
+                        <a href="#q1-arch" class="block py-0.5 hover:text-zinc-900">Архитектурные паттерны лабы</a>
+                        <a href="#q1-gof" class="block py-0.5 hover:text-zinc-900">GoF и JEE-паттерны в коде</a>
+                        <a href="#q1-map" class="block py-0.5 hover:text-zinc-900">Сводная карта классов</a>
+                    </div>
+
+                    <a href="#q-2" class="block px-2 py-1.5 rounded-md text-zinc-700 hover:bg-zinc-100 font-medium pt-1.5">2. Jakarta EE. Виды компонентов</a>
+                    <div class="pl-4 space-y-1 text-xs text-zinc-500 border-l border-zinc-200 ml-2">
+                        <a href="#q2-tiers" class="block py-0.5 hover:text-zinc-900">Уровни и типы компонентов</a>
+                        <a href="#q2-profiles" class="block py-0.5 hover:text-zinc-900">Профили (Core / Web / Full)</a>
+                    </div>
+
+                    <a href="#q-3" class="block px-2 py-1.5 rounded-md text-zinc-700 hover:bg-zinc-100 font-medium pt-1.5">3. Управляемые и CDI-бины</a>
+                    <div class="pl-4 space-y-1 text-xs text-zinc-500 border-l border-zinc-200 ml-2">
+                        <a href="#q3-scopes" class="block py-0.5 hover:text-zinc-900">Скоупы и Client Proxy</a>
+                        <a href="#q3-features" class="block py-0.5 hover:text-zinc-900">@Inject, @Transactional, Events</a>
+                    </div>
+
+                    <a href="#q-4" class="block px-2 py-1.5 rounded-md text-zinc-700 hover:bg-zinc-100 font-medium pt-1.5">4. ORM: Hibernate vs EclipseLink</a>
+                    <div class="pl-4 space-y-1 text-xs text-zinc-500 border-l border-zinc-200 ml-2">
+                        <a href="#q4-concept" class="block py-0.5 hover:text-zinc-900">Impedance Mismatch и ORM</a>
+                        <a href="#q4-compare" class="block py-0.5 hover:text-zinc-900">EclipseLink vs Hibernate</a>
+                    </div>
+
+                    <a href="#q-5" class="block px-2 py-1.5 rounded-md text-zinc-700 hover:bg-zinc-100 font-medium pt-1.5">5. Jakarta Persistence (JPA)</a>
+                    <div class="pl-4 space-y-1 text-xs text-zinc-500 border-l border-zinc-200 ml-2">
+                        <a href="#q5-lifecycle" class="block py-0.5 hover:text-zinc-900">4 состояния сущности и API</a>
+                        <a href="#q5-project" class="block py-0.5 hover:text-zinc-900">persistence.xml и Native SQL</a>
+                    </div>
+
+                    <p class="text-[11px] font-semibold uppercase tracking-wider text-zinc-400 pt-4 mb-1.5 px-2">Смежные технологии (обзорно)</p>
+                    <a href="#q-6" class="block px-2 py-1.5 rounded-md text-zinc-700 hover:bg-zinc-100 font-medium">6. Jakarta Data</a>
+                    <a href="#q-7" class="block px-2 py-1.5 rounded-md text-zinc-700 hover:bg-zinc-100 font-medium">7. Spring vs Java EE</a>
+                    <a href="#q-8" class="block px-2 py-1.5 rounded-md text-zinc-700 hover:bg-zinc-100 font-medium">8. Spring Boot</a>
+                    <a href="#q-9" class="block px-2 py-1.5 rounded-md text-zinc-700 hover:bg-zinc-100 font-medium">9. Spring Data</a>
+                </nav>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="flex-1 min-w-0 space-y-10">
+
+            <!-- Hero -->
+            <div class="bg-white border border-zinc-200 rounded-xl p-6 sm:p-8 shadow-sm">
+                <div class="flex flex-wrap items-center gap-2 mb-3">
+                    <span class="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-amber-100 text-amber-800">Защита ЛР №1</span>
+                    <span class="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-zinc-100 text-zinc-700">Вариант 96823</span>
+                    <span class="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-emerald-100 text-emerald-800">Jakarta EE 10 + EclipseLink + WebSocket</span>
+                </div>
+                <h1 class="text-2xl sm:text-3xl font-extrabold text-zinc-900 tracking-tight">Полная методичка с ответами на вопросы защиты</h1>
+                <p class="text-zinc-600 mt-2 text-sm sm:text-base leading-relaxed">
+                    Вопросы <strong>1–5</strong> разобраны максимально глубоко с привязкой к реальным классам и строкам нашей лабораторной работы (особенно подробно — <strong>архитектурные и GoF-шаблоны</strong>). Вопросы <strong>6–9</strong> (технологии, не задействованные в коде лабы: Jakarta Data и стек Spring) даны компактнее — чётко по сути и без лишней воды, чтобы уверенно ответить на теоретическом опросе.
+                </p>
+            </div>
+
+            <!-- ================================================================= -->
+            <!-- QUESTION 1: ПАТТЕРНЫ И ШАБЛОНЫ -->
+            <!-- ================================================================= -->
+            <section id="q-1" class="bg-white border border-zinc-200 rounded-xl p-6 sm:p-8 shadow-sm space-y-6">
+                <div class="flex flex-wrap items-start justify-between gap-3 border-b border-zinc-200 pb-4">
+                    <div>
+                        <span class="text-xs font-bold uppercase tracking-wider text-amber-700">Вопрос 1 • Максимально подробно</span>
+                        <h2 class="text-xl sm:text-2xl font-bold text-zinc-900 mt-0.5">Шаблоны проектирования и архитектурные шаблоны</h2>
+                    </div>
+                    <span class="px-2.5 py-1 text-xs font-semibold rounded bg-amber-100 text-amber-800">Используется в лабе</span>
+                </div>
+
+                <div id="q1-diff" class="space-y-3 prose-custom text-sm text-zinc-700">
+                    <h3 class="text-base font-bold text-zinc-900">1.1. Три уровня шаблонов: в чём принципиальная разница?</h3>
+                    <p>Любой шаблон — это проверенное типовое решение повторяющейся задачи проектирования. В корпоративной Java-разработке шаблоны делят по масштабу охвата:</p>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+                        <div class="p-3.5 rounded-lg border border-zinc-200 bg-zinc-50">
+                            <strong class="text-zinc-900 block mb-1">1. Архитектурные шаблоны</strong>
+                            Задают макроструктуру всей системы целиком: из каких крупных подсистем/слоёв она состоит, как они изолированы и по каким правилам общаются.<br>
+                            <span class="text-zinc-500 block mt-1">Примеры: Layered, MVC, Event-Driven, Microservices, Hexagonal.</span>
+                        </div>
+                        <div class="p-3.5 rounded-lg border border-zinc-200 bg-zinc-50">
+                            <strong class="text-zinc-900 block mb-1">2. Шаблоны проектирования (GoF)</strong>
+                            Решают локальные задачи уровня нескольких классов и объектов (создание, композиция, поведение). Описаны «Бандой четырёх» (23 классических паттерна).<br>
+                            <span class="text-zinc-500 block mt-1">Примеры: Proxy, Observer, Singleton, Decorator, Factory, Strategy.</span>
+                        </div>
+                        <div class="p-3.5 rounded-lg border border-zinc-200 bg-zinc-50">
+                            <strong class="text-zinc-900 block mb-1">3. Корпоративные шаблоны (PoEAA / JEE)</strong>
+                            Специфичны для серверных бизнес-приложений с БД и Web (каталоги М. Фаулера и Core J2EE Patterns).<br>
+                            <span class="text-zinc-500 block mt-1">Примеры: Front Controller, Repository/DAO, Service Layer, Data Mapper, Composite View.</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="q1-arch" class="space-y-4 prose-custom text-sm text-zinc-700">
+                    <h3 class="text-base font-bold text-zinc-900">1.2. Архитектурные шаблоны в нашей лабораторной</h3>
+
+                    <div class="p-4 rounded-lg border border-zinc-200 bg-zinc-50 space-y-2">
+                        <h4 class="font-bold text-zinc-900">A. Layered Architecture (Многоуровневая / слоистая архитектура)</h4>
+                        <p class="text-xs">Требование задания: <em>«Разные уровни приложения должны быть отделены друг от друга, разные логические части ИС должны находиться в отдельных компонентах»</em>. Система разделена на 4 строгих слоя с однонаправленными зависимостями сверху вниз:</p>
+                        <div class="p-2.5 rounded bg-white border border-zinc-200 font-mono text-xs text-zinc-800">
+                            Presentation (ru.ifmo.is.web + *.xhtml) &rarr; Service (ru.ifmo.is.service) &rarr; Repository (ru.ifmo.is.repository) &rarr; Persistence / DB (ru.ifmo.is.model + PostgreSQL)
+                        </div>
+                        <p class="text-xs text-zinc-600"><strong>Зачем это нужно:</strong> веб-бины (<code>VehicleBean</code>) не знают ни о SQL, ни об <code>EntityManager</code>; репозитории не знают об HTTP и JSF; сервисы координируют бизнес-правила и транзакции. Даже при добавлении WebSocket-рассылки мы сохранили чистоту слоёв: сервис публикует доменное событие <code>DataChanged</code> (в пакете <code>service</code>), а веб-слой (<code>UpdatesEndpoint</code>) на него подписывается — обратной зависимости от <code>service</code> к <code>web</code> нет.</p>
+                    </div>
+
+                    <div class="p-4 rounded-lg border border-zinc-200 bg-zinc-50 space-y-2">
+                        <h4 class="font-bold text-zinc-900">B. MVC (Model – View – Controller) поверх Jakarta Faces (JSF)</h4>
+                        <ul class="list-disc pl-5 text-xs space-y-1 text-zinc-600">
+                            <li><strong>Model (Модель):</strong> доменные сущности <code>Vehicle</code>, <code>Coordinates</code>, перечисления <code>VehicleType</code>, <code>FuelType</code> и данные внутри бинов (<code>vehicles</code>, <code>selected</code>), а также бизнес-сервисы.</li>
+                            <li><strong>View (Представление):</strong> Facelets XHTML-шаблоны (<code>index.xhtml</code>, <code>coordinates.xhtml</code>, <code>operations.xhtml</code>, <code>template.xhtml</code>) с компонентами PrimeFaces (<code>&lt;p:dataTable&gt;</code>, <code>&lt;p:dialog&gt;</code>, <code>&lt;p:growl&gt;</code>). Не содержат Java-логики, общаются с бинами через EL-выражения <code>#{vehicleBean.vehicles}</code>.</li>
+                            <li><strong>Controller (Контроллер):</strong> системный сервлет <code>FacesServlet</code> (входная точка) в связке с CDI-контроллерами страниц <code>VehicleBean</code>, <code>CoordinatesBean</code>, <code>OperationsBean</code>, методы которых привязаны к <code>action</code> / <code>actionListener</code>.</li>
+                        </ul>
+                    </div>
+
+                    <div class="p-4 rounded-lg border border-zinc-200 bg-zinc-50 space-y-2">
+                        <h4 class="font-bold text-zinc-900">C. Event-Driven Push (Событийная синхронизация через WebSocket)</h4>
+                        <p class="text-xs text-zinc-600">Изменения в БД (создание, редактирование, удаление, групповое удаление) не опрашиваются таймером с клиента, а порождают асинхронное событие <code>DataChanged</code>, по которому сервер инициирует push-уведомление всем активным клиентам через <code>@ServerEndpoint("/ws/updates")</code>.</p>
+                    </div>
+                </div>
+
+                <div id="q1-gof" class="space-y-4 prose-custom text-sm text-zinc-700">
+                    <h3 class="text-base font-bold text-zinc-900">1.3. Шаблоны проектирования (GoF и Enterprise), реально применённые в коде</h3>
+
+                    <div class="space-y-3 text-xs">
+                        <div class="p-3.5 rounded-lg border border-zinc-200 bg-white space-y-1.5">
+                            <div class="flex items-center justify-between gap-2">
+                                <strong class="text-sm text-zinc-900">1. Observer (Наблюдатель) — GoF Behavioral</strong>
+                                <span class="px-2 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-300 font-mono">SchemaInitializer, UpdatesEndpoint</span>
+                            </div>
+                            <p class="text-zinc-600">Позволяет компонентам реагировать на события, не создавая жёстких ссылок между источником и получателем. В лабе реализован дважды через механизм <strong>CDI Events</strong>:</p>
+                            <pre><code class="language-java">// 1) Инициализация схемы при старте контекста (SchemaInitializer.java)
+void onStart(@Observes @Initialized(ApplicationScoped.class) Object event) { ... }
+
+// 2) Публикация события в сервисе (VehicleService.java) и подписка в WebSocket (UpdatesEndpoint.java)
+events.fire(newCoordinates != null ? DataChanged.ALL : DataChanged.VEHICLES);
+...
+public void onDataChanged(@Observes(during = TransactionPhase.AFTER_SUCCESS) DataChanged event) {
+    broadcast(event.name());
+}</code></pre>
+                            <p class="text-zinc-600">Сервис ничего не знает о WebSocket и о том, сколько слушателей у события. А <code>TransactionPhase.AFTER_SUCCESS</code> дополнительно гарантирует срабатывание наблюдателя только после коммита в БД.</p>
+                        </div>
+
+                        <div class="p-3.5 rounded-lg border border-zinc-200 bg-white space-y-1.5">
+                            <div class="flex items-center justify-between gap-2">
+                                <strong class="text-sm text-zinc-900">2. Dynamic Proxy (Заместитель) — GoF Structural</strong>
+                                <span class="px-2 py-0.5 rounded bg-zinc-100 text-zinc-700 font-mono">CDI Client Proxy + @Transactional</span>
+                            </div>
+                            <p class="text-zinc-600">Вместо реального объекта <code>VehicleService</code> контейнер CDI внедряет в <code>@ViewScoped VehicleBean</code> динамический клиентский прокси. Прокси решает три задачи: (1) лениво находит живой <code>@ApplicationScoped</code>-экземпляр в контексте; (2) позволяет сериализовать <code>VehicleBean</code> без сериализации всего сервиса и <code>EntityManager</code>; (3) в связке с <code>@Transactional</code> перехватывает вызов и оборачивает его в границы JTA-транзакции (это также пример паттерна <strong>Decorator / Interceptor</strong>).</p>
+                        </div>
+
+                        <div class="p-3.5 rounded-lg border border-zinc-200 bg-white space-y-1.5">
+                            <div class="flex items-center justify-between gap-2">
+                                <strong class="text-sm text-zinc-900">3. Singleton (Одиночка) — GoF Creational</strong>
+                                <span class="px-2 py-0.5 rounded bg-zinc-100 text-zinc-700 font-mono">@ApplicationScoped</span>
+                            </div>
+                            <p class="text-zinc-600">Реализован не ручным <code>private static instance</code> (который ломает тестируемость и DI), а средствами контейнера — через скоуп <code>@ApplicationScoped</code> на <code>VehicleService</code>, <code>CoordinatesService</code>, <code>VehicleRepository</code>, <code>CoordinatesRepository</code>, <code>SchemaInitializer</code>, <code>UpdatesEndpoint</code>. В JVM существует ровно один экземпляр каждого из них на приложение.</p>
+                        </div>
+
+                        <div class="p-3.5 rounded-lg border border-zinc-200 bg-white space-y-1.5">
+                            <div class="flex items-center justify-between gap-2">
+                                <strong class="text-sm text-zinc-900">4. Inversion of Control / Dependency Injection (DI)</strong>
+                                <span class="px-2 py-0.5 rounded bg-zinc-100 text-zinc-700 font-mono">@Inject, @PersistenceContext, @Resource</span>
+                            </div>
+                            <p class="text-zinc-600">Классы не создают свои зависимости через <code>new</code>, а декларируют потребность через аннотации: <code>@Inject</code> для CDI-бинов и <code>Event&lt;DataChanged&gt;</code>, <code>@PersistenceContext</code> для <code>EntityManager</code> в репозиториях, <code>@Resource(lookup = "java:app/jdbc/studs")</code> для <code>DataSource</code> в <code>SchemaInitializer</code>.</p>
+                        </div>
+
+                        <div class="p-3.5 rounded-lg border border-zinc-200 bg-white space-y-1.5">
+                            <div class="flex items-center justify-between gap-2">
+                                <strong class="text-sm text-zinc-900">5. Repository / DAO &amp; Data Mapper — PoEAA</strong>
+                                <span class="px-2 py-0.5 rounded bg-emerald-50 text-emerald-800 border border-emerald-300 font-mono">VehicleRepository, CoordinatesRepository, JPA</span>
+                            </div>
+                            <p class="text-zinc-600"><strong>Repository/DAO</strong> инкапсулирует запросы к БД (JPQL и нативные вызовы 5 PL/pgSQL функций через <code>em.createNativeQuery</code>). <strong>Data Mapper</strong> — фундаментальный паттерн JPA/EclipseLink: сущности <code>Vehicle</code> и <code>Coordinates</code> — обычные POJO без методов сохранения в БД; за их отображение на таблицы и синхронизацию состояния отвечает отдельный маппер (<code>EntityManager</code>), в отличие от паттерна <em>Active Record</em>.</p>
+                        </div>
+
+                        <div class="p-3.5 rounded-lg border border-zinc-200 bg-white space-y-1.5">
+                            <div class="flex items-center justify-between gap-2">
+                                <strong class="text-sm text-zinc-900">6. Service Layer (Facade) — PoEAA</strong>
+                                <span class="px-2 py-0.5 rounded bg-zinc-100 text-zinc-700 font-mono">VehicleService, CoordinatesService</span>
+                            </div>
+                            <p class="text-zinc-600">Выступает фасадом бизнес-логики для веб-слоя: задаёт границы JTA-транзакций (<code>@Transactional</code>), оркестрирует работу сразу двух репозиториев (например, <code>resolveCoordinates</code> при создании машины или <code>vehicles.countByCoordinates(id)</code> перед удалением координат) и инициирует публикацию событий синхронизации.</p>
+                        </div>
+
+                        <div class="p-3.5 rounded-lg border border-zinc-200 bg-white space-y-1.5">
+                            <div class="flex items-center justify-between gap-2">
+                                <strong class="text-sm text-zinc-900">7. Front Controller &amp; Composite View (Template View) — Core J2EE</strong>
+                                <span class="px-2 py-0.5 rounded bg-zinc-100 text-zinc-700 font-mono">FacesServlet, WEB-INF/template.xhtml</span>
+                            </div>
+                            <p class="text-zinc-600"><strong>Front Controller:</strong> все запросы <code>*.xhtml</code> в <code>web.xml</code> идут через единый сервлет <code>jakarta.faces.webapp.FacesServlet</code>, который прогоняет 6 фаз жизненного цикла и маршрутизирует вызовы в нужные бины. <strong>Composite View / Template Method:</strong> общий каркас страниц (меню <code>&lt;p:menubar&gt;</code>, уведомления <code>&lt;p:growl&gt;</code>, WebSocket-скрипт) вынесен в <code>template.xhtml</code> со слотами <code>&lt;ui:insert name="content"/&gt;</code>, а страницы подставляют своё содержимое через <code>&lt;ui:composition&gt;</code>.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="q1-map" class="space-y-2">
+                    <h3 class="text-base font-bold text-zinc-900">1.4. Шпаргалка для ответа преподавателю: «Какие паттерны у тебя в проекте?»</h3>
+                    <div class="overflow-x-auto border border-zinc-200 rounded-lg text-xs">
+                        <table class="min-w-full divide-y divide-zinc-200">
+                            <thead class="bg-zinc-50">
+                                <tr>
+                                    <th class="px-3 py-2 text-left font-semibold text-zinc-700">Паттерн</th>
+                                    <th class="px-3 py-2 text-left font-semibold text-zinc-700">Категория</th>
+                                    <th class="px-3 py-2 text-left font-semibold text-zinc-700">Где в коде</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-zinc-200 text-zinc-700">
+                                <tr><td class="px-3 py-2 font-semibold">Layered Architecture</td><td class="px-3 py-2">Архитектурный</td><td class="px-3 py-2 font-mono">web &rarr; service &rarr; repository &rarr; model</td></tr>
+                                <tr><td class="px-3 py-2 font-semibold">MVC</td><td class="px-3 py-2">Архитектурный</td><td class="px-3 py-2 font-mono">*.xhtml + *Bean + Entity</td></tr>
+                                <tr><td class="px-3 py-2 font-semibold">Observer (Pub/Sub)</td><td class="px-3 py-2">GoF Behavioral</td><td class="px-3 py-2 font-mono">@Observes в SchemaInitializer, UpdatesEndpoint</td></tr>
+                                <tr><td class="px-3 py-2 font-semibold">Proxy / Interceptor</td><td class="px-3 py-2">GoF Structural</td><td class="px-3 py-2 font-mono">CDI Client Proxy + @Transactional</td></tr>
+                                <tr><td class="px-3 py-2 font-semibold">Singleton (Container)</td><td class="px-3 py-2">GoF Creational</td><td class="px-3 py-2 font-mono">@ApplicationScoped сервисы/репозитории</td></tr>
+                                <tr><td class="px-3 py-2 font-semibold">Repository / DAO</td><td class="px-3 py-2">Enterprise (PoEAA)</td><td class="px-3 py-2 font-mono">VehicleRepository, CoordinatesRepository</td></tr>
+                                <tr><td class="px-3 py-2 font-semibold">Data Mapper</td><td class="px-3 py-2">Enterprise (PoEAA)</td><td class="px-3 py-2 font-mono">JPA EntityManager + EclipseLink</td></tr>
+                                <tr><td class="px-3 py-2 font-semibold">Front Controller</td><td class="px-3 py-2">Core J2EE</td><td class="px-3 py-2 font-mono">FacesServlet (*.xhtml в web.xml)</td></tr>
+                                <tr><td class="px-3 py-2 font-semibold">Composite View</td><td class="px-3 py-2">Core J2EE</td><td class="px-3 py-2 font-mono">WEB-INF/template.xhtml (&lt;ui:insert&gt;)</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <p class="text-xs text-zinc-500">Если спросят про прочие GoF: назовите ещё <strong>Factory Method</strong> (<code>Persistence.createEntityManagerFactory</code>, создание бинов контейнером), <strong>Strategy</strong> (подстановка JPA-провайдера EclipseLink/Hibernate в <code>persistence.xml</code>), <strong>Builder</strong> (цепочка настройки запросов <code>em.createQuery(...).setParameter(...).getResultList()</code>).</p>
+                </div>
+            </section>
+
+            <!-- ================================================================= -->
+            <!-- QUESTION 2: JAKARTA EE -->
+            <!-- ================================================================= -->
+            <section id="q-2" class="bg-white border border-zinc-200 rounded-xl p-6 sm:p-8 shadow-sm space-y-5">
+                <div class="flex flex-wrap items-start justify-between gap-3 border-b border-zinc-200 pb-4">
+                    <div>
+                        <span class="text-xs font-bold uppercase tracking-wider text-amber-700">Вопрос 2 • Подробно</span>
+                        <h2 class="text-xl sm:text-2xl font-bold text-zinc-900 mt-0.5">Платформа Jakarta EE. Виды компонентов</h2>
+                    </div>
+                    <span class="px-2.5 py-1 text-xs font-semibold rounded bg-amber-100 text-amber-800">Используется в лабе (Jakarta EE 10)</span>
+                </div>
+
+                <div class="prose-custom text-sm text-zinc-700 space-y-3">
+                    <p><strong>Jakarta EE</strong> (до версии 8 — Java EE, передана от Oracle в Eclipse Foundation в 2017–2019 гг., отсюда смена пакета <code>javax.*</code> &rarr; <code>jakarta.*</code>) — это <strong>набор открытых спецификаций</strong> (стандартов API) для создания корпоративных серверных Java-приложений. Код не привязан к одному вендору: один и тот же <code>lab1.war</code> можно перенести между серверами приложений (GlassFish, Payara, WildFly, OpenLiberty).</p>
+                    <p>Все компоненты выполняются внутри <strong>контейнеров</strong> сервера приложений (Web Container, CDI/EJB Container), которые берут на себя многопоточность, пулы соединений (<code>DataSource</code>), транзакции (JTA), безопасность и жизненный цикл.</p>
+                </div>
+
+                <div id="q2-tiers" class="space-y-3">
+                    <h3 class="text-base font-bold text-zinc-900">Виды компонентов в Jakarta EE</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+                        <div class="p-4 rounded-lg border border-zinc-200 bg-zinc-50 space-y-1.5">
+                            <strong class="text-sm text-zinc-900 block">1. Web-компоненты (Web Tier)</strong>
+                            <ul class="list-disc pl-4 space-y-1 text-zinc-600">
+                                <li><strong>Servlets &amp; Filters:</strong> базовая обработка HTTP-запросов/ответов. В нашей лабе работает <code>FacesServlet</code>.</li>
+                                <li><strong>Jakarta Faces (JSF) &amp; Facelets:</strong> компонентный серверный UI (<code>*.xhtml</code> + backing beans).</li>
+                                <li><strong>Jakarta WebSocket:</strong> двусторонние постоянные соединения. У нас — <code>@ServerEndpoint("/ws/updates")</code> в <code>UpdatesEndpoint</code>.</li>
+                                <li><strong>Jakarta RESTful Web Services (JAX-RS):</strong> создание REST API (<code>@Path</code>, <code>@GET</code>, <code>@POST</code>).</li>
+                            </ul>
+                        </div>
+                        <div class="p-4 rounded-lg border border-zinc-200 bg-zinc-50 space-y-1.5">
+                            <strong class="text-sm text-zinc-900 block">2. Бизнес-компоненты (Business Tier)</strong>
+                            <ul class="list-disc pl-4 space-y-1 text-zinc-600">
+                                <li><strong>CDI Beans (Contexts and Dependency Injection):</strong> современный универсальный стандарт. Управляют инъекциями, событиями, перехватчиками (<code>@Transactional</code>). Используются в нашей лабе во всех слоях.</li>
+                                <li><strong>EJB (Enterprise Java Beans):</strong> классические компоненты (<code>@Stateless</code>, <code>@Stateful</code>, <code>@Singleton</code>, <code>@MessageDriven</code> для JMS-очередей). В Jakarta EE 10 большую часть задач EJB (транзакции, DI, синглтоны) заменили более лёгкие CDI-бины.</li>
+                            </ul>
+                        </div>
+                        <div class="p-4 rounded-lg border border-zinc-200 bg-zinc-50 space-y-1.5">
+                            <strong class="text-sm text-zinc-900 block">3. Компоненты данных и валидации (EIS / Persistence)</strong>
+                            <ul class="list-disc pl-4 space-y-1 text-zinc-600">
+                                <li><strong>Jakarta Persistence (JPA):</strong> ORM-сущности (<code>@Entity Vehicle, Coordinates</code>) и <code>EntityManager</code>.</li>
+                                <li><strong>Jakarta Transactions (JTA):</strong> распределённое и декларативное управление транзакциями (<code>@Transactional</code>).</li>
+                                <li><strong>Jakarta Bean Validation:</strong> декларативные проверки полей (<code>@NotBlank</code>, <code>@Positive</code>, <code>@DecimalMin</code>).</li>
+                                <li><strong>JDBC DataSource:</strong> пул подключений к БД, объявленный в <code>web.xml</code> (<code>java:app/jdbc/studs</code>).</li>
+                            </ul>
+                        </div>
+                        <div class="p-4 rounded-lg border border-zinc-200 bg-zinc-50 space-y-1.5">
+                            <strong class="text-sm text-zinc-900 block">4. Клиентские и системные компоненты</strong>
+                            <ul class="list-disc pl-4 space-y-1 text-zinc-600">
+                                <li><strong>Application Client:</strong> автономные desktop-клиенты в контейнере клиента (редко используются сейчас).</li>
+                                <li><strong>Resource Adapters (JCA) &amp; Messaging (JMS):</strong> коннекторы к внешним шинам, брокерам сообщений (ActiveMQ/Artemis) и легаси-системам.</li>
+                                <li><strong>Упаковка:</strong> веб-приложения пакуются в <code>WAR</code> (как наш <code>lab1.war</code>), многомодульные корпоративные — в <code>EAR</code>.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="q2-profiles" class="callout-info text-xs space-y-1">
+                    <strong>Профили Jakarta EE 10:</strong>
+                    <ul class="list-disc pl-4 space-y-0.5">
+                        <li><strong>Core Profile:</strong> минимум для микросервисов (CDI Lite, REST, JSON-B/P).</li>
+                        <li><strong>Web Profile:</strong> всё для веб-приложений — Servlet, Faces, WebSocket, CDI, JPA, JTA, Bean Validation, EJB Lite. Именно на <strong>GlassFish 7 Web Profile</strong> развёрнута наша лаба.</li>
+                        <li><strong>Full Platform:</strong> дополнительно включает JMS, Jakarta Batch, Jakarta Mail, полный EJB, JCA.</li>
+                    </ul>
+                </div>
+            </section>
+
+            <!-- ================================================================= -->
+            <!-- QUESTION 3: MANAGED BEANS & CDI -->
+            <!-- ================================================================= -->
+            <section id="q-3" class="bg-white border border-zinc-200 rounded-xl p-6 sm:p-8 shadow-sm space-y-5">
+                <div class="flex flex-wrap items-start justify-between gap-3 border-b border-zinc-200 pb-4">
+                    <div>
+                        <span class="text-xs font-bold uppercase tracking-wider text-amber-700">Вопрос 3 • Подробно</span>
+                        <h2 class="text-xl sm:text-2xl font-bold text-zinc-900 mt-0.5">Jakarta EE. Управляемые бины. CDI-бины</h2>
+                    </div>
+                    <span class="px-2.5 py-1 text-xs font-semibold rounded bg-amber-100 text-amber-800">Используется в лабе (CDI 4.0)</span>
+                </div>
+
+                <div class="prose-custom text-sm text-zinc-700 space-y-2.5">
+                    <p><strong>Управляемый бин (Managed Bean)</strong> — это обычный Java-класс (POJO), жизненный цикл которого (создание, внедрение зависимостей, вызов <code>@PostConstruct</code>/<code>@PreDestroy</code> и удаление) полностью контролируется контейнером, а не оператором <code>new</code>.</p>
+                    <p><strong>Эволюция:</strong> в старом JSF 2 существовала собственная аннотация <code>@ManagedBean</code> (из <code>jakarta.faces.bean</code>) со своими отдельными скоупами. В Jakarta EE 9/10 её окончательно удалили — теперь стандартом является единая спецификация <strong>CDI (Jakarta Contexts and Dependency Injection)</strong>.</p>
+                    <p><strong>Чтобы класс стал CDI-бином в нашем проекте:</strong> в <code>WEB-INF/beans.xml</code> задан режим <code>bean-discovery-mode="annotated"</code>, поэтому контейнером управляются классы со скоуп-аннотациями (<code>@ApplicationScoped</code>, <code>@ViewScoped</code> и др.), имеющие конструктор без параметров (или <code>@Inject</code>-конструктор).</p>
+                </div>
+
+                <div id="q3-scopes" class="space-y-3">
+                    <h3 class="text-base font-bold text-zinc-900">Области видимости (Scopes) и Client Proxy</h3>
+                    <div class="overflow-x-auto border border-zinc-200 rounded-lg text-xs">
+                        <table class="min-w-full divide-y divide-zinc-200">
+                            <thead class="bg-zinc-50">
+                                <tr>
+                                    <th class="px-3 py-2 text-left font-semibold text-zinc-700">Скоуп</th>
+                                    <th class="px-3 py-2 text-left font-semibold text-zinc-700">Время жизни и тип</th>
+                                    <th class="px-3 py-2 text-left font-semibold text-zinc-700">В нашей лабе</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-zinc-200 text-zinc-700">
+                                <tr>
+                                    <td class="px-3 py-2 font-mono font-bold text-indigo-700">@ApplicationScoped</td>
+                                    <td class="px-3 py-2">Normal Scope. Один экземпляр на всё приложение; лениво инициализируется при первом обращении.</td>
+                                    <td class="px-3 py-2 font-mono">VehicleService, CoordinatesService, VehicleRepository, CoordinatesRepository, SchemaInitializer, UpdatesEndpoint</td>
+                                </tr>
+                                <tr>
+                                    <td class="px-3 py-2 font-mono font-bold text-amber-700">@ViewScoped</td>
+                                    <td class="px-3 py-2">Normal (Passivating) Scope из <code>jakarta.faces.view</code>. Живёт, пока открыто одно JSF-представление (вкладка/AJAX-обновления). <strong>Требует <code>Serializable</code></strong>.</td>
+                                    <td class="px-3 py-2 font-mono">VehicleBean, CoordinatesBean, OperationsBean</td>
+                                </tr>
+                                <tr>
+                                    <td class="px-3 py-2 font-mono font-semibold">@SessionScoped</td>
+                                    <td class="px-3 py-2">Normal (Passivating). Живёт всю HTTP-сессию пользователя (авторизация, корзина). Требует <code>Serializable</code>.</td>
+                                    <td class="px-3 py-2 text-zinc-500">— (нет авторизации)</td>
+                                </tr>
+                                <tr>
+                                    <td class="px-3 py-2 font-mono font-semibold">@RequestScoped</td>
+                                    <td class="px-3 py-2">Normal Scope. Создаётся на один HTTP/AJAX-запрос и сразу уничтожается.</td>
+                                    <td class="px-3 py-2 text-zinc-500">— (не сохранил бы выбранный объект для диалога)</td>
+                                </tr>
+                                <tr>
+                                    <td class="px-3 py-2 font-mono font-semibold">@ConversationScoped</td>
+                                    <td class="px-3 py-2">Управляется программно (<code>begin()</code> / <code>end()</code>) для многошаговых мастеров (wizards).</td>
+                                    <td class="px-3 py-2 text-zinc-500">—</td>
+                                </tr>
+                                <tr>
+                                    <td class="px-3 py-2 font-mono font-semibold">@Dependent</td>
+                                    <td class="px-3 py-2">Pseudo-scope (по умолчанию). Не имеет прокси: экземпляр привязан к владельцу, в который его внедрили.</td>
+                                    <td class="px-3 py-2 text-zinc-500">Внутренние зависимости</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="callout-warn text-xs space-y-1">
+                        <strong>Зачем нужен Client Proxy и почему это спрашивают на защите:</strong>
+                        <p>У всех Normal Scopes (<code>@ApplicationScoped</code>, <code>@ViewScoped</code>, <code>@SessionScoped</code>, <code>@RequestScoped</code>) CDI внедряет не сам объект, а сгенерированный в рантайме <strong>Client Proxy</strong>. Это решает две проблемы: (1) можно внедрять короткоживущий бин в долгоживущий (при каждом вызове прокси находит актуальный экземпляр текущего потока/запроса); (2) при пассивации/сериализации <code>@ViewScoped VehicleBean</code> прокси сериализует лёгкую ссылку-идентификатор, а не весь <code>VehicleService</code> вместе с подключением к БД.</p>
+                    </div>
+                </div>
+
+                <div id="q3-features" class="space-y-2.5 text-xs text-zinc-700">
+                    <h3 class="text-base font-bold text-zinc-900">Ключевые механизмы CDI на примере нашей лабы</h3>
+                    <ul class="list-disc pl-5 space-y-1.5">
+                        <li><strong><code>@Named</code>:</strong> делает CDI-бин доступным из JSF Expression Language по имени с маленькой буквы (<code>VehicleBean</code> &rarr; <code>#{vehicleBean}</code>). Сама по себе <code>@Named</code> не задаёт скоуп — обязательно пишется в паре со скоупом (<code>@ViewScoped</code>).</li>
+                        <li><strong><code>@Inject</code>:</strong> типобезопасное внедрение зависимостей по Java-типу (в отличие от <code>@Resource</code>, который ищет ресурс по JNDI-имени). Если реализаций несколько — различаются <strong>квалификаторами</strong> (<code>@Qualifier</code>).</li>
+                        <li><strong><code>@PostConstruct</code> / <code>@PreDestroy</code>:</strong> коллбэки жизненного цикла. В <code>VehicleBean.init()</code> и <code>CoordinatesBean.init()</code> срабатывают сразу после инъекции сервисов и загружают начальные списки из БД.</li>
+                        <li><strong>CDI Interceptors (Перехватчики):</strong> аннотация <code>@Transactional</code> над <code>VehicleService</code> и <code>CoordinatesService</code> подключает системный JTA-перехватчик, который открывает и фиксирует транзакцию вокруг каждого публичного метода.</li>
+                        <li><strong>CDI Events (События):</strong> слабосвязанное общение через <code>Event&lt;DataChanged&gt;</code> и <code>@Observes</code> (включая <code>TransactionPhase.AFTER_SUCCESS</code> для WebSocket и <code>@Initialized(ApplicationScoped.class)</code> для <code>SchemaInitializer</code>).</li>
+                    </ul>
+                </div>
+            </section>
+
+            <!-- ================================================================= -->
+            <!-- QUESTION 4: ORM, HIBERNATE VS ECLIPSELINK -->
+            <!-- ================================================================= -->
+            <section id="q-4" class="bg-white border border-zinc-200 rounded-xl p-6 sm:p-8 shadow-sm space-y-5">
+                <div class="flex flex-wrap items-start justify-between gap-3 border-b border-zinc-200 pb-4">
+                    <div>
+                        <span class="text-xs font-bold uppercase tracking-wider text-amber-700">Вопрос 4 • Подробно</span>
+                        <h2 class="text-xl sm:text-2xl font-bold text-zinc-900 mt-0.5">Концепция ORM. Библиотеки Hibernate и EclipseLink</h2>
+                    </div>
+                    <span class="px-2.5 py-1 text-xs font-semibold rounded bg-amber-100 text-amber-800">EclipseLink в лабе</span>
+                </div>
+
+                <div id="q4-concept" class="prose-custom text-sm text-zinc-700 space-y-2.5">
+                    <h3 class="text-base font-bold text-zinc-900">4.1. Концепция ORM и Object-Relational Impedance Mismatch</h3>
+                    <p><strong>ORM (Object-Relational Mapping)</strong> — технология автоматического отображения объектов ООП (классы, наследование, ссылки) на таблицы реляционной СУБД (строки, столбцы, внешние ключи) и обратно.</p>
+                    <p>Она решает фундаментальное несовпадение двух парадигм — <strong>Object-Relational Impedance Mismatch</strong>:</p>
+                    <ul class="list-disc pl-5 text-xs space-y-1 text-zinc-600">
+                        <li><strong>Гранулярность:</strong> в Java часто выделяют вложенные классы (<code>Vehicle</code> содержит <code>Coordinates</code>), в БД это две таблицы со связью по FK <code>coordinates_id</code>.</li>
+                        <li><strong>Наследование и полиморфизм:</strong> в ООП есть иерархии классов, в реляционных таблицах наследования нет (ORM эмулирует через стратегии <code>SINGLE_TABLE</code>, <code>JOINED</code>, <code>TABLE_PER_CLASS</code>).</li>
+                        <li><strong>Идентичность:</strong> в БД строка уникальна по <code>PRIMARY KEY</code>, в Java различают <code>==</code> (ссылочное равенство) и <code>equals()</code>. ORM гарантирует единый объект в рамках одной сессии (L1 cache).</li>
+                        <li><strong>Навигация по графу:</strong> в Java переходят по ссылкам (<code>v.getCoordinates().getX()</code>), в БД нужны <code>JOIN</code>.</li>
+                    </ul>
+                    <p class="text-xs"><strong>Ключевые механизмы ORM:</strong> <em>Dirty Checking</em> (автоматическое отслеживание изменённых полей в транзакции и генерация <code>UPDATE</code> при flush), <em>кэширование 1-го и 2-го уровней</em>, <em>ленивая/жадная загрузка</em> (<code>LAZY</code> / <code>EAGER</code>) и объектный язык запросов (JPQL / HQL).</p>
+                </div>
+
+                <div id="q4-compare" class="space-y-3">
+                    <h3 class="text-base font-bold text-zinc-900">4.2. Сравнение Hibernate и EclipseLink: API, особенности, сходства и отличия</h3>
+                    <p class="text-xs text-zinc-600">Обе библиотеки реализуют стандарт <strong>Jakarta Persistence (JPA)</strong> — поэтому базовое API у них общее (<code>EntityManager</code>, <code>@Entity</code>, JPQL). Отличия проявляются в архитектуре, нативном API и поведении по умолчанию:</p>
+
+                    <div class="overflow-x-auto border border-zinc-200 rounded-lg text-xs">
+                        <table class="min-w-full divide-y divide-zinc-200">
+                            <thead class="bg-zinc-50">
+                                <tr>
+                                    <th class="px-3 py-2 text-left font-semibold text-zinc-700">Критерий</th>
+                                    <th class="px-3 py-2 text-left font-semibold text-zinc-700">EclipseLink (в нашей лабе)</th>
+                                    <th class="px-3 py-2 text-left font-semibold text-zinc-700">Hibernate ORM</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-zinc-200 text-zinc-700">
+                                <tr>
+                                    <td class="px-3 py-2 font-semibold">Роль в экосистеме</td>
+                                    <td class="px-3 py-2">Эталонная реализация JPA (Reference Implementation, выросла из Oracle TopLink). Встроена в GlassFish и Payara.</td>
+                                    <td class="px-3 py-2">Самая популярная в мире ORM, стандарт де-факто в Spring Boot и WildFly/JBoss.</td>
+                                </tr>
+                                <tr>
+                                    <td class="px-3 py-2 font-semibold">Нативное API (помимо JPA)</td>
+                                    <td class="px-3 py-2 font-mono">Session, UnitOfWork, DatabaseSession, ExpressionBuilder</td>
+                                    <td class="px-3 py-2 font-mono">SessionFactory, Session, Transaction, HQL</td>
+                                </tr>
+                                <tr>
+                                    <td class="px-3 py-2 font-semibold">Кэш 2-го уровня (L2)</td>
+                                    <td class="px-3 py-2"><strong>Включён по умолчанию</strong> (Shared ServerSession Cache)! Для сторонних изменений/SQL-процедур нужно отключать (<code>&lt;shared-cache-mode&gt;NONE&lt;/shared-cache-mode&gt;</code>).</td>
+                                    <td class="px-3 py-2"><strong>Отключён по умолчанию</strong>. Подключается явно (Ehcache, Caffeine, Infinispan).</td>
+                                </tr>
+                                <tr>
+                                    <td class="px-3 py-2 font-semibold">Реализация Lazy-прокси</td>
+                                    <td class="px-3 py-2"><strong>Bytecode Weaving</strong> (динамическое или статическое изменение байткода классов). Для Lazy без контейнера нужен агент.</td>
+                                    <td class="px-3 py-2">Генерация подклассов-прокси через <strong>ByteBuddy</strong> в рантайме (не требует Java-агента).</td>
+                                </tr>
+                                <tr>
+                                    <td class="px-3 py-2 font-semibold">Пакетная запись (Batching)</td>
+                                    <td class="px-3 py-2">Мощная встроенная поддержка (<code>eclipselink.jdbc.batch-writing</code>), включая оптимизацию порядка SQL.</td>
+                                    <td class="px-3 py-2">Через настройку <code>hibernate.jdbc.batch_size</code> (может отключаться при <code>IDENTITY</code>).</td>
+                                </tr>
+                                <tr>
+                                    <td class="px-3 py-2 font-semibold">Расширения и форматы</td>
+                                    <td class="px-3 py-2">Включает маппинг на XML/JSON (MOXy), NoSQL и SDO/DBWS.</td>
+                                    <td class="px-3 py-2">Богатая экосистема: Hibernate Validator, Envers (аудит версий), Search, Spatial, Reactive.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="callout-info text-xs">
+                        <strong>Критическая особенность EclipseLink в нашей лабе:</strong> В <code>persistence.xml</code> мы явно прописали <code>&lt;shared-cache-mode&gt;NONE&lt;/shared-cache-mode&gt;</code>. Поскольку 5-я спецоперация (<code>delete_vehicles_by_fuel_consumption</code>) удаляет строки в обход JPA — через нативную функцию PostgreSQL — при включённом по умолчанию L2-кэше EclipseLink продолжал бы возвращать уже удалённые объекты из оперативной памяти!
+                    </div>
+                </div>
+            </section>
+
+            <!-- ================================================================= -->
+            <!-- QUESTION 5: JAKARTA PERSISTENCE (JPA) -->
+            <!-- ================================================================= -->
+            <section id="q-5" class="bg-white border border-zinc-200 rounded-xl p-6 sm:p-8 shadow-sm space-y-5">
+                <div class="flex flex-wrap items-start justify-between gap-3 border-b border-zinc-200 pb-4">
+                    <div>
+                        <span class="text-xs font-bold uppercase tracking-wider text-amber-700">Вопрос 5 • Подробно</span>
+                        <h2 class="text-xl sm:text-2xl font-bold text-zinc-900 mt-0.5">Технология Jakarta Persistence. Особенности, API, интеграция с ORM-провайдерами</h2>
+                    </div>
+                    <span class="px-2.5 py-1 text-xs font-semibold rounded bg-amber-100 text-amber-800">Используется в лабе (JPA 3.1)</span>
+                </div>
+
+                <div class="prose-custom text-sm text-zinc-700 space-y-2.5">
+                    <p><strong>Jakarta Persistence (JPA)</strong> — это не сама библиотека ORM, а <strong>единая спецификация (набор интерфейсов и аннотаций)</strong> поверх конкретных ORM-провайдеров (EclipseLink, Hibernate, OpenJPA). Бизнес-код и репозитории работают только с интерфейсами <code>jakarta.persistence.*</code>, а конкретный провайдер подключается декларативно в <code>META-INF/persistence.xml</code> через тег <code>&lt;provider&gt;</code> (паттерн <em>Strategy</em> / Service Provider Interface).</p>
+                    <p><strong>Основные интерфейсы API JPA:</strong></p>
+                    <ul class="list-disc pl-5 text-xs space-y-1 text-zinc-600">
+                        <li><code>EntityManagerFactory</code> — тяжёлый фабричный объект уровня всего приложения, хранящий метаданные сущностей и L2-кэш. Создаётся сервером по <code>persistence.xml</code>.</li>
+                        <li><code>EntityManager</code> — главный рабочий интерфейс с контекстом персистентности (Persistence Context = кэш 1-го уровня). В нашей лабе внедряется контейнером через <code>@PersistenceContext</code> в <code>VehicleRepository</code> и <code>CoordinatesRepository</code>.</li>
+                        <li><code>TypedQuery&lt;T&gt;</code> / <code>Query</code> — выполнение типобезопасных JPQL-запросов (<code>SELECT v FROM Vehicle v</code>), Criteria API и нативных SQL-запросов (<code>createNativeQuery</code>).</li>
+                        <li><code>EntityTransaction</code> — управление локальными транзакциями (<code>RESOURCE_LOCAL</code>). При <code>transaction-type="JTA"</code> (как у нас) вместо него работает контейнерный JTA (<code>@Transactional</code>).</li>
+                    </ul>
+                </div>
+
+                <div id="q5-lifecycle" class="space-y-3">
+                    <h3 class="text-base font-bold text-zinc-900">5.1. Жизненный цикл сущности (4 состояния) и методы EntityManager</h3>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 text-xs">
+                        <div class="p-3 rounded-lg border border-zinc-200 bg-zinc-50">
+                            <strong class="text-zinc-900 block mb-1">1. Transient (New)</strong>
+                            Обычный <code>new Vehicle()</code>. Нет строки в БД, не отслеживается <code>EntityManager</code>.
+                        </div>
+                        <div class="p-3 rounded-lg border border-emerald-300 bg-emerald-50">
+                            <strong class="text-emerald-900 block mb-1">2. Managed (Persistent)</strong>
+                            После <code>persist()</code>, <code>find()</code>, <code>merge()</code> (возвращённый результат). Работает Dirty Checking — любые правки попадут в БД на коммите.
+                        </div>
+                        <div class="p-3 rounded-lg border border-amber-300 bg-amber-50">
+                            <strong class="text-amber-900 block mb-1">3. Detached</strong>
+                            Объект с ID, но транзакция уже закрылась (например, <code>selected</code> в <code>@ViewScoped</code> бине между кликами). Изменения в БД не пишутся до вызова <code>merge()</code>.
+                        </div>
+                        <div class="p-3 rounded-lg border border-zinc-200 bg-zinc-50">
+                            <strong class="text-zinc-900 block mb-1">4. Removed</strong>
+                            Помечен на удаление методом <code>em.remove(entity)</code>. Физический <code>DELETE</code> выполнится при <code>flush()</code>/коммите.
+                        </div>
+                    </div>
+                    <p class="text-xs text-zinc-600"><strong>Подводный камень Detached при удалении:</strong> <code>em.remove()</code> принимает только <em>Managed</em>-сущность. Поэтому в <code>VehicleRepository.remove()</code> написано <code>em.remove(em.contains(vehicle) ? vehicle : em.merge(vehicle))</code>, а в сервисах перед удалением вызывается <code>find(id)</code> в текущей транзакции.</p>
+                </div>
+
+                <div id="q5-project" class="space-y-3 text-xs text-zinc-700">
+                    <h3 class="text-base font-bold text-zinc-900">5.2. Интеграция с EclipseLink, БД и 5 функциями в нашей лабе</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                        <pre><code class="language-xml">&lt;!-- src/main/resources/META-INF/persistence.xml --&gt;
+&lt;persistence-unit name="studs" transaction-type="JTA"&gt;
+    &lt;provider&gt;org.eclipse.persistence.jpa.PersistenceProvider&lt;/provider&gt;
+    &lt;jta-data-source&gt;java:app/jdbc/studs&lt;/jta-data-source&gt;
+    &lt;class&gt;ru.ifmo.is.model.Vehicle&lt;/class&gt;
+    &lt;class&gt;ru.ifmo.is.model.Coordinates&lt;/class&gt;
+    &lt;exclude-unlisted-classes&gt;true&lt;/exclude-unlisted-classes&gt;
+    &lt;shared-cache-mode&gt;NONE&lt;/shared-cache-mode&gt;
+    &lt;properties&gt;
+        &lt;property name="eclipselink.ddl-generation" value="none"/&gt;
+    &lt;/properties&gt;
+&lt;/persistence-unit&gt;</code></pre>
+                        <div class="space-y-2">
+                            <div class="p-2.5 rounded border border-zinc-200 bg-zinc-50">
+                                <strong>Генерация ID и даты:</strong> поля <code>id</code> используют <code>@GeneratedValue(strategy = GenerationType.IDENTITY)</code> (<code>SERIAL</code> в PostgreSQL), а <code>creationDate</code> проставляется через JPA lifecycle-коллбэк <code>@PrePersist</code> (чтобы дата не перетиралась при чтении объекта из БД конструктором).
+                            </div>
+                            <div class="p-2.5 rounded border border-zinc-200 bg-zinc-50">
+                                <strong>Связи и маппинг enum:</strong> <code>@ManyToOne(optional = false) @JoinColumn(name = "coordinates_id")</code> связывает машину с координатами; <code>@Enumerated(EnumType.STRING)</code> хранит имена enum вместо хрупких числовых индексов.
+                            </div>
+                            <div class="p-2.5 rounded border border-zinc-200 bg-zinc-50">
+                                <strong>Вызов 5 функций БД:</strong> через <code>em.createNativeQuery("SELECT * FROM find_vehicles_by_type(?1)", Vehicle.class)</code> — JPA автоматически маппит строки результата функции в сущности <code>Vehicle</code>.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ================================================================= -->
+            <!-- QUESTIONS 6-9: TECHNOLOGIES NOT USED IN LAB (CONCISE & CLEAR) -->
+            <!-- ================================================================= -->
+            <div class="pt-2">
+                <div class="flex items-center gap-3 px-1">
+                    <span class="text-xs font-bold uppercase tracking-wider text-zinc-500">Блок 2 • Технологии вне текущей лабы (кратко и чётко по сути)</span>
+                    <div class="h-px bg-zinc-200 flex-1"></div>
+                </div>
+            </div>
+
+            <!-- QUESTION 6: JAKARTA DATA -->
+            <section id="q-6" class="bg-white border border-zinc-200 rounded-xl p-6 shadow-sm space-y-4">
+                <div class="flex flex-wrap items-start justify-between gap-3 border-b border-zinc-200 pb-3">
+                    <div>
+                        <span class="text-xs font-bold uppercase tracking-wider text-zinc-500">Вопрос 6 • Обзорно</span>
+                        <h2 class="text-lg sm:text-xl font-bold text-zinc-900 mt-0.5">Технология Jakarta Data</h2>
+                    </div>
+                    <span class="px-2.5 py-0.5 text-xs font-semibold rounded bg-zinc-100 text-zinc-600">Jakarta EE 11 (2024)</span>
+                </div>
+
+                <div class="prose-custom text-sm text-zinc-700 space-y-2.5">
+                    <p><strong>Jakarta Data</strong> — новая спецификация (введена в Jakarta EE 11), стандартизирующая паттерн <em>Repository</em>. Её задача — убрать однообразный код работы с <code>EntityManager</code> (такой, как <code>persist</code>, <code>merge</code>, <code>findAll</code> в нашем <code>CoordinatesRepository</code>) и дать единый декларативный интерфейс для реляционных БД (поверх JPA) и NoSQL.</p>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+                        <div class="space-y-1.5">
+                            <p class="font-semibold text-zinc-900">Ключевые элементы API:</p>
+                            <ul class="list-disc pl-4 space-y-1 text-zinc-600">
+                                <li><code>@Repository</code> — помечает интерфейс, реализацию которого генерирует провайдер на этапе компиляции (annotation processing) или старта.</li>
+                                <li>Встроенные супер-интерфейсы: <code>DataRepository&lt;T, K&gt;</code>, <code>BasicRepository&lt;T, K&gt;</code>, <code>CrudRepository&lt;T, K&gt;</code>.</li>
+                                <li>Аннотации запросов: <code>@Find</code>, <code>@Insert</code>, <code>@Update</code>, <code>@Delete</code>, <code>@Save</code>, <code>@Query</code> (язык JDQL — упрощённый JPQL).</li>
+                                <li>Пагинация и сортировка: <code>PageRequest</code>, <code>Page&lt;T&gt;</code>, <code>CursoredPage&lt;T&gt;</code>, <code>Order&lt;T&gt;</code>.</li>
+                            </ul>
+                        </div>
+                        <pre class="text-xs"><code class="language-java">@Repository
+public interface VehicleDataRepo extends CrudRepository&lt;Vehicle, Integer&gt; {
+    @Find
+    List&lt;Vehicle&gt; findByType(VehicleType type);
+
+    @Query("WHERE fuelConsumption &gt; :fc ORDER BY id")
+    Page&lt;Vehicle&gt; findHeavyConsumers(@Param("fc") long fc, PageRequest page);
+}</code></pre>
+                    </div>
+                    <p class="text-xs text-zinc-500"><strong>Отличие от JPA:</strong> JPA — низкоуровневый API управления сущностями и контекстом (<code>EntityManager</code>); Jakarta Data — высокоуровневая абстракция репозиториев (аналог Spring Data, но без Spring и с генерацией кода без тяжёлой рефлексии).</p>
+                </div>
+            </section>
+
+            <!-- QUESTION 7: SPRING VS JAVA EE -->
+            <section id="q-7" class="bg-white border border-zinc-200 rounded-xl p-6 shadow-sm space-y-4">
+                <div class="flex flex-wrap items-start justify-between gap-3 border-b border-zinc-200 pb-3">
+                    <div>
+                        <span class="text-xs font-bold uppercase tracking-wider text-zinc-500">Вопрос 7 • Обзорно</span>
+                        <h2 class="text-lg sm:text-xl font-bold text-zinc-900 mt-0.5">Платформа Spring. Сходства и отличия с Java EE (Jakarta EE)</h2>
+                    </div>
+                    <span class="px-2.5 py-0.5 text-xs font-semibold rounded bg-zinc-100 text-zinc-600">Сравнение платформ</span>
+                </div>
+
+                <div class="prose-custom text-sm text-zinc-700 space-y-3">
+                    <p><strong>Spring Framework</strong> — модульный фреймворк с открытым исходным кодом для корпоративных Java-приложений, появившийся в 2003 г. как лёгкая альтернатива тяжёлому раннему J2EE (EJB 2). В основе лежит мощный IoC-контейнер (<code>ApplicationContext</code>) и аспектно-ориентированное программирование (AOP).</p>
+                    <p class="text-xs"><strong>Сходства:</strong> обе платформы решают одни и те же корпоративные задачи — DI-контейнер, декларативные транзакции (<code>@Transactional</code>), веб-слой (MVC/REST), интеграция с JPA/Hibernate, валидация, безопасность, планировщики и WebSocket.</p>
+
+                    <div class="overflow-x-auto border border-zinc-200 rounded-lg text-xs">
+                        <table class="min-w-full divide-y divide-zinc-200">
+                            <thead class="bg-zinc-50">
+                                <tr>
+                                    <th class="px-3 py-2 text-left font-semibold text-zinc-700">Аспект</th>
+                                    <th class="px-3 py-2 text-left font-semibold text-zinc-700">Jakarta EE (Java EE)</th>
+                                    <th class="px-3 py-2 text-left font-semibold text-zinc-700">Spring Framework</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-zinc-200 text-zinc-700">
+                                <tr><td class="px-3 py-2 font-semibold">Природа</td><td class="px-3 py-2">Спецификация (стандарты) + независимые серверы-реализации (GlassFish, WildFly, Payara).</td><td class="px-3 py-2">Конкретный фреймворк от одного вендора (VMware / Broadcom), единая экосистема модулей.</td></tr>
+                                <tr><td class="px-3 py-2 font-semibold">Запуск и упаковка</td><td class="px-3 py-2">Тонкий <code>WAR</code>/<code>EAR</code> деплоится во внешний App Server, где уже лежат все библиотеки.</td><td class="px-3 py-2">Обычно автономный <code>fat-JAR</code> со встроенным сервером (Tomcat/Jetty/Undertow).</td></tr>
+                                <tr><td class="px-3 py-2 font-semibold">IoC / DI</td><td class="px-3 py-2">CDI: <code>@Named</code>, <code>@Inject</code>, скоупы по контекстам.</td><td class="px-3 py-2">Spring IoC: <code>@Component</code>, <code>@Service</code>, <code>@Autowired</code> (по умолчанию <code>singleton</code>).</td></tr>
+                                <tr><td class="px-3 py-2 font-semibold">Веб-слой</td><td class="px-3 py-2">JSF (PrimeFaces), JAX-RS, Servlet.</td><td class="px-3 py-2">Spring MVC (<code>@RestController</code>), реактивный WebFlux.</td></tr>
+                                <tr><td class="px-3 py-2 font-semibold">Транзакции и БД</td><td class="px-3 py-2">JTA (включая распределённые XA) и JPA (EclipseLink/Hibernate).</td><td class="px-3 py-2"><code>PlatformTransactionManager</code> (AOP-прокси) + Spring Data JPA (Hibernate).</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- QUESTION 8: SPRING BOOT -->
+            <section id="q-8" class="bg-white border border-zinc-200 rounded-xl p-6 shadow-sm space-y-3">
+                <div class="flex flex-wrap items-start justify-between gap-3 border-b border-zinc-200 pb-3">
+                    <div>
+                        <span class="text-xs font-bold uppercase tracking-wider text-zinc-500">Вопрос 8 • Обзорно</span>
+                        <h2 class="text-lg sm:text-xl font-bold text-zinc-900 mt-0.5">Spring Boot</h2>
+                    </div>
+                    <span class="px-2.5 py-0.5 text-xs font-semibold rounded bg-zinc-100 text-zinc-600">Инструментарий Spring</span>
+                </div>
+
+                <div class="prose-custom text-sm text-zinc-700 space-y-2">
+                    <p><strong>Spring Boot</strong> — надстройка над Spring Framework, созданная для быстрого запуска готовых к продакшену приложений по принципу <strong>Convention over Configuration</strong> («соглашения важнее ручной конфигурации»).</p>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+                        <div class="p-3 rounded-lg border border-zinc-200 bg-zinc-50">
+                            <strong class="text-zinc-900 block mb-0.5">1. Starters (Стартеры)</strong>
+                            Готовые наборы согласованных зависимостей (<code>spring-boot-starter-web</code>, <code>spring-boot-starter-data-jpa</code>) — не нужно вручную подбирать совместимые версии десятков библиотек.
+                        </div>
+                        <div class="p-3 rounded-lg border border-zinc-200 bg-zinc-50">
+                            <strong class="text-zinc-900 block mb-0.5">2. Auto-Configuration</strong>
+                            Аннотация <code>@SpringBootApplication</code> сканирует classpath и настраивает бины автоматически (видит драйвер Postgres — создаёт <code>DataSource</code> и <code>EntityManagerFactory</code>).
+                        </div>
+                        <div class="p-3 rounded-lg border border-zinc-200 bg-zinc-50">
+                            <strong class="text-zinc-900 block mb-0.5">3. Embedded Server</strong>
+                            Tomcat, Jetty или Undertow упакованы прямо внутрь JAR-файла. Приложение запускается одной командой <code>java -jar app.jar</code> без внешнего GlassFish/WildFly.
+                        </div>
+                        <div class="p-3 rounded-lg border border-zinc-200 bg-zinc-50">
+                            <strong class="text-zinc-900 block mb-0.5">4. Actuator</strong>
+                            Встроенные эндпоинты мониторинга для DevOps и Kubernetes: <code>/actuator/health</code>, <code>/actuator/metrics</code>, <code>/actuator/env</code>.
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- QUESTION 9: SPRING DATA -->
+            <section id="q-9" class="bg-white border border-zinc-200 rounded-xl p-6 shadow-sm space-y-3">
+                <div class="flex flex-wrap items-start justify-between gap-3 border-b border-zinc-200 pb-3">
+                    <div>
+                        <span class="text-xs font-bold uppercase tracking-wider text-zinc-500">Вопрос 9 • Обзорно</span>
+                        <h2 class="text-lg sm:text-xl font-bold text-zinc-900 mt-0.5">Spring Data</h2>
+                    </div>
+                    <span class="px-2.5 py-0.5 text-xs font-semibold rounded bg-zinc-100 text-zinc-600">Слой доступа к данным Spring</span>
+                </div>
+
+                <div class="prose-custom text-sm text-zinc-700 space-y-2.5">
+                    <p><strong>Spring Data</strong> — зонтичный проект Spring (модули <code>Spring Data JPA</code>, <code>MongoDB</code>, <code>Redis</code> и др.), полностью убирающий шаблонный код DAO-слоя. Программист описывает только <strong>Java-интерфейс</strong>, а динамический прокси с готовой реализацией создаёт Spring при запуске.</p>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+                        <div class="space-y-1.5">
+                            <p class="font-semibold text-zinc-900">Иерархия и возможности (Spring Data JPA):</p>
+                            <ul class="list-disc pl-4 space-y-1 text-zinc-600">
+                                <li><code>Repository</code> &rarr; <code>CrudRepository</code> &rarr; <code>PagingAndSortingRepository</code> &rarr; <code>JpaRepository</code> (методы <code>save</code>, <code>findById</code>, <code>deleteById</code>, <code>flush</code> уже готовы).</li>
+                                <li><strong>Derived Query Methods:</strong> парсинг имени метода в JPQL автоматически (<code>findByType(VehicleType type)</code>).</li>
+                                <li><strong><code>@Query</code>:</strong> явный JPQL или Native SQL (<code>nativeQuery = true</code>).</li>
+                                <li><strong><code>Pageable</code> и <code>Sort</code>:</strong> готовая пагинация с возвратом <code>Page&lt;T&gt;</code>.</li>
+                            </ul>
+                        </div>
+                        <pre class="text-xs"><code class="language-java">public interface VehicleSpringRepo extends JpaRepository&lt;Vehicle, Integer&gt; {
+    List&lt;Vehicle&gt; findByType(VehicleType type);
+    long countByFuelConsumptionGreaterThan(long value);
+
+    @Query(value = "SELECT * FROM find_vehicles_by_wheels_range(:a, :b)",
+           nativeQuery = true)
+    List&lt;Vehicle&gt; findWheels(@Param("a") long min, @Param("b") long max);
+}</code></pre>
+                    </div>
+                    <p class="text-xs text-zinc-500"><strong>Связь с лабой:</strong> в нашем проекте на чистом Jakarta EE 10 мы писали методы <code>VehicleRepository</code> вручную поверх <code>EntityManager</code>; Spring Data (как и новый Jakarta Data) автоматизирует именно этот слой.</p>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <script>
+        function updateThemeUI(isDark) {
+            const moonPath = "M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z";
+            const sunPath = "M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z";
+            const hljsLink = document.getElementById('hljs-theme');
+            if (hljsLink) {
+                hljsLink.href = isDark
+                    ? 'https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css'
+                    : 'https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css';
+            }
+            ['theme-icon-desktop', 'theme-icon-mobile'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) {
+                    el.innerHTML = `<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="${isDark ? sunPath : moonPath}"/>`;
+                }
+            });
+        }
+        function toggleTheme() {
+            const isDark = document.documentElement.classList.toggle('dark');
+            localStorage.setItem('guide_theme', isDark ? 'dark' : 'light');
+            updateThemeUI(isDark);
+        }
+        document.addEventListener('DOMContentLoaded', () => {
+            updateThemeUI(document.documentElement.classList.contains('dark'));
+        });
+    </script>
+</body>
+</html>
