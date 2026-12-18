@@ -30,6 +30,7 @@ dependencies {
     testImplementation 'jakarta.platform:jakarta.jakartaee-api:10.0.0'
     testImplementation 'org.hibernate.validator:hibernate-validator:8.0.1.Final'
     testImplementation 'org.glassfish.expressly:expressly:5.0.0'
+    testImplementation 'org.eclipse.persistence:org.eclipse.persistence.jpa:4.0.4'
 }
 
 test {
