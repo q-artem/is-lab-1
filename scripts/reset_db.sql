@@ -24,6 +24,7 @@ INSERT INTO vehicle (name, coordinates_id, creation_date, type, engine_power, nu
     ('Нимбус 2001',         3, now(), NULL,         150,  NULL, 1.0,  4200,   3,  'MANPOWER'),
     ('Nautilus',            4, now(), 'SUBMARINE',  2400, NULL, 30.0, 18500,  45, 'ELECTRICITY'),
     ('Millennium Falcon',   1, now(), 'SPACESHIP',  9999, NULL, 9.0,  777777, 18, 'PLASMA'),
-    ('Карлсон-Мк2',         5, now(), 'HELICOPTER', 12,   2,    1.5,  1350,   8,  'MANPOWER');
+    ('Карлсон-Мк2',         5, now(), 'HELICOPTER', 12,   2,    1.5,  1350,   8,  'MANPOWER'),
+    ('Матиз прыжковой',     5, now(), 'HELICOPTER', 11,   4,    1.5,  1990,   8,  'KEROSENE');
 
 COMMIT;
