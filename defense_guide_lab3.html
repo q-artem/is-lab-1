@@ -136,6 +136,12 @@
             </button>
             <select onchange="if(this.value) window.location.hash=this.value" class="text-xs bg-zinc-100 border border-zinc-300 rounded-md px-2 py-1 text-zinc-800 font-medium focus:outline-none max-w-[160px]">
                 <option value="">Разделы...</option>
+                <option value="#impl">★ Наша реализация ЛР №3</option>
+                <option value="#impl-dbcp2">• DBCP2 и баг autoCommit</option>
+                <option value="#impl-ehcache">• Ehcache 3 и CDI-интерцептор</option>
+                <option value="#impl-2pc">• S3 и наш 2PC построчно</option>
+                <option value="#impl-demo">• Чеклист демонстрации</option>
+                <option value="#impl-helios">• Стенд на Helios</option>
                 <option value="#q-0">0. Переход от ЛР №2</option>
                 <option value="#q-1">1. JTA внутри и Spring</option>
                 <option value="#q-2">2. 2PC, аварии и psql</option>
@@ -164,6 +170,13 @@
                     </button>
                 </div>
                 <nav class="space-y-1 text-sm">
+                    <a href="#impl" class="block px-3 py-1.5 rounded-md bg-emerald-50 text-emerald-900 border border-emerald-300 hover:bg-emerald-100 font-semibold">★ Наша реализация ЛР №3</a>
+                    <a href="#impl-dbcp2" class="block pl-6 pr-3 py-1 rounded-md text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 text-xs">• DBCP2 и баг autoCommit</a>
+                    <a href="#impl-ehcache" class="block pl-6 pr-3 py-1 rounded-md text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 text-xs">• Ehcache 3 и @LogCacheStats</a>
+                    <a href="#impl-2pc" class="block pl-6 pr-3 py-1 rounded-md text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 text-xs">• MinIO/S3 и наш 2PC</a>
+                    <a href="#impl-demo" class="block pl-6 pr-3 py-1 rounded-md text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 text-xs">• Чеклист демонстрации</a>
+                    <a href="#impl-helios" class="block pl-6 pr-3 py-1 rounded-md text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 text-xs">• Стенд на Helios (S3 + GF7)</a>
+                    <div class="border-t border-zinc-200 my-2"></div>
                     <a href="#q-0" class="block px-3 py-1.5 rounded-md text-zinc-700 hover:bg-zinc-100 hover:text-zinc-900 font-semibold">0. Как ЛР №2 упирается в потолок</a>
                     <a href="#q-1" class="block px-3 py-1.5 rounded-md text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 font-medium">1. JTA изнутри и в Spring</a>
                     <a href="#q-2" class="block px-3 py-1.5 rounded-md text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 font-medium">2. 2PC, матрица аварий и psql</a>
@@ -176,6 +189,197 @@
 
         <!-- Main Content -->
         <main class="flex-1 min-w-0 space-y-7">
+
+            <!-- IMPLEMENTATION SECTION: OUR LAB 3 -->
+            <section id="impl" class="bg-white border border-emerald-300 rounded-xl p-6 shadow-sm space-y-5">
+                <div class="flex items-center gap-2 border-b border-zinc-100 pb-3">
+                    <span class="px-2.5 py-0.5 text-xs font-bold bg-emerald-100 text-emerald-800 rounded">Практика • Наш код</span>
+                    <h2 class="text-xl font-bold text-zinc-900">Как именно реализована наша ЛР №3 (DBCP2 + Ehcache 3 + S3 + 2PC)</h2>
+                </div>
+
+                <div class="prose-custom text-sm text-zinc-700 space-y-3">
+                    <div class="callout-success text-xs space-y-1">
+                        <p class="font-bold">Питч преподавателю на 40 секунд</p>
+                        <p>«В ЛР №3 мы ушли от встроенного пула GlassFish и JTA на <strong>Apache Commons DBCP2</strong> в режиме <code>RESOURCE_LOCAL</code>, отключили встроенный кэш EclipseLink и подключили <strong>Ehcache 3</strong> с переключаемым логированием <code>hits/misses</code> через <strong>CDI-интерцептор</strong> <code>@LogCacheStats</code>. Загружаемые YAML/CSV-файлы сохраняются в S3-совместимом хранилище (локально <strong>MinIO</strong>, на Helios — нативный FreeBSD <strong>SeaweedFS</strong> с тем же S3 API) и доступны для скачивания из истории импорта. Атомарность между PostgreSQL и S3 обеспечивается собственной реализацией <strong>2PC</strong> (<code>TwoPhaseImportCoordinator</code>) со схемой ключей <code>staging &rarr; imports</code> и порядком <code>storage.commit()</code> перед <code>db.commit()</code>. Сценарий JMeter из ЛР №2 отработал без единой ошибки.»</p>
+                    </div>
+
+                    <div class="overflow-x-auto border border-zinc-200 rounded-lg">
+                        <table class="min-w-full divide-y divide-zinc-200 text-xs">
+                            <thead class="bg-zinc-50">
+                                <tr>
+                                    <th class="px-3 py-2 text-left font-bold text-zinc-700">Подсистема</th>
+                                    <th class="px-3 py-2 text-left font-bold text-zinc-700">Было в ЛР №2</th>
+                                    <th class="px-3 py-2 text-left font-bold text-zinc-700">Стало в ЛР №3 (наши файлы)</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-zinc-200">
+                                <tr>
+                                    <td class="px-3 py-2 font-semibold text-zinc-900">Пул соединений</td>
+                                    <td class="px-3 py-2 text-zinc-600"><code>&lt;data-source&gt;</code> в <code>web.xml</code> (пул GlassFish)</td>
+                                    <td class="px-3 py-2 text-zinc-600"><code>DbcpDataSourceProvider</code> (DBCP2 2.12.0), <code>JpaProducer</code>, <code>app.properties</code></td>
+                                </tr>
+                                <tr>
+                                    <td class="px-3 py-2 font-semibold text-zinc-900">Транзакции БД</td>
+                                    <td class="px-3 py-2 text-zinc-600">JTA + <code>@Transactional(REQUIRES_NEW)</code></td>
+                                    <td class="px-3 py-2 text-zinc-600"><code>RESOURCE_LOCAL</code> + <code>TxBoundary</code> на <code>ThreadLocal&lt;EntityManager&gt;</code> + <code>PreparedDbTx</code></td>
+                                </tr>
+                                <tr>
+                                    <td class="px-3 py-2 font-semibold text-zinc-900">L2 JPA-кэш</td>
+                                    <td class="px-3 py-2 text-zinc-600">Отсутствовал / дефолт EclipseLink</td>
+                                    <td class="px-3 py-2 text-zinc-600"><code>EhcacheManagerProvider</code> (Ehcache 3.10.8), <code>ehcache.xml</code>, <code>shared.default=false</code></td>
+                                </tr>
+                                <tr>
+                                    <td class="px-3 py-2 font-semibold text-zinc-900">Логирование кэша</td>
+                                    <td class="px-3 py-2 text-zinc-600">—</td>
+                                    <td class="px-3 py-2 text-zinc-600"><code>@LogCacheStats</code> + <code>CacheStatsInterceptor</code> + страница <code>/cache.xhtml</code></td>
+                                </tr>
+                                <tr>
+                                    <td class="px-3 py-2 font-semibold text-zinc-900">Файлы импорта</td>
+                                    <td class="px-3 py-2 text-zinc-600">Байты жили только в RAM</td>
+                                    <td class="px-3 py-2 text-zinc-600"><code>MinioStorageService</code> (S3 SDK 8.5.17), колонка <code>import_operation.file_key</code>, кнопка скачивания</td>
+                                </tr>
+                                <tr>
+                                    <td class="px-3 py-2 font-semibold text-zinc-900">Распределённая транзакция</td>
+                                    <td class="px-3 py-2 text-zinc-600">Не требовалась</td>
+                                    <td class="px-3 py-2 text-zinc-600"><code>TwoPhaseImportCoordinator</code> + <code>TwoPhaseParticipant</code> + чекбокс <code>simulateFault</code></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- DBCP2 -->
+                    <h3 id="impl-dbcp2" class="font-bold text-zinc-900 text-base pt-2">1. Apache Commons DBCP2 и почему мы ушли на <code>RESOURCE_LOCAL</code></h3>
+                    <p>Если оставить <code>&lt;data-source&gt;</code> в <code>web.xml</code>, все JPA-запросы продолжают идти через встроенный пул GlassFish, а не через DBCP2. Поэтому мы удалили <code>&lt;data-source&gt;</code>, переключили <code>persistence.xml</code> на <code>transaction-type="RESOURCE_LOCAL"</code> и передали <code>BasicDataSource</code> в <code>Persistence.createEntityManagerFactory("studs", Map.of("jakarta.persistence.nonJtaDataSource", dbcp.getDataSource(), ...))</code>. <code>SchemaInitializer</code> тоже берёт соединение из DBCP2.</p>
+                    <p class="text-xs text-zinc-600">Конфигурация читается через <code>AppConfig</code> в порядке приоритета: переменная окружения (<code>System.getenv</code>) &rarr; JVM-флаг <code>-D...</code> (<code>System.getProperty</code>) &rarr; файл <code>src/main/resources/app.properties</code>. Поэтому один и тот же <code>lab3.war</code> без пересборки работает и в Docker, и на Helios!</p>
+
+                    <div class="callout-danger text-xs space-y-1">
+                        <p class="font-bold">Реальный баг, который мы поймали на живом прогоне (козырь на защите!)</p>
+                        <p>Сначала в DBCP2 стояло <code>defaultAutoCommit = false</code> и <code>testOnBorrow = true</code> с <code>validationQuery = "SELECT 1"</code>. При выдаче соединения DBCP2 запускал <code>SELECT 1</code> при выключенном автокоммите — PostgreSQL неявно открывал транзакцию и не закрывал её! Поэтому наш следующий запрос <code>SET TRANSACTION ISOLATION LEVEL SERIALIZABLE</code> падал с ошибкой: <code>ERROR: SET TRANSACTION ISOLATION LEVEL must be called before any query</code>.</p>
+                        <p><strong>Фикс:</strong> выставили <code>defaultAutoCommit = true</code>, <code>enableAutoCommitOnReturn = true</code> и <code>rollbackOnReturn = true</code> в <code>DbcpDataSourceProvider</code> (а в <code>SchemaInitializer</code> явно вызываем <code>connection.setAutoCommit(false)</code> перед скриптом и <code>commit()</code> после). <code>SELECT 1</code> сразу коммитится, а <code>EntityTransaction.begin()</code> в EclipseLink сам выключает <code>autoCommit</code> только на время транзакции.</p>
+                    </div>
+
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-2 text-xs">
+                        <div class="p-2.5 bg-zinc-50 border border-zinc-200 rounded-lg"><code>initialSize=5</code><br><span class="text-zinc-500">5 соединений на старте</span></div>
+                        <div class="p-2.5 bg-zinc-50 border border-zinc-200 rounded-lg"><code>maxTotal=20</code><br><span class="text-zinc-500">потолок одновременных</span></div>
+                        <div class="p-2.5 bg-zinc-50 border border-zinc-200 rounded-lg"><code>minIdle=2 / maxIdle=10</code><br><span class="text-zinc-500">коридор простаивающих</span></div>
+                        <div class="p-2.5 bg-zinc-50 border border-zinc-200 rounded-lg"><code>maxWaitMs=10000</code><br><span class="text-zinc-500">ожидание 10 с</span></div>
+                        <div class="p-2.5 bg-zinc-50 border border-zinc-200 rounded-lg"><code>testOnBorrow=true</code><br><span class="text-zinc-500">проверка <code>SELECT 1</code></span></div>
+                        <div class="p-2.5 bg-zinc-50 border border-zinc-200 rounded-lg"><code>eviction=30s / 5m</code><br><span class="text-zinc-500">чистка лишних idle</span></div>
+                        <div class="p-2.5 bg-zinc-50 border border-zinc-200 rounded-lg"><code>abandoned=60s</code><br><span class="text-zinc-500">возврат «утекших»</span></div>
+                        <div class="p-2.5 bg-zinc-50 border border-zinc-200 rounded-lg"><code>poolPS=true (50)</code><br><span class="text-zinc-500">кэш PreparedStatement</span></div>
+                    </div>
+
+                    <!-- Ehcache -->
+                    <h3 id="impl-ehcache" class="font-bold text-zinc-900 text-base pt-2">2. Ehcache 3 + CDI-интерцептор <code>@LogCacheStats</code></h3>
+                    <p>Встроенный кэш второго уровня EclipseLink <strong>принудительно отключён</strong> (<code>eclipselink.cache.shared.default=false</code>), иначе получилось бы двойное кэширование и рассинхрон метрик. В <code>ehcache.xml</code> объявлены 4 области:</p>
+                    <ul class="list-disc pl-5 text-xs space-y-1">
+                        <li><code>vehicleCache</code> (<code>Integer &rarr; Vehicle</code>): <code>heap=500</code>, <code>tti=5m</code>, <code>ttl=10m</code>.</li>
+                        <li><code>coordinatesCache</code> (<code>Long &rarr; Coordinates</code>): <code>heap=200</code>, <code>tti=5m</code>, <code>ttl=10m</code>.</li>
+                        <li><code>userCache</code> (<code>Long &rarr; AppUser</code>): <code>heap=100</code>, <code>tti=5m</code>, <code>ttl=15m</code>.</li>
+                        <li><code>importOperationCache</code> (<code>Long &rarr; ImportOperation</code>): <code>heap=200</code>, <code>tti=5m</code>, <code>ttl=10m</code>.</li>
+                    </ul>
+                    <p class="text-xs text-zinc-600"><strong>Четыре важных детали, которые защищают данные:</strong> (1) <code>heap</code> ограничивает память JVM; (2) <code>EhcacheManagerProvider.copy()</code> делает глубокое копирование через сериализацию, чтобы правки в JSF-форме не портили объект в кэше; (3) при <code>tx.isWriteTxActive() == true</code> репозитории читают напрямую из БД в обход кэша; (4) <code>evict</code>/<code>clear</code> и WebSocket-событие <code>DataChanged</code> запускаются строго из <code>afterCommitCallbacks</code> — откатившаяся транзакция никогда не загрязнит кэш!</p>
+                    <p class="text-xs text-zinc-600"><strong>Два бага, которые мы поймали на старте:</strong> (а) в Ehcache 3 метод <code>CacheManagerBuilder.withCache(...)</code> <em>неизменяемый</em> — вызов <code>forEach(builder::withCache)</code> терял все кэши (`Unknown cache: vehicleCache`), нужно переприсваивать <code>builder = builder.withCache(...)</code>; (б) <code>cacheManager.getCache(name, Object.class, Object.class)</code> падает из-за несовпадения типов, поэтому для <code>clearAll()</code> храним <code>Map&lt;String, Cache&lt;?, ?&gt;&gt;</code>.</p>
+                    <p class="text-xs text-zinc-600"><strong>CDI-интерцептор:</strong> аннотация <code>@LogCacheStats</code> (<code>@InterceptorBinding</code>) стоит на методах чтения репозиториев (<code>findAll</code>, <code>find</code>, <code>findByUser</code>). Класс <code>CacheStatsInterceptor</code> (<code>@Interceptor @Priority(APPLICATION)</code>) проверяет <code>cacheProvider.isLoggingEnabled()</code> (атомарный флаг <code>AtomicBoolean</code>, переключается на <code>/cache.xhtml</code> без перезапуска), снимает дельту <code>hits</code>/<code>misses</code> из <code>DefaultStatisticsService</code> и пишет строку в лог GlassFish и в кольцевой буфер последних 50 событий.</p>
+
+                    <!-- 2PC -->
+                    <h3 id="impl-2pc" class="font-bold text-zinc-900 text-base pt-2">3. Построчный разбор нашего 2PC (<code>TwoPhaseImportCoordinator</code>)</h3>
+                    <pre class="text-[11px]"><code class="language-java">// Каждая попытка импорта получает свой UUID txId:
+//   stagingKey = "staging/" + txId + "/" + storedName
+//   finalKey   = "imports/" + txId + "/" + storedName
+try {
+    dbParticipant.prepare();      // 1. BEGIN SERIALIZABLE -> persist -> em.flush() (проверка ограничений/триггеров!)
+    dbPrepared = true;
+
+    if (simulateServerFault) {    // 2. Хук для демонстрации сбоя между БД и хранилищем (доступен только ADMIN)
+        throw new RuntimeException("Симулированная ошибка бизнес-логики между БД и файловым хранилищем");
+    }
+
+    storageParticipant.prepare(); // 3. S3 putObject(stagingKey) + statObject(stagingKey) (проверяем, что файл читается!)
+    storagePrepared = true;
+
+    storageParticipant.commit();  // 4. S3 copyObject(stagingKey -> finalKey) + removeObject(stagingKey)
+    storageCommitted = true;
+
+    dbParticipant.commit();       // 5. em.getTransaction().commit() -> evict Ehcache -> WebSocket DataChanged.ALL
+} catch (RuntimeException ex) {
+    if (storageCommitted || storagePrepared) {
+        storageParticipant.rollback(); // removeQuietly(stagingKey) И removeQuietly(finalKey) — 0 сирот!
+    }
+    if (dbPrepared) {
+        dbParticipant.rollback();      // em.getTransaction().rollback() + close()
+    }
+    throw ex; // -> ImportService запишет FAILED (added_count = NULL, file_key = NULL) отдельной tx
+}</code></pre>
+                    <div class="callout-warn text-xs space-y-1">
+                        <p class="font-bold">Почему <code>storage.commit()</code> идёт ПЕРЕД <code>db.commit()</code>, а не наоборот?</p>
+                        <p>Представь обратный порядок: <code>db.commit()</code> уже записал строку в <code>import_operation(SUCCESS, file_key="imports/...")</code> на диск, а через миллисекунду пропала сеть до S3 и <code>storage.commit()</code> упал. Откатить уже закоммиченную БД нельзя — пользователь увидит кнопку «Скачать», ведущую в 404! А при нашем порядке, если упадёт <code>db.commit()</code>, мы просто вызываем идемпотентный <code>removeQuietly(stagingKey)</code> и <code>removeQuietly(finalKey)</code>: в БД нет строк, в S3 нет сирот.</p>
+                        <p><strong>Честная оговорка для защиты:</strong> если процесс JVM убьют через <code>kill -9</code> ровно между шагом 4 и шагом 5 (без <code>catch</code>), останется файл-сирота в S3 — в продакшене это добивают фоновым уборщиком, который сверяет список ключей в бакете со столбцом <code>import_operation.file_key</code> (плюс чистит старый <code>staging/</code>).</p>
+                    </div>
+
+                    <!-- Demo checklist -->
+                    <h3 id="impl-demo" class="font-bold text-zinc-900 text-base pt-2">4. Готовый чеклист демонстрации на защите (все требования задания)</h3>
+                    <ol class="list-decimal pl-5 text-xs space-y-2">
+                        <li><strong>DBCP2 + Ehcache + CDI-интерцептор:</strong> открой <code>/cache.xhtml</code> &rarr; покажи параметры пула (<code>initialSize: 5</code>, <code>maxTotal: 20</code>) и статус S3. Нажми «Очистить кэш», перейди на главную, дважды открой просмотр одного объекта (глазик). Вернись на <code>/cache.xhtml</code>: увидишь <code>+0 hit, +1 miss</code>, затем <code>+1 hit, +0 miss</code>. Нажми «Выключить логирование», снова открой просмотр — новых строк в журнале нет!</li>
+                        <li><strong>Успешный импорт + скачивание:</strong> на <code>/import.xhtml</code> загрузи <code>jmeter/vehicles_valid.yaml</code> &rarr; статус <code>SUCCESS</code>, добавлено <code>2</code>, появилась кнопка скачивания (<code>ImportBean.download</code> проверяет роль: <code>ADMIN</code> видит и качает всё, <code>USER</code> — только свои).</li>
+                        <li><strong>Отказ №1 — Ошибка бизнес-логики (<code>RuntimeException</code>):</strong> под <code>admin</code> поставь галочку «Симулировать сбой между БД и MinIO» и загрузи YAML &rarr; в истории <code>FAILED</code>, новых объектов <code>0</code>, новых файлов в S3 <code>0</code>.</li>
+                        <li><strong>Отказ №2 — Падение S3-хранилища (БД работает):</strong> останови хранилище (на Helios: <code>~/s3/stop.sh</code>; в Docker: <code>docker stop lab3-minio</code>), сними галочку симуляции и загрузи файл &rarr; в истории <code>FAILED</code>, новых объектов в БД <code>0</code>. Запусти хранилище обратно.</li>
+                        <li><strong>Отказ №3 — Падение БД на фазе <code>COMMIT</code> (S3 работает):</strong> создай временный отложенный триггер (упадёт <em>после</em> <code>flush()</code> и <em>после</em> <code>storage.commit()</code>!), сделай импорт, проверь что 0 объектов и 0 сирот в S3, и удали триггер:
+                            <pre class="text-[10.5px] mt-1"><code>-- 1. Включить отказ на COMMIT:
+CREATE OR REPLACE FUNCTION fail_on_commit_test() RETURNS trigger AS $$
+BEGIN RAISE EXCEPTION 'Simulated DB failure at COMMIT phase'; END; $$ LANGUAGE plpgsql;
+CREATE CONSTRAINT TRIGGER trg_fail_commit_test AFTER INSERT ON vehicle
+DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION fail_on_commit_test();
+
+-- 2. Попытаться импортировать YAML -> FAILED, 0 новых строк, 0 новых файлов в S3!
+
+-- 3. ОБЯЗАТЕЛЬНО убрать триггер после теста:
+DROP TRIGGER IF EXISTS trg_fail_commit_test ON vehicle;
+DROP FUNCTION IF EXISTS fail_on_commit_test();</code></pre>
+                        </li>
+                        <li><strong>Параллельные запросы (JMeter):</strong> <code>JAVA_HOME=/usr/lib/jvm/java-17-openjdk PATH=/usr/lib/jvm/java-17-openjdk/bin:$PATH jmeter -n -t jmeter/lab2_concurrency.jmx -Jhost=127.0.0.1 -Jport=24280 -Jctx=/lab3 -l /tmp/lab3.jtl</code>. Проверяемые цифры: <code>73</code> HTTP-запроса, <code>0%</code> ошибок, ровно 1 <code>RaceUnique-*</code>, ровно 1 <code>JMeter-Conflict-Ship</code>, 3 <code>SUCCESS</code> = 3 файла в S3, 0 файлов в <code>staging/</code>.</li>
+                        <li><strong>Остановка после демонстрации:</strong> локально <code>docker compose down</code>; на Helios — <code>~/s3/stop.sh</code> (и при необходимости <code>asadmin stop-domain helios</code>).</li>
+                    </ol>
+
+                    <!-- Helios -->
+                    <h3 id="impl-helios" class="font-bold text-zinc-900 text-base pt-2">5. Стенд на Helios (FreeBSD): почему SeaweedFS и какие порты</h3>
+                    <p class="text-xs text-zinc-600">На <code>helios.cs.ifmo.ru</code> стоит <strong>FreeBSD 14.5 amd64</strong> без Docker и без готового бинарника MinIO (<code>dl.min.io</code> отдаёт <code>410 Gone</code>). Поскольку в задании явно разрешено <em>«любое другое S3-совместимое хранилище»</em>, локально в <code>docker-compose.yml</code> крутится настоящий <strong>MinIO</strong> (<code>pgsty/minio:latest</code>), а на Helios рядом с GlassFish поднят нативный FreeBSD-бинарник <strong>SeaweedFS</strong> (<code>~/s3/weed</code>) с включённым S3 API — клиент <code>MinioStorageService</code> работает с ним один-в-один без единой правки кода!</p>
+                    <div class="overflow-x-auto border border-zinc-200 rounded-lg">
+                        <table class="min-w-full divide-y divide-zinc-200 text-xs">
+                            <thead class="bg-zinc-50">
+                                <tr>
+                                    <th class="px-3 py-2 text-left font-bold text-zinc-700">Сервис на Helios</th>
+                                    <th class="px-3 py-2 text-left font-bold text-zinc-700">Адрес / Порт</th>
+                                    <th class="px-3 py-2 text-left font-bold text-zinc-700">Управление</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-zinc-200">
+                                <tr>
+                                    <td class="px-3 py-2 font-semibold text-zinc-900">GlassFish 7 (<code>lab1</code>, <code>lab2</code>, <code>lab3</code>)</td>
+                                    <td class="px-3 py-2"><code>http://127.0.0.1:24280/lab3/</code> (Admin <code>24248</code>)</td>
+                                    <td class="px-3 py-2"><code>~/glassfish7/bin/asadmin --port 24248 ...</code></td>
+                                </tr>
+                                <tr>
+                                    <td class="px-3 py-2 font-semibold text-zinc-900">SeaweedFS S3 API (<code>~/s3/weed</code>)</td>
+                                    <td class="px-3 py-2"><code>http://127.0.0.1:24290</code> (только localhost)</td>
+                                    <td class="px-3 py-2"><code>~/s3/start.sh</code> и <code>~/s3/stop.sh</code></td>
+                                </tr>
+                                <tr>
+                                    <td class="px-3 py-2 font-semibold text-zinc-900">PostgreSQL (университетский)</td>
+                                    <td class="px-3 py-2"><code>pg:5432</code>, БД <code>studs</code>, user <code>s467205</code></td>
+                                    <td class="px-3 py-2"><code>psql -h pg -U s467205 -d studs</code></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <pre class="text-[11px]"><code class="language-bash"># Туннель с твоего ПК на Helios (открываешь http://127.0.0.1:24280/lab3/login.xhtml):
+ssh -p 2222 -L 24280:127.0.0.1:24280 -L 24290:127.0.0.1:24290 s467205@helios.cs.ifmo.ru
+
+# Проверить/остановить/поднять S3-хранилище на Helios (для демонстрации Fault 1!):
+ssh -p 2222 s467205@helios.cs.ifmo.ru '~/s3/stop.sh'
+ssh -p 2222 s467205@helios.cs.ifmo.ru '~/s3/start.sh'</code></pre>
+                </div>
+            </section>
 
             <!-- SECTION 0: BRIDGE FROM LAB 2 -->
             <section id="q-0" class="bg-white border border-zinc-200 rounded-xl p-6 shadow-sm space-y-4">
@@ -759,7 +963,7 @@ public &lt;T&gt; T runSerializable(Supplier&lt;T&gt; action) {
             <section id="q-5" class="bg-white border border-zinc-200 rounded-xl p-6 shadow-sm space-y-4">
                 <div class="flex items-center gap-2 border-b border-zinc-100 pb-3">
                     <span class="px-2.5 py-0.5 text-xs font-bold bg-emerald-100 text-emerald-800 rounded">Шпаргалка</span>
-                    <h2 class="text-xl font-bold text-zinc-900">Блиц: 6 каверзных вопросов преподавателя по ЛР №3</h2>
+                    <h2 class="text-xl font-bold text-zinc-900">Блиц: 10 каверзных вопросов преподавателя по ЛР №3</h2>
                 </div>
 
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
@@ -781,11 +985,27 @@ public &lt;T&gt; T runSerializable(Supplier&lt;T&gt; action) {
                     </div>
                     <div class="p-3.5 bg-zinc-50 border border-zinc-200 rounded-lg space-y-1">
                         <p class="font-bold text-zinc-900">5. Почему нельзя в <code>Spring @Transactional</code> вызвать соседний метод с <code>REQUIRES_NEW</code> через <code>this</code>?</p>
-                        <p class="text-zinc-600">Та же причина, что у нас в ЛР №2 (<code>TxExecutor</code> $\to$ <code>TxBoundary</code>): Spring AOP и CDI работают через прокси-обёртку. Вызов через <code>this</code> идёт мимо прокси. Лечится выносом в отдельный бин (или использованием <code>TransactionTemplate</code>).</p>
+                        <p class="text-zinc-600">Та же причина, что у нас в ЛР №2 (<code>TxExecutor</code> &rarr; <code>TxBoundary</code>): Spring AOP и CDI работают через прокси-обёртку. Вызов через <code>this</code> идёт мимо прокси. Лечится выносом в отдельный бин (или использованием <code>TransactionTemplate</code>).</p>
                     </div>
                     <div class="p-3.5 bg-zinc-50 border border-zinc-200 rounded-lg space-y-1">
                         <p class="font-bold text-zinc-900">6. В чём разница между <code>@Observes(AFTER_SUCCESS)</code> и Transactional Outbox?</p>
                         <p class="text-zinc-600"><code>AFTER_SUCCESS</code> живёт в оперативной памяти (удобно для WebSocket-обновлений UI, как в <code>UpdatesEndpoint</code>) — при падении JVM после <code>COMMIT</code> событие пропадёт. Outbox сохраняет задачу на диск в той же транзакции БД и переживёт рестарт.</p>
+                    </div>
+                    <div class="p-3.5 bg-emerald-50 border border-emerald-300 rounded-lg space-y-1">
+                        <p class="font-bold text-emerald-900">7. Как вы убедились, что запросы идут именно через DBCP2, а не через пул GlassFish?</p>
+                        <p class="text-emerald-800">Мы удалили <code>&lt;data-source&gt;</code> из <code>web.xml</code>, перевели <code>persistence.xml</code> в <code>RESOURCE_LOCAL</code> и передали <code>BasicDataSource</code> в <code>jakarta.persistence.nonJtaDataSource</code>. При старте в логе есть <code>Apache Commons DBCP2 pool initialized</code>, а на <code>/cache.xhtml</code> вживую видны <code>Active/Idle/initialSize=5/maxTotal=20</code>.</p>
+                    </div>
+                    <div class="p-3.5 bg-emerald-50 border border-emerald-300 rounded-lg space-y-1">
+                        <p class="font-bold text-emerald-900">8. Зачем при использовании Ehcache 3 отключать <code>eclipselink.cache.shared.default</code>?</p>
+                        <p class="text-emerald-800">Иначе EclipseLink будет держать свой скрытый L2-кэш поверх Ehcache: статистика <code>hits/misses</code> начнёт врать, а при откатах/обновлениях объекты могут расходиться между двумя кэшами.</p>
+                    </div>
+                    <div class="p-3.5 bg-emerald-50 border border-emerald-300 rounded-lg space-y-1">
+                        <p class="font-bold text-emerald-900">9. Почему в <code>EhcacheManagerProvider</code> объекты копируются при чтении и записи?</p>
+                        <p class="text-emerald-800">Чтобы избежать разделения мутабельного состояния: если пользователь открыл <code>Vehicle</code> в форме и начал менять поля, но закрыл диалог или получил ошибку валидации, объект в Ehcache останется нетронутым.</p>
+                    </div>
+                    <div class="p-3.5 bg-emerald-50 border border-emerald-300 rounded-lg space-y-1">
+                        <p class="font-bold text-emerald-900">10. Зачем нужен префикс <code>staging/&lt;txId&gt;/</code> вместо загрузки сразу в <code>imports/&lt;filename&gt;</code>?</p>
+                        <p class="text-emerald-800">Две причины: (1) два параллельных импорта файла с одинаковым именем (<code>vehicles_conflict.yaml</code>) не перезаписывают и не удаляют друг друга; (2) неподготовленный/откаченный файл никогда не появляется в финальной папке <code>imports/</code>.</p>
                     </div>
                 </div>
             </section>
