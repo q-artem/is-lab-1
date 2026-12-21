@@ -1,0 +1,823 @@
+<!DOCTYPE html>
+<html lang="ru" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Подробная методичка к защите ЛР №3 • Информационные системы</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = { darkMode: 'class' }
+    </script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+    <link id="hljs-theme" rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/java.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/xml.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/bash.min.js"></script>
+    <script>hljs.highlightAll();</script>
+
+    <script>
+        (function() {
+            const saved = localStorage.getItem('guide_theme');
+            const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+            if (saved === 'dark' || (!saved && prefersDark)) {
+                document.documentElement.classList.add('dark');
+            }
+        })();
+    </script>
+
+    <style>
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            color: #18181b;
+            background-color: #fafafa;
+            transition: background-color 0.2s, color 0.2s;
+        }
+        code, pre { font-family: 'JetBrains Mono', monospace; }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #f4f4f5; }
+        ::-webkit-scrollbar-thumb { background: #d4d4d8; border-radius: 3px; }
+        .prose-custom p { margin-bottom: 0.7rem; line-height: 1.65; }
+        .callout-info {
+            background-color: #f8fafc;
+            border-left: 4px solid #0f4c81;
+            padding: 0.9rem 1rem;
+            border-radius: 0 0.5rem 0.5rem 0;
+        }
+        .callout-warn {
+            background-color: #fefce8;
+            border-left: 4px solid #ca8a04;
+            padding: 0.9rem 1rem;
+            border-radius: 0 0.5rem 0.5rem 0;
+        }
+        .callout-success {
+            background-color: #f0fdf4;
+            border-left: 4px solid #16a34a;
+            padding: 0.9rem 1rem;
+            border-radius: 0 0.5rem 0.5rem 0;
+        }
+        .callout-danger {
+            background-color: #fef2f2;
+            border-left: 4px solid #dc2626;
+            padding: 0.9rem 1rem;
+            border-radius: 0 0.5rem 0.5rem 0;
+        }
+
+        /* Dark Mode */
+        html.dark body { background-color: #0e0e11; color: #d4d4d8; }
+        html.dark ::-webkit-scrollbar-track { background: #18181b; }
+        html.dark ::-webkit-scrollbar-thumb { background: #3f3f46; }
+        html.dark .bg-white { background-color: #16161a !important; border-color: #27272a !important; }
+        html.dark .bg-zinc-50 { background-color: #1c1c22 !important; border-color: #27272a !important; }
+        html.dark .bg-zinc-100 { background-color: #24242c !important; border-color: #3f3f46 !important; }
+        html.dark .border-zinc-200, html.dark .border-zinc-100 { border-color: #27272a !important; }
+        html.dark .divide-zinc-200 > :not([hidden]) ~ :not([hidden]) { border-color: #27272a !important; }
+        html.dark .text-zinc-900 { color: #f4f4f5 !important; }
+        html.dark .text-zinc-800 { color: #e4e4e7 !important; }
+        html.dark .text-zinc-700 { color: #d4d4d8 !important; }
+        html.dark .text-zinc-600 { color: #a1a1aa !important; }
+        html.dark .text-zinc-500 { color: #71717a !important; }
+        html.dark pre, html.dark code { background-color: #121216 !important; color: #e4e4e7 !important; }
+        html.dark pre { border: 1px solid #27272a; }
+        html.dark .callout-info { background-color: #111e38 !important; border-left-color: #3b82f6 !important; color: #bfdbfe !important; }
+        html.dark .callout-warn { background-color: #2d2410 !important; border-left-color: #eab308 !important; color: #fef08a !important; }
+        html.dark .callout-success { background-color: #102419 !important; border-left-color: #22c55e !important; color: #bbf7d0 !important; }
+        html.dark .callout-danger { background-color: #2c1014 !important; border-left-color: #ef4444 !important; color: #fecaca !important; }
+        html.dark aside nav a:hover { background-color: #24242c !important; color: #ffffff !important; }
+        html.dark thead.bg-zinc-50 { background-color: #1e1e26 !important; }
+        html.dark thead th { color: #e4e4e7 !important; }
+        html.dark select { background-color: #24242c !important; color: #f4f4f5 !important; border-color: #3f3f46 !important; }
+        html.dark header { background-color: rgba(22, 22, 26, 0.95) !important; border-color: #27272a !important; }
+        html.dark .bg-amber-50 { background-color: #271c08 !important; border-color: #854d0e !important; }
+        html.dark .bg-amber-100 { background-color: #3b280a !important; color: #fef08a !important; }
+        html.dark .bg-emerald-50 { background-color: #0b2416 !important; border-color: #166534 !important; }
+        html.dark .bg-emerald-100 { background-color: #103320 !important; color: #86efac !important; }
+        html.dark .bg-sky-50 { background-color: #0c1e33 !important; border-color: #0369a1 !important; }
+        html.dark .bg-sky-100 { background-color: #0c2b4a !important; color: #7dd3fc !important; }
+        html.dark .bg-red-50 { background-color: #2c1014 !important; border-color: #991b1b !important; }
+        html.dark .bg-red-100 { background-color: #3f1419 !important; color: #fecaca !important; }
+        html.dark .bg-zinc-200 { background-color: #27272a !important; color: #d4d4d8 !important; }
+        html.dark .border-amber-300 { border-color: #854d0e !important; }
+        html.dark .border-emerald-300 { border-color: #166534 !important; }
+        html.dark .border-sky-300 { border-color: #0369a1 !important; }
+        html.dark .border-red-300 { border-color: #991b1b !important; }
+        html.dark .border-zinc-300 { border-color: #3f3f46 !important; }
+        html.dark .text-amber-950, html.dark .text-amber-900, html.dark .text-amber-800 { color: #fde68a !important; }
+        html.dark .text-amber-700 { color: #fbbf24 !important; }
+        html.dark .text-emerald-950, html.dark .text-emerald-900, html.dark .text-emerald-800 { color: #86efac !important; }
+        html.dark .text-emerald-700 { color: #4ade80 !important; }
+        html.dark .text-sky-900, html.dark .text-sky-800 { color: #7dd3fc !important; }
+        html.dark .text-red-900, html.dark .text-red-800, html.dark .text-red-700 { color: #fca5a5 !important; }
+        html.dark .bg-amber-50 strong { color: #fef08a !important; }
+        html.dark .bg-emerald-50 strong { color: #bbf7d0 !important; }
+        html.dark .bg-sky-50 strong { color: #bae6fd !important; }
+        html.dark .bg-red-50 strong { color: #fecaca !important; }
+    </style>
+</head>
+<body class="antialiased selection:bg-amber-100 selection:text-amber-950">
+
+    <!-- Mobile Header -->
+    <header class="lg:hidden sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-zinc-200 px-4 py-3 flex items-center justify-between gap-2">
+        <div class="min-w-0">
+            <span class="text-xs font-semibold uppercase tracking-wider text-amber-700 block truncate">ИТМО • Защита ЛР №3</span>
+            <h1 class="text-sm font-bold text-zinc-900 truncate">Полный разбор поверх ЛР №2</h1>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+            <button onclick="toggleTheme()" class="p-1.5 rounded-lg border border-zinc-300 bg-zinc-100 text-zinc-700 hover:bg-zinc-200 focus:outline-none" title="Переключить тему">
+                <svg id="theme-icon-mobile" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/>
+                </svg>
+            </button>
+            <select onchange="if(this.value) window.location.hash=this.value" class="text-xs bg-zinc-100 border border-zinc-300 rounded-md px-2 py-1 text-zinc-800 font-medium focus:outline-none max-w-[160px]">
+                <option value="">Разделы...</option>
+                <option value="#q-0">0. Переход от ЛР №2</option>
+                <option value="#q-1">1. JTA внутри и Spring</option>
+                <option value="#q-2">2. 2PC, аварии и psql</option>
+                <option value="#q-3">3. XA, MinIO, Outbox, Saga</option>
+                <option value="#q-4">4. Менеджеры транзакций</option>
+                <option value="#q-5">5. Блиц к защите</option>
+            </select>
+        </div>
+    </header>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex gap-8">
+
+        <!-- Desktop Sidebar -->
+        <aside class="hidden lg:block w-80 shrink-0">
+            <div class="sticky top-8 space-y-4">
+                <div class="border-b border-zinc-200 pb-4 flex items-start justify-between gap-2">
+                    <div>
+                        <span class="text-xs font-bold uppercase tracking-wider text-amber-700 block">Подготовка к защите</span>
+                        <h1 class="text-lg font-bold text-zinc-900 leading-tight">Полная методичка ЛР №3</h1>
+                        <p class="text-xs text-zinc-500 mt-1">От кода нашей ЛР №2 к 2PC, XA, Outbox, MinIO и Spring TM</p>
+                    </div>
+                    <button onclick="toggleTheme()" class="shrink-0 p-2 rounded-lg border border-zinc-200 bg-zinc-50 text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 transition focus:outline-none" title="Переключить тему">
+                        <svg id="theme-icon-desktop" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/>
+                        </svg>
+                    </button>
+                </div>
+                <nav class="space-y-1 text-sm">
+                    <a href="#q-0" class="block px-3 py-1.5 rounded-md text-zinc-700 hover:bg-zinc-100 hover:text-zinc-900 font-semibold">0. Как ЛР №2 упирается в потолок</a>
+                    <a href="#q-1" class="block px-3 py-1.5 rounded-md text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 font-medium">1. JTA изнутри и в Spring</a>
+                    <a href="#q-2" class="block px-3 py-1.5 rounded-md text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 font-medium">2. 2PC, матрица аварий и psql</a>
+                    <a href="#q-3" class="block px-3 py-1.5 rounded-md text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 font-medium">3. XA, MinIO, Outbox, Saga</a>
+                    <a href="#q-4" class="block px-3 py-1.5 rounded-md text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 font-medium">4. Менеджеры транзакций</a>
+                    <a href="#q-5" class="block px-3 py-1.5 rounded-md text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 font-medium">5. Блиц: каверзные вопросы</a>
+                </nav>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="flex-1 min-w-0 space-y-7">
+
+            <!-- SECTION 0: BRIDGE FROM LAB 2 -->
+            <section id="q-0" class="bg-white border border-zinc-200 rounded-xl p-6 shadow-sm space-y-4">
+                <div class="flex items-center gap-2 border-b border-zinc-100 pb-3">
+                    <span class="px-2.5 py-0.5 text-xs font-bold bg-sky-100 text-sky-800 rounded">Опора на ЛР №2</span>
+                    <h2 class="text-xl font-bold text-zinc-900">Где заканчивается магия ЛР №2 и зачем вообще нужна ЛР №3</h2>
+                </div>
+
+                <div class="prose-custom text-sm text-zinc-700 space-y-3">
+                    <p>В <strong>ЛР №2</strong> у нас в <code>persistence.xml</code> уже написано <code>transaction-type="JTA"</code>, и GlassFish крутит транзакции через свой JTA-менеджер. Но на практике мы пока пользовались <strong>всего одним ресурсом</strong> — PostgreSQL <code>studs</code> на хосте <code>pg</code> (объявленным как <code>org.postgresql.ds.PGSimpleDataSource</code>).</p>
+                    <p>Когда ресурс один, сервер приложений применяет оптимизацию <strong>1PC (One-Phase Commit)</strong>: никакого голосования и никакого <code>PREPARE</code> нет, отправляется обычный JDBC <code>COMMIT</code>. Даже если в одном приложении смешать 1 XA-ресурс и 1 обычный non-XA (например, <code>PGSimpleDataSource</code>), GlassFish может применить хак <strong>LRCO (Last Resource Commit Optimization)</strong>: сначала просит XA-ресурс сделать <code>PREPARE</code>, потом делает обычный <code>COMMIT</code> на non-XA ресурсе, и если тот прошёл — шлёт <code>COMMIT</code> на XA-ресурс. А вот на <strong>двух non-XA ресурсах</strong> (или на БД + HTTP-хранилище вроде MinIO) эта схема умирает.</p>
+
+                    <div class="overflow-x-auto border border-zinc-200 rounded-lg">
+                        <table class="min-w-full divide-y divide-zinc-200 text-xs">
+                            <thead class="bg-zinc-50">
+                                <tr>
+                                    <th class="px-3 py-2 text-left font-bold text-zinc-700">Компонент нашей ЛР №2</th>
+                                    <th class="px-3 py-2 text-left font-bold text-zinc-700">Как работает сейчас (1 БД)</th>
+                                    <th class="px-3 py-2 text-left font-bold text-zinc-700">Что происходит в ЛР №3 (2+ ресурса)</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-zinc-200">
+                                <tr>
+                                    <td class="px-3 py-2 font-mono font-semibold text-zinc-900">web.xml (&lt;data-source&gt;)</td>
+                                    <td class="px-3 py-2 text-zinc-600"><code>PGSimpleDataSource</code> (локальный JDBC)</td>
+                                    <td class="px-3 py-2 text-zinc-600">Для 2PC меняется на <code>PGXADataSource</code> + добавляется второй XA-ресурс (2-я БД или JMS)</td>
+                                </tr>
+                                <tr>
+                                    <td class="px-3 py-2 font-mono font-semibold text-zinc-900">postgresql.conf</td>
+                                    <td class="px-3 py-2 text-zinc-600"><code>max_prepared_transactions = 0</code></td>
+                                    <td class="px-3 py-2 text-zinc-600">Без значения <code>&gt; 0</code> команда <code>PREPARE TRANSACTION</code> падает с ошибкой</td>
+                                </tr>
+                                <tr>
+                                    <td class="px-3 py-2 font-mono font-semibold text-zinc-900">TxBoundary (@Transactional)</td>
+                                    <td class="px-3 py-2 text-zinc-600">1PC <code>COMMIT</code> на одном соединении + <code>SET TRANSACTION ISOLATION LEVEL SERIALIZABLE</code></td>
+                                    <td class="px-3 py-2 text-zinc-600">Координатор гонит 2PC через <code>XAResource.prepare()</code> + <code>commit()</code> на каждом подключённом ресурсе</td>
+                                </tr>
+                                <tr>
+                                    <td class="px-3 py-2 font-mono font-semibold text-zinc-900">TxExecutor (retry 40001)</td>
+                                    <td class="px-3 py-2 text-zinc-600">Повторяет транзакцию снаружи <code>TxBoundary</code> до 3 раз</td>
+                                    <td class="px-3 py-2 text-zinc-600">В 2PC любая из БД может отказать в Фазе 1 (<code>VOTE_ABORT</code>) — внешний retry повторяет всю глобальную транзакцию</td>
+                                </tr>
+                                <tr>
+                                    <td class="px-3 py-2 font-mono font-semibold text-zinc-900">ImportService.importFile()</td>
+                                    <td class="px-3 py-2 text-zinc-600">Держит байты файла только в RAM, сохраняет строки в 1 БД</td>
+                                    <td class="px-3 py-2 text-zinc-600">Если файл надо лить в <strong>MinIO/S3</strong> (non-XA!), нужна компенсация / staging / Outbox / Saga</td>
+                                </tr>
+                                <tr>
+                                    <td class="px-3 py-2 font-mono font-semibold text-zinc-900">ImportHistoryService</td>
+                                    <td class="px-3 py-2 text-zinc-600">Намеренно рвёт атомарность через <code>REQUIRES_NEW</code>, чтобы сохранить <code>FAILED</code></td>
+                                    <td class="px-3 py-2 text-zinc-600">Не путать с 2PC! При <code>REQUIRES_NEW</code> внешняя глобальная транзакция ставится на паузу (<code>suspend</code>)</td>
+                                </tr>
+                                <tr>
+                                    <td class="px-3 py-2 font-mono font-semibold text-zinc-900">UpdatesEndpoint</td>
+                                    <td class="px-3 py-2 text-zinc-600"><code>@Observes(AFTER_SUCCESS)</code> — пуш в браузер после <code>COMMIT</code></td>
+                                    <td class="px-3 py-2 text-zinc-600">Для WebSocket ОК (потеря некритична); для файлов/денег/сообщений нужен <strong>Outbox</strong> на диске</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <h3 class="font-bold text-zinc-900 text-base pt-1">Три типа транзакций, которые важно различать</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+                        <div class="p-3.5 bg-zinc-50 border border-zinc-200 rounded-lg space-y-1">
+                            <p class="font-bold text-zinc-900">1. Локальная (как в ЛР №2)</p>
+                            <p class="text-zinc-600">1 соединение, 1 СУБД. <code>BEGIN</code> / <code>COMMIT</code> / <code>ROLLBACK</code>. Минимум оверхеда, полные ACID-гарантии.</p>
+                        </div>
+                        <div class="p-3.5 bg-sky-50 border border-sky-300 rounded-lg space-y-1">
+                            <p class="font-bold text-sky-900">2. Распределённая гомогенная</p>
+                            <p class="text-sky-800">Несколько узлов <strong>одного</strong> типа (например, два PostgreSQL: <code>studs</code> и <code>audit_db</code>). Оба поддерживают XA и <code>PREPARE TRANSACTION</code>.</p>
+                        </div>
+                        <div class="p-3.5 bg-amber-50 border border-amber-300 rounded-lg space-y-1">
+                            <p class="font-bold text-amber-900">3. Распределённая гетерогенная</p>
+                            <p class="text-amber-800"><strong>Разные</strong> системы: PostgreSQL + JMS-брокер (ActiveMQ/Artemis, XA есть) или PostgreSQL + MinIO/S3/HTTP (XA <strong>нет</strong> — нужны компенсации/Outbox).</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- QUESTION 1 -->
+            <section id="q-1" class="bg-white border border-zinc-200 rounded-xl p-6 shadow-sm space-y-4">
+                <div class="flex items-center gap-2 border-b border-zinc-100 pb-3">
+                    <span class="px-2.5 py-0.5 text-xs font-bold bg-amber-100 text-amber-800 rounded">Вопрос 1</span>
+                    <h2 class="text-xl font-bold text-zinc-900">Java Transaction API (JTA): как он работает изнутри и как с ним дружит Spring</h2>
+                </div>
+
+                <div class="prose-custom text-sm text-zinc-700 space-y-3">
+                    <p><strong>JTA — это не движок, а стандартная шина (API + SPI)</strong>, через которую договариваются четыре участника: наш код (<code>ImportService</code>, <code>TxExecutor</code>), CDI/Spring-перехватчик (<code>@Transactional</code>), ORM (EclipseLink/Hibernate) и координатор сервера приложений (Transaction Manager в GlassFish, WildFly, Narayana или Atomikos).</p>
+
+                    <h3 class="font-bold text-zinc-900 text-base pt-1">1. Полная трасса нашего импорта <code>vehicles_valid.yaml</code> через JTA</h3>
+                    <pre class="text-[11px] bg-zinc-50 border border-zinc-200 p-3 rounded-lg overflow-x-auto">ImportBean.upload()
+  └─ ImportService.importFile(fileName, bytes, user)     [БЕЗ транзакции!]
+       ├─ ImportParser.parse(...)                        [проверка YAML/CSV + Bean Validation]
+       ├─ TxExecutor.runSerializable(() -&gt; persistBatch) [цикл retry на SQLSTATE 40001]
+       │    └─ [CDI-прокси] TxBoundary.inSerializableTx()
+       │         ├─ 1) TransactionManager.suspend()      (если была внешняя tx)
+       │         ├─ 2) TransactionManager.begin()        (новый Transaction -&gt; ThreadLocal)
+       │         ├─ 3) SET TRANSACTION ISOLATION LEVEL SERIALIZABLE
+       │         │     └─ Pool выдаёт Connection -&gt; Transaction.enlistResource(rm)
+       │         ├─ 4) persistBatch(): existsByNameIgnoreCase(), resolveCoordinates(), persist()
+       │         │     └─ при events.fire(...) CDI зовёт Transaction.registerSynchronization(sync)
+       │         ├─ 5) em.flush() -&gt; выход из метода -&gt; CDI-интерцептор начинает commit:
+       │         │     ├─ Synchronization.beforeCompletion()  (EclipseLink сбрасывает буфер SQL)
+       │         │     ├─ 1PC commit (в ЛР №2) ИЛИ 2PC prepare+commit (в ЛР №3 с XA)
+       │         │     │  [если тут 40001 -&gt; rollback -&gt; исключение летит в TxExecutor!]
+       │         │     └─ Synchronization.afterCompletion(STATUS_COMMITTED)
+       │         │        └─ UpdatesEndpoint рассылает WebSocket ВСЕМ вкладкам
+       │         └─ 6) TransactionManager.resume(oldTx)  (возвращает старую tx если была)
+       └─ ImportHistoryService.recordSuccess / recordFailure   [отдельный REQUIRES_NEW!]</pre>
+
+                    <h3 class="font-bold text-zinc-900 text-base pt-1">2. Все 6 ключевых типов пакета <code>jakarta.transaction</code></h3>
+                    <div class="overflow-x-auto border border-zinc-200 rounded-lg">
+                        <table class="min-w-full divide-y divide-zinc-200 text-xs">
+                            <thead class="bg-zinc-50">
+                                <tr>
+                                    <th class="px-3 py-2 text-left font-bold text-zinc-700">Тип</th>
+                                    <th class="px-3 py-2 text-left font-bold text-zinc-700">Зачем вынесен отдельно</th>
+                                    <th class="px-3 py-2 text-left font-bold text-zinc-700">Ключевые методы / константы</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-zinc-200">
+                                <tr>
+                                    <td class="px-3 py-2 font-mono font-semibold text-zinc-900">UserTransaction</td>
+                                    <td class="px-3 py-2 text-zinc-600">Единственное, что разрешено трогать прикладному коду (BMT). Нет опасных <code>suspend</code>/<code>resume</code>/<code>enlistResource</code>.</td>
+                                    <td class="px-3 py-2 text-zinc-600"><code>begin()</code>, <code>commit()</code>, <code>rollback()</code>, <code>setRollbackOnly()</code>, <code>setTransactionTimeout(s)</code>, <code>getStatus()</code></td>
+                                </tr>
+                                <tr>
+                                    <td class="px-3 py-2 font-mono font-semibold text-zinc-900">TransactionManager</td>
+                                    <td class="px-3 py-2 text-zinc-600">Полный пульт для сервера и Spring. Знает, какая транзакция висит на текущем <code>ThreadLocal</code>.</td>
+                                    <td class="px-3 py-2 text-zinc-600">Всё из <code>UserTransaction</code> + <code>getTransaction()</code>, <code>suspend()</code>, <code>resume(tx)</code></td>
+                                </tr>
+                                <tr>
+                                    <td class="px-3 py-2 font-mono font-semibold text-zinc-900">Transaction</td>
+                                    <td class="px-3 py-2 text-zinc-600">Конкретная активная транзакция. Через неё подключаются ресурсы (БД, JMS) и слушатели.</td>
+                                    <td class="px-3 py-2 text-zinc-600"><code>enlistResource(XAResource)</code>, <code>delistResource(rm, flag)</code>, <code>registerSynchronization(s)</code>, <code>setRollbackOnly()</code></td>
+                                </tr>
+                                <tr>
+                                    <td class="px-3 py-2 font-mono font-semibold text-zinc-900">Synchronization</td>
+                                    <td class="px-3 py-2 text-zinc-600">Контракт хуков «прямо перед коммитом» и «сразу после коммита/отката». На нём сидят JPA flush и CDI <code>AFTER_SUCCESS</code>.</td>
+                                    <td class="px-3 py-2 text-zinc-600"><code>beforeCompletion()</code>, <code>afterCompletion(int status)</code></td>
+                                </tr>
+                                <tr>
+                                    <td class="px-3 py-2 font-mono font-semibold text-zinc-900">TransactionSynchronizationRegistry</td>
+                                    <td class="px-3 py-2 text-zinc-600">Удобный «карман» текущей транзакции (Map ключ-значение), чтобы ORM и пулы могли хранить состояние на время tx без доступа к <code>TransactionManager</code>.</td>
+                                    <td class="px-3 py-2 text-zinc-600"><code>getTransactionKey()</code>, <code>putResource/getResource</code>, <code>registerInterposedSynchronization</code></td>
+                                </tr>
+                                <tr>
+                                    <td class="px-3 py-2 font-mono font-semibold text-zinc-900">Status</td>
+                                    <td class="px-3 py-2 text-zinc-600">Константы автомата состояний глобальной транзакции (полезны при отладке и в <code>afterCompletion</code>).</td>
+                                    <td class="px-3 py-2 text-zinc-600"><code>ACTIVE</code>, <code>MARKED_ROLLBACK</code>, <code>PREPARING</code>, <code>PREPARED</code>, <code>COMMITTING</code>, <code>COMMITTED</code>, <code>ROLLING_BACK</code>, <code>ROLLEDBACK</code>, <code>NO_TRANSACTION</code></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <h3 class="font-bold text-zinc-900 text-base pt-2">3. Как Spring работает поверх JTA (и где можно больно ошибиться)</h3>
+                    <p class="text-xs text-zinc-600">В Spring твой сервисный код (<code>@Transactional</code> или <code>TransactionTemplate</code>) работает через абстракцию <code>PlatformTransactionManager</code>. Когда подставляется <strong><code>JtaTransactionManager</code></strong>, происходит следующее:</p>
+                    <ul class="list-disc pl-5 space-y-1.5 text-xs text-zinc-700">
+                        <li><strong>Связь с ThreadLocal:</strong> Spring ведёт собственный <code>TransactionSynchronizationManager</code> (хранит активные синхронизации, имя транзакции, read-only флаг), но фактические <code>begin/commit/rollback/suspend/resume</code> отдаёт JTA-менеджеру (встроенному в GlassFish/WildFly через JNDI или standalone Narayana/Atomikos в Tomcat/Spring Boot).</li>
+                        <li><strong>Два источника <code>AFTER_COMMIT</code>:</strong> слушатель <code>@TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)</code> (прямой аналог нашего <code>UpdatesEndpoint</code>) регистрируется в Spring, а при использовании <code>JtaTransactionManager</code> Spring регистрирует мост <code>JtaAfterCompletionSynchronization</code> в JTA <code>Transaction.registerSynchronization(...)</code>.</li>
+                        <li><strong>Засада №1 — <code>Propagation.NESTED</code>:</strong> в локальном JDBC Spring делает <code>SAVEPOINT</code> на одном соединении. В JTA единого стандарта savepoints между разными ресурсами нет &rarr; при <code>@Transactional(propagation = NESTED)</code> с <code>JtaTransactionManager</code> получаешь <code>NestedTransactionNotSupportedException</code>.</li>
+                        <li><strong>Засада №2 — <code>isolation</code> в Spring + JTA:</strong> по умолчанию в <code>JtaTransactionManager</code> стоит <code>allowCustomIsolationLevels = false</code>. Если просто написать <code>@Transactional(isolation = Isolation.SERIALIZABLE)</code>, Spring кинет <code>InvalidIsolationLevelException</code>, потому что JTA <code>UserTransaction.begin()</code> не принимает уровень изоляции! Решается либо кастомным JTA-адаптером, либо как у нас в ЛР №2 — <code>SET TRANSACTION ISOLATION LEVEL SERIALIZABLE</code>.</li>
+                        <li><strong>Засада №3 — «заморозка» L1-кэша при <code>REQUIRES_NEW</code>:</strong> когда JTA делает <code>suspend()</code> внешней транзакции, EclipseLink/Hibernate не закрывает старый <code>PersistenceContext</code>, просто ставит его на паузу. В новой транзакции открывается <strong>другой</strong> <code>EntityManager</code> (другой L1-кэш!) и другое соединение. Если новая транзакция изменила ту же строку в БД, старая транзакция после <code>resume()</code> всё ещё держит устаревшую копию в своём L1-кэше (поэтому у нас в <code>persistence.xml</code> хотя бы L2-кэш выключен — <code>&lt;shared-cache-mode&gt;NONE&lt;/shared-cache-mode&gt;</code>!).</li>
+                    </ul>
+
+                    <pre class="text-xs"><code class="language-java">// Spring + JTA: 2 способа подключить JtaTransactionManager
+// 1) Приложение крутится внутри GlassFish/WildFly (JTA уже в JNDI):
+@Bean
+public JtaTransactionManager txManager() {
+    // Сам найдёт java:comp/UserTransaction и TransactionManager сервера
+    return new JtaTransactionManager();
+}
+
+// 2) Spring Boot на Tomcat (подключили standalone Narayana или Atomikos):
+@Bean
+public JtaTransactionManager txManager(UserTransaction ut, TransactionManager tm) {
+    JtaTransactionManager jta = new JtaTransactionManager(ut, tm);
+    jta.setAllowCustomIsolationLevels(false); // true — только если TM умеет!
+    return jta;
+}</code></pre>
+
+                    <div class="callout-info text-xs space-y-1">
+                        <p class="font-bold">Что может спросить преподаватель по Вопросу 1:</p>
+                        <p><strong>— Зачем при <code>rollbackOnly</code> вызов <code>commit()</code> не падает молча, а откатывает транзакцию?</strong><br/>
+                        Если вложенный бин с <code>REQUIRED</code> бросил <code>RuntimeException</code>, он не откатывает всю транзакцию сразу на месте (ей ещё надо раскрутить стек) — он зовёт <code>setRollbackOnly()</code>, переводя статус в <code>STATUS_MARKED_ROLLBACK</code>. Даже если вызывающий метод поймал исключение в <code>try/catch</code> и ничего не перебросил, на выходе из внешней транзакции <code>commit()</code> увидит <code>MARKED_ROLLBACK</code>, выполнит <code>rollback()</code> и бросит <code>RollbackException</code> / <code>UnexpectedRollbackException</code>!</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- QUESTION 2 -->
+            <section id="q-2" class="bg-white border border-zinc-200 rounded-xl p-6 shadow-sm space-y-4">
+                <div class="flex items-center gap-2 border-b border-zinc-100 pb-3">
+                    <span class="px-2.5 py-0.5 text-xs font-bold bg-amber-100 text-amber-800 rounded">Вопрос 2</span>
+                    <h2 class="text-xl font-bold text-zinc-900">2PC (Two-Phase Commit): протокол, 8 сценариев аварии, <code>pg_prepared_xacts</code> и почему 3PC не спасает</h2>
+                </div>
+
+                <div class="prose-custom text-sm text-zinc-700 space-y-3">
+                    <p>Главная задача 2PC — перевести множество независимых узлов через <strong>одну общую точку невозврата</strong>. Это не оптимизация и не «ускорение» — наоборот, 2PC платит латентностью и блокировками за строгую атомарность.</p>
+
+                    <h3 class="font-bold text-zinc-900 text-base pt-1">1. Нормальный ход vs отказ в Фазе 1</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                        <pre class="text-[11px] bg-zinc-50 border border-zinc-200 p-3 rounded-lg overflow-x-auto">[УСПЕШНЫЙ КОММИТ]
+Координатор             DB1 (vehicle)     DB2 (audit)
+  ├─ PREPARE(xid) ─────&gt;│ (WAL + locks)
+  ├─ PREPARE(xid) ───────────────────────&gt;│ (WAL + locks)
+  │&lt;─ VOTE_COMMIT ──────┤                 │
+  │&lt;─ VOTE_COMMIT ────────────────────────┤
+  │  [fsync tx-log: COMMIT(xid)]  &lt;-- точка невозврата!
+  ├─ COMMIT(xid) ──────&gt;│ (unlock)
+  ├─ COMMIT(xid) ────────────────────────&gt;│ (unlock)
+  │&lt;─ ACK ──────────────┤&lt;─ ACK ──────────┤
+  │  [чистит запись из tx-log]</pre>
+                        <pre class="text-[11px] bg-zinc-50 border border-zinc-200 p-3 rounded-lg overflow-x-auto">[ОТКАТ В ФАЗЕ 1 (например, CHECK в DB2)]
+Координатор             DB1 (vehicle)     DB2 (audit)
+  ├─ PREPARE(xid) ─────&gt;│ (WAL + locks)
+  ├─ PREPARE(xid) ───────────────────────&gt;│ (ошибка!)
+  │&lt;─ VOTE_COMMIT ──────┤                 │
+  │&lt;─ VOTE_ABORT ─────────────────────────┤
+  │  [НЕ пишет COMMIT — presumed abort!]
+  ├─ ROLLBACK(xid) ────&gt;│ (откат + unlock)
+  ├─ ROLLBACK(xid) ──────────────────────&gt;│ (откат + unlock)
+  │&lt;─ ACK ──────────────┤&lt;─ ACK ──────────┤</pre>
+                    </div>
+
+                    <h3 class="font-bold text-zinc-900 text-base pt-1">2. Расширенная матрица аварий (8 реальных ситуаций)</h3>
+                    <div class="overflow-x-auto border border-zinc-200 rounded-lg">
+                        <table class="min-w-full divide-y divide-zinc-200 text-xs">
+                            <thead class="bg-zinc-50">
+                                <tr>
+                                    <th class="px-3 py-2 text-left font-bold text-zinc-700">#</th>
+                                    <th class="px-3 py-2 text-left font-bold text-zinc-700">Сценарий сбоя</th>
+                                    <th class="px-3 py-2 text-left font-bold text-zinc-700">Что происходит</th>
+                                    <th class="px-3 py-2 text-left font-bold text-zinc-700">Целостность</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-zinc-200">
+                                <tr>
+                                    <td class="px-3 py-2 font-mono">1</td>
+                                    <td class="px-3 py-2 font-semibold text-zinc-900">DB2 ответила <code>VOTE_ABORT</code></td>
+                                    <td class="px-3 py-2 text-zinc-600">Координатор рассылает <code>ROLLBACK</code> в DB1 и DB2.</td>
+                                    <td class="px-3 py-2 text-emerald-800">Откат везде</td>
+                                </tr>
+                                <tr>
+                                    <td class="px-3 py-2 font-mono">2</td>
+                                    <td class="px-3 py-2 font-semibold text-zinc-900">DB1 упала <em>до</em> ответа на <code>PREPARE</code></td>
+                                    <td class="px-3 py-2 text-zinc-600">Таймаут &rarr; presumed abort &rarr; <code>ROLLBACK</code> на DB2; когда DB1 оживёт, незавершённая tx сама откатится из WAL.</td>
+                                    <td class="px-3 py-2 text-emerald-800">Откат везде</td>
+                                </tr>
+                                <tr>
+                                    <td class="px-3 py-2 font-mono">3</td>
+                                    <td class="px-3 py-2 font-semibold text-zinc-900">DB1 сказала <code>VOTE_COMMIT</code>, потом DB1 перезагрузилась</td>
+                                    <td class="px-3 py-2 text-zinc-600">Так как Фаза 1 сохранена в WAL (<code>pg_twophase</code>), после рестарта DB1 <strong>всё ещё помнит prepared-транзакцию</strong> и ждёт решения координатора!</td>
+                                    <td class="px-3 py-2 text-emerald-800">Сохраняется</td>
+                                </tr>
+                                <tr>
+                                    <td class="px-3 py-2 font-mono">4</td>
+                                    <td class="px-3 py-2 font-semibold text-amber-900">Координатор умер <em>до</em> записи <code>COMMIT</code> в свой лог (DB1 уже в <code>prepared</code>)</td>
+                                    <td class="px-3 py-2 text-zinc-600">DB1 висит в <strong>in-doubt</strong> и держит блокировки строк. После подъёма координатор видит, что решения в логе нет &rarr; шлёт <code>ROLLBACK</code> (<code>recover()</code>).</td>
+                                    <td class="px-3 py-2 text-amber-800">Откат после рестарта (но простой!)</td>
+                                </tr>
+                                <tr>
+                                    <td class="px-3 py-2 font-mono">5</td>
+                                    <td class="px-3 py-2 font-semibold text-amber-900">Координатор <em>записал</em> <code>COMMIT</code>, закоммитил DB1 и умер до DB2</td>
+                                    <td class="px-3 py-2 text-zinc-600">DB1 уже видна юзерам, DB2 заблокирована в <code>prepared</code>. После подъёма координатор обязан <strong>дожимать <code>COMMIT</code> в DB2</strong> до победного ответа.</td>
+                                    <td class="px-3 py-2 text-amber-800">Коммит везде (eventual на время сбоя)</td>
+                                </tr>
+                                <tr>
+                                    <td class="px-3 py-2 font-mono">6</td>
+                                    <td class="px-3 py-2 font-semibold text-zinc-900">Потерялся сетевой <code>ACK</code> после <code>COMMIT</code></td>
+                                    <td class="px-3 py-2 text-zinc-600">Координатор повторяет <code>COMMIT(xid)</code>. Команда обязана быть <strong>идемпотентной</strong> (DB отвечает «уже закоммичено / <code>XAER_NOTA</code>»).</td>
+                                    <td class="px-3 py-2 text-emerald-800">Коммит везде</td>
+                                </tr>
+                                <tr>
+                                    <td class="px-3 py-2 font-mono">7</td>
+                                    <td class="px-3 py-2 font-semibold text-zinc-900">DB2 ничего не изменяла (только <code>SELECT</code>)</td>
+                                    <td class="px-3 py-2 text-zinc-600"><strong>Read-Only optimization:</strong> в Фазе 1 DB2 отвечает <code>XA_RDONLY</code>, сразу снимает свои блокировки и вообще не участвует в Фазе 2!</td>
+                                    <td class="px-3 py-2 text-emerald-800">Быстрее и меньше локов</td>
+                                </tr>
+                                <tr>
+                                    <td class="px-3 py-2 font-mono">8</td>
+                                    <td class="px-3 py-2 font-semibold text-red-900">Админ руками сделал <code>ROLLBACK PREPARED</code> на DB2, а координатор потом принёс <code>COMMIT</code></td>
+                                    <td class="px-3 py-2 text-zinc-600"><strong>Эвристический конфликт (<code>HEURISTIC_MIXED</code>):</strong> DB1 закоммичена навсегда, DB2 откачена навсегда. Координатор только орёт в лог и требует ручной починки данных.</td>
+                                    <td class="px-3 py-2 text-red-800">Рассинхрон!</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <h3 class="font-bold text-zinc-900 text-base pt-1">3. Почему 2PC принципиально блокирующий (и почему 3PC не спас мир)</h3>
+                    <p class="text-xs text-zinc-600">Участник, который уже ответил <code>VOTE_COMMIT</code>, попадает в ловушку: он не может сам откатиться по таймауту (вдруг второй участник тоже сказал «да» и координатор уже отправил ему <code>COMMIT</code>!), и не может сам закоммититься (вдруг второй сказал «нет»!). В теории распределённых систем это следствие неразрешимости точного консенсуса при потере сообщений (родственно задаче двух генералов). <strong>Three-Phase Commit (3PC)</strong> пытается разорвать ожидание дополнительной фазой <code>Pre-Commit</code>, но работает только в синхронной сети <em>без сетевых разделений</em> — а в реальной сети split-brain всё равно ломает 3PC, поэтому в индустрии вместо 3PC либо терпят блокировки 2PC (и ставят отказоустойчивый лог координатора), либо уходят на Outbox/Saga/Raft.</p>
+
+                    <h3 class="font-bold text-zinc-900 text-base pt-1">4. Живой эксперимент в двух окнах <code>psql</code> (можно прямо на защите показать!)</h3>
+                    <p class="text-xs text-zinc-600">Вот как выглядят две фазы 2PC руками в PostgreSQL (при включённом <code>max_prepared_transactions &gt; 0</code>):</p>
+                    <pre class="text-xs"><code class="language-sql">-- Окно 1 (участник DB1):
+BEGIN;
+INSERT INTO vehicle (name, coordinates_id, creation_date, engine_power, capacity, distance_travelled, fuel_consumption)
+VALUES ('XA-Demo', 1, now(), 100, 5.0, 100, 10);
+PREPARE TRANSACTION 'demo_gtrid_01';   -- &lt;-- ФАЗА 1: транзакция закрыта для сессии, но НЕ закоммичена!
+
+-- Окно 2 (проверка состояния):
+SELECT * FROM vehicle WHERE name = 'XA-Demo';  -- 0 строк! (пока невидима)
+SELECT gid, prepared, owner FROM pg_prepared_xacts;  -- висит 'demo_gtrid_01'!
+
+-- Теперь даже если закрыть Окно 1 или перезагрузить PostgreSQL, строка останется в pg_prepared_xacts!
+-- А пока она там висит, VACUUM не может чистить мёртвые версии строк старше этой транзакции (риск bloat и xid wraparound!).
+
+-- Окно 2 (ФАЗА 2 — завершаем):
+COMMIT PREPARED 'demo_gtrid_01';       -- или ROLLBACK PREPARED 'demo_gtrid_01';
+SELECT * FROM vehicle WHERE name = 'XA-Demo';  -- появилась!</code></pre>
+                </div>
+            </section>
+
+            <!-- QUESTION 3 -->
+            <section id="q-3" class="bg-white border border-zinc-200 rounded-xl p-6 shadow-sm space-y-4">
+                <div class="flex items-center gap-2 border-b border-zinc-100 pb-3">
+                    <span class="px-2.5 py-0.5 text-xs font-bold bg-amber-100 text-amber-800 rounded">Вопрос 3</span>
+                    <h2 class="text-xl font-bold text-zinc-900">Спецификация XA, <code>Xid</code>, Jakarta EE vs Spring Boot и паттерны для MinIO (без XA)</h2>
+                </div>
+
+                <div class="prose-custom text-sm text-zinc-700 space-y-3">
+                    <h3 class="font-bold text-zinc-900 text-base">1. Жизненный цикл ветки <code>XAResource</code> и анатомия <code>Xid</code></h3>
+                    <p class="text-xs text-zinc-600">В Java стандарт X/Open XA представлен пакетом <code>javax.transaction.xa</code>. Глобальная транзакция опознаётся по <code>Xid</code> из трёх полей: <strong><code>formatId</code></strong> (числовой код формата координатора), <strong><code>gtrid</code></strong> (Global Transaction ID, до 64 байт — <em>одинаковый</em> для всех БД в рамках одной операции, например <code>imp-42</code>) и <strong><code>bqual</code></strong> (Branch Qualifier, до 64 байт — <em>уникальный</em> для каждого ресурса: <code>pg-studs</code>, <code>pg-audit</code>, <code>jms-events</code>).</p>
+                    <pre class="text-[11px] bg-zinc-50 border border-zinc-200 p-3 rounded-lg overflow-x-auto">Последовательность вызовов координатора на ОДНОЙ ветке XAResource:
+  1. xaRes.start(xid, TMNOFLAGS)   // открыть ветку (или TMJOIN / TMRESUME после TMSUSPEND)
+  2. ... обычные SQL-запросы через conn из XAConnection ...
+  3. xaRes.end(xid, TMSUCCESS)     // отвязать ветку от потока (или TMFAIL при ошибке)
+  4. int vote = xaRes.prepare(xid) // ФАЗА 1 -&gt; XA_OK или XA_RDONLY
+  5. xaRes.commit(xid, false)      // ФАЗА 2 (false = 2PC; true = 1PC-оптимизация без prepare!)
+     // или xaRes.rollback(xid)
+  6. xaRes.recover(TMSTARTRSCAN)   // только после падения координатора: список всех in-doubt Xid</pre>
+
+                    <h3 class="font-bold text-zinc-900 text-base pt-2">2. Реализация XA: GlassFish (Jakarta EE) vs Spring Boot (Tomcat)</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+                        <div class="space-y-2">
+                            <p class="font-bold text-zinc-900">В Jakarta EE (наш GlassFish 7)</p>
+                            <p class="text-zinc-600">Менеджер транзакций и журнал восстановления (<code>domains/helios/logs/tx/</code>) <strong>уже встроены</strong>. Достаточно заменить <code>PGSimpleDataSource</code> на <code>PGXADataSource</code> (в <code>web.xml</code> или через <code>asadmin</code>):</p>
+                            <pre class="text-[11px]"><code class="language-xml">&lt;data-source&gt;
+  &lt;name&gt;java:app/jdbc/studs-xa&lt;/name&gt;
+  &lt;class-name&gt;org.postgresql.xa.PGXADataSource&lt;/class-name&gt;
+  &lt;server-name&gt;pg&lt;/server-name&gt;
+  &lt;database-name&gt;studs&lt;/database-name&gt;
+  &lt;!-- Для 2-й БД — свой DataSource с PGXADataSource --&gt;
+&lt;/data-source&gt;</code></pre>
+                            <pre class="text-[11px]"><code class="language-bash"># Или через asadmin (реальный способ для пула с настройкой recovery):
+asadmin --port 24248 create-jdbc-connection-pool \
+  --datasourceclassname org.postgresql.xa.PGXADataSource \
+  --restype javax.sql.XADataSource \
+  --property serverName=pg:databaseName=studs:... studsXaPool</code></pre>
+                            <p class="text-zinc-500">Дальше обычный <code>@Transactional</code> в нашем <code>TxBoundary</code> сам подключит обе БД через <code>enlistResource()</code> и прогонит 2PC!</p>
+                        </div>
+
+                        <div class="space-y-2">
+                            <p class="font-bold text-zinc-900">В Spring Boot (встроенный Tomcat)</p>
+                            <p class="text-zinc-600">Tomcat — это всего лишь контейнер сервлетов: <strong>ни JTA, ни <code>tx-log</code> в нём нет</strong>. Поэтому подключают сторонний координатор (<strong>Narayana</strong> или <strong>Atomikos</strong>; в Spring Boot 3 убрали встроенный стартер Atomikos при переходе на <code>jakarta.*</code>, зависимости указывают вручную):</p>
+                            <pre class="text-[11px]"><code class="language-java">// Идея конфигурации Atomikos / Jakarta (упрощённо)
+@Bean(initMethod = "init", destroyMethod = "close")
+public AtomikosDataSourceBean db1Xa() {
+    AtomikosDataSourceBean ds = new AtomikosDataSourceBean();
+    ds.setUniqueResourceName("pg-studs");
+    ds.setXaDataSourceClassName("org.postgresql.xa.PGXADataSource");
+    Properties p = new Properties();
+    p.setProperty("serverName", "pg");
+    p.setProperty("databaseName", "studs");
+    ds.setXaProperties(p);
+    return ds;
+}
+
+@Bean
+public JtaTransactionManager transactionManager(
+        UserTransaction ut, TransactionManager tm) {
+    return new JtaTransactionManager(ut, tm);
+}</code></pre>
+                        </div>
+                    </div>
+
+                    <h3 class="font-bold text-zinc-900 text-base pt-2">3. Реальный мир и частая тема ЛР №3: MinIO / S3 / внешние API (где XA нет!)</h3>
+                    <p class="text-xs text-zinc-600">У MinIO/S3 и обычных REST-сервисов <strong>нет</strong> <code>XAResource</code> и метода <code>PREPARE</code> — 2PC на них физически невозможен. Вот три рабочих паттерна прямо на нашем <code>ImportService.importFile</code> (представим, что файл надо класть в MinIO, а ссылку — в <code>import_operation</code>):</p>
+
+                    <div class="space-y-3 text-xs">
+                        <div class="p-4 bg-zinc-50 border border-zinc-200 rounded-lg space-y-2">
+                            <p class="font-bold text-zinc-900">Паттерн А: Staging + компенсация (двухфазное сохранение силами приложения)</p>
+                            <pre class="text-[11px]"><code class="language-java">String objectKey = UUID.randomUUID() + "_" + safeName;
+boolean uploaded = false;
+try {
+    minio.putObject(bucket, objectKey, content);   // Шаг 1: кладём файл под уникальным ключом
+    uploaded = true;
+    int count = tx.runSerializable(() -&gt; persistBatch(parsed)); // Шаг 2: транзакция БД
+    history.recordSuccess(user.getId(), safeName, count, objectKey);
+    return count;
+} catch (RuntimeException e) {
+    if (uploaded) {
+        minio.removeObject(bucket, objectKey);     // Компенсация: подчищаем файл при откате БД!
+    }
+    history.recordFailure(user.getId(), safeName, rootMessage(e));
+    throw e;
+}</code></pre>
+                            <p class="text-zinc-600"><strong>Дыра, о которой спросят на защите:</strong> а если JVM прибили через <code>kill -9</code> ровно между <code>putObject</code> и <code>COMMIT</code> в БД? Блок <code>catch</code> не выполнится! Поэтому обязательно добавляют <strong>фоновый уборщик (garbage collector)</strong>, который раз в час удаляет объекты в MinIO старше N минут, на которые нет ссылки в <code>import_operation</code> (или сначала льют в префикс <code>tmp/</code> и копируют/переносят).</p>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                            <div class="p-4 bg-emerald-50 border border-emerald-300 rounded-lg space-y-1.5">
+                                <p class="font-bold text-emerald-900">Паттерн Б: Transactional Outbox (лучший для сообщений и надёжной доставки)</p>
+                                <p class="text-emerald-800">Создаём в <strong>той же самой БД</strong> таблицу <code>outbox(id, aggregate_id, payload, status, attempts)</code>. При импорте в <em>одной</em> локальной транзакции (<code>TxBoundary</code>) пишутся и <code>Vehicle</code>, и строка в <code>outbox(status='PENDING')</code>. Отдельный фоновый воркер забирает задачи через <code>SELECT ... FROM outbox WHERE status='PENDING' FOR UPDATE SKIP LOCKED</code>, отправляет в MinIO/Kafka/почту с идемпотентным ключом и ставит <code>DONE</code>.</p>
+                                <p class="text-emerald-800"><strong>Гарантия:</strong> <em>at-least-once</em> (переживёт падение JVM, сети и самого MinIO!).</p>
+                            </div>
+                            <div class="p-4 bg-sky-50 border border-sky-300 rounded-lg space-y-1.5">
+                                <p class="font-bold text-sky-900">Паттерн В: Saga (оркестрация / хореография)</p>
+                                <p class="text-sky-800">Длинный бизнес-процесс бьётся на цепочку локальных транзакций <code>T1 &rarr; T2 &rarr; T3</code>. Для каждой есть обратная операция <code>C1, C2</code>. При падении <code>T3</code> запускаются <code>C2</code>, потом <code>C1</code> (отмена в обратном порядке). <strong>Оркестрация</strong> — есть один сервис-координатор, <strong>хореография</strong> — сервисы общаются событиями в брокере.</p>
+                                <p class="text-sky-800"><strong>Плата:</strong> нет строгой изоляции (I из ACID) — промежуточные состояния видны снаружи, поэтому вводят <em>семантические блокировки</em> (статус <code>PENDING</code> вместо сразу <code>SUCCESS</code>).</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <h3 class="font-bold text-zinc-900 text-base pt-2">4. Сводное сравнение подходов (какой выбирать)</h3>
+                    <div class="overflow-x-auto border border-zinc-200 rounded-lg">
+                        <table class="min-w-full divide-y divide-zinc-200 text-xs">
+                            <thead class="bg-zinc-50">
+                                <tr>
+                                    <th class="px-3 py-2 text-left font-bold text-zinc-700">Подход</th>
+                                    <th class="px-3 py-2 text-left font-bold text-zinc-700">Нужен ли XA?</th>
+                                    <th class="px-3 py-2 text-left font-bold text-zinc-700">Атомарность при <code>kill -9</code></th>
+                                    <th class="px-3 py-2 text-left font-bold text-zinc-700">Строгая Isolation (I)</th>
+                                    <th class="px-3 py-2 text-left font-bold text-zinc-700">Типовое применение</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-zinc-200">
+                                <tr>
+                                    <td class="px-3 py-2 font-semibold text-zinc-900">2PC (JTA + XA)</td>
+                                    <td class="px-3 py-2 text-amber-800">Да, на всех ресурсах</td>
+                                    <td class="px-3 py-2 text-emerald-800">Да (через <code>tx-log</code>)</td>
+                                    <td class="px-3 py-2 text-emerald-800">Да</td>
+                                    <td class="px-3 py-2 text-zinc-600">2 БД, БД + JMS внутри одного контура</td>
+                                </tr>
+                                <tr>
+                                    <td class="px-3 py-2 font-semibold text-zinc-900">Staging + Compensation</td>
+                                    <td class="px-3 py-2 text-emerald-800">Нет</td>
+                                    <td class="px-3 py-2 text-amber-800">Только с фоновой чисткой сирот</td>
+                                    <td class="px-3 py-2 text-amber-800">В БД — да, в MinIO — нет</td>
+                                    <td class="px-3 py-2 text-zinc-600">БД + загрузка файла в MinIO/S3 (часто в ЛР №3!)</td>
+                                </tr>
+                                <tr>
+                                    <td class="px-3 py-2 font-semibold text-zinc-900">Transactional Outbox</td>
+                                    <td class="px-3 py-2 text-emerald-800">Нет</td>
+                                    <td class="px-3 py-2 text-emerald-800">Да (eventual, at-least-once)</td>
+                                    <td class="px-3 py-2 text-amber-800">В БД — да, доставка асинхронная</td>
+                                    <td class="px-3 py-2 text-zinc-600">БД + Kafka/RabbitMQ/почта/отложенный S3</td>
+                                </tr>
+                                <tr>
+                                    <td class="px-3 py-2 font-semibold text-zinc-900">Saga</td>
+                                    <td class="px-3 py-2 text-emerald-800">Нет</td>
+                                    <td class="px-3 py-2 text-amber-800">Eventual (компенсациями)</td>
+                                    <td class="px-3 py-2 text-red-800">Нет (нужны <code>PENDING</code>-статусы)</td>
+                                    <td class="px-3 py-2 text-zinc-600">Микросервисы со своими отдельными БД</td>
+                                </tr>
+                                <tr>
+                                    <td class="px-3 py-2 font-semibold text-zinc-900"><code>AFTER_SUCCESS</code> (ЛР №2)</td>
+                                    <td class="px-3 py-2 text-emerald-800">Нет</td>
+                                    <td class="px-3 py-2 text-red-800">Нет (событие в RAM потеряется!)</td>
+                                    <td class="px-3 py-2 text-zinc-600">—</td>
+                                    <td class="px-3 py-2 text-zinc-600">WebSocket-оповещения (<code>UpdatesEndpoint</code>), сброс кэша</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- QUESTION 4 -->
+            <section id="q-4" class="bg-white border border-zinc-200 rounded-xl p-6 shadow-sm space-y-4">
+                <div class="flex items-center gap-2 border-b border-zinc-100 pb-3">
+                    <span class="px-2.5 py-0.5 text-xs font-bold bg-amber-100 text-amber-800 rounded">Вопрос 4</span>
+                    <h2 class="text-xl font-bold text-zinc-900">Менеджеры транзакций в Spring: как устроены, как настраивать и почему два менеджера ломают данные</h2>
+                </div>
+
+                <div class="prose-custom text-sm text-zinc-700 space-y-3">
+                    <p>В Spring есть единый контракт <strong><code>PlatformTransactionManager</code></strong> с тремя методами: <code>TransactionStatus getTransaction(TransactionDefinition def)</code>, <code>commit(status)</code>, <code>rollback(status)</code>. Все аннотации <code>@Transactional</code> и шаблон <code>TransactionTemplate</code> в конечном итоге сводятся именно к этим трём вызовам. А привязку соединения/<code>EntityManager</code> к текущему потоку держит <strong><code>TransactionSynchronizationManager</code></strong> (по сути — статический <code>ThreadLocal&lt;Map&lt;Object, Object&gt;&gt;</code>).</p>
+
+                    <h3 class="font-bold text-zinc-900 text-base pt-1">1. Сравнение всех реализаций менеджеров в Spring</h3>
+                    <div class="overflow-x-auto border border-zinc-200 rounded-lg">
+                        <table class="min-w-full divide-y divide-zinc-200 text-xs">
+                            <thead class="bg-zinc-50">
+                                <tr>
+                                    <th class="px-3 py-2 text-left font-bold text-zinc-700">Менеджер</th>
+                                    <th class="px-3 py-2 text-left font-bold text-zinc-700">Ключ / объект в <code>ThreadLocal</code></th>
+                                    <th class="px-3 py-2 text-left font-bold text-zinc-700"><code>NESTED</code></th>
+                                    <th class="px-3 py-2 text-left font-bold text-zinc-700"><code>isolation</code></th>
+                                    <th class="px-3 py-2 text-left font-bold text-zinc-700">2PC / XA</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-zinc-200">
+                                <tr>
+                                    <td class="px-3 py-2 font-mono font-semibold text-zinc-900">DataSourceTransactionManager</td>
+                                    <td class="px-3 py-2 text-zinc-600"><code>DataSource &rarr; ConnectionHolder</code></td>
+                                    <td class="px-3 py-2 text-emerald-800">Да (JDBC savepoint)</td>
+                                    <td class="px-3 py-2 text-emerald-800">Да</td>
+                                    <td class="px-3 py-2 text-zinc-500">Нет</td>
+                                </tr>
+                                <tr>
+                                    <td class="px-3 py-2 font-mono font-semibold text-zinc-900">JpaTransactionManager</td>
+                                    <td class="px-3 py-2 text-zinc-600"><code>EntityManagerFactory &rarr; EntityManagerHolder</code> (+ <code>ConnectionHolder</code> через <code>JpaDialect</code>!)</td>
+                                    <td class="px-3 py-2 text-amber-800">Зависит от диалекта (Hibernate — обычно нет)</td>
+                                    <td class="px-3 py-2 text-emerald-800">Да (для 1 БД)</td>
+                                    <td class="px-3 py-2 text-zinc-500">Нет</td>
+                                </tr>
+                                <tr>
+                                    <td class="px-3 py-2 font-mono font-semibold text-zinc-900">JtaTransactionManager</td>
+                                    <td class="px-3 py-2 text-zinc-600">Делегирует в JTA <code>TransactionManager</code> сервера</td>
+                                    <td class="px-3 py-2 text-red-800">Нет (бросит исключение)</td>
+                                    <td class="px-3 py-2 text-amber-800">По умолч. запрещён</td>
+                                    <td class="px-3 py-2 text-emerald-800 font-bold">Да (полный 2PC)</td>
+                                </tr>
+                                <tr>
+                                    <td class="px-3 py-2 font-mono font-semibold text-zinc-900">ChainedTransactionManager <span class="text-zinc-400">(deprecated)</span></td>
+                                    <td class="px-3 py-2 text-zinc-600">Список обычных менеджеров (стек)</td>
+                                    <td class="px-3 py-2 text-zinc-500">Нет</td>
+                                    <td class="px-3 py-2 text-zinc-500">Нет</td>
+                                    <td class="px-3 py-2 text-red-800 font-bold">НЕТ (ложный 2PC!)</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <h3 class="font-bold text-zinc-900 text-base pt-1">2. Почему <code>ChainedTransactionManager</code> и два <code>JpaTransactionManager</code> — это самообман</h3>
+                    <pre class="text-[11px] bg-red-50 border border-red-300 p-3 rounded-lg overflow-x-auto text-red-900">Как работает ChainedTransactionManager (без prepare!):
+  tm1.begin()  [DB1]
+  tm2.begin()  [DB2]
+    ... запись Vehicle в DB1 ...
+    ... запись ImportLog в DB2 ...
+  tm2.commit()  --&gt; УСПЕШНО НА ДИСКЕ! (уже не откатить!)
+  tm1.commit()  --&gt; ПАДАЕТ (SQLSTATE 40001 / обрыв сети / CHECK)!
+  ИТОГ: ImportLog записан, Vehicle нет — БАЗЫ НАВСЕГДА РАЗОШЛИСЬ!</pre>
+                    <p class="text-xs text-zinc-600">Вот поэтому Spring официально пометил <code>ChainedTransactionManager</code> как <code>@Deprecated</code> — он создаёт иллюзию распределённой транзакции, хотя на самом деле не имеет Фазы 1 (<code>prepare</code>). И точно так же нельзя путать <strong>два</strong> сценария:</p>
+                    <ul class="list-disc pl-5 space-y-1 text-xs text-zinc-700">
+                        <li><strong>Когда атомарность НЕ нужна</strong> (как наш <code>ImportHistoryService.recordFailure</code> в ЛР №2 — мы <em>намеренно</em> хотим, чтобы запись <code>FAILED</code> осталась, даже если <code>Vehicle</code> откатился): тогда два отдельных менеджера с <code>REQUIRES_NEW</code> — полностью правильное решение!</li>
+                        <li><strong>Когда атомарность ОБЯЗАТЕЛЬНА</strong> («либо в обе БД, либо ни в одну»): тогда нужен <strong>один</strong> общий <code>JtaTransactionManager</code> с XA-драйверами (2PC) — либо Outbox/Saga, если второй ресурс не поддерживает XA.</li>
+                    </ul>
+
+                    <h3 class="font-bold text-zinc-900 text-base pt-2">3. Аналог наших <code>TxExecutor</code> + <code>TxBoundary</code> из ЛР №2 на Spring</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+                        <pre><code class="language-java">// Несколько non-XA баз в Spring: явно называем менеджер
+@Configuration
+public class DbConfig {
+    @Primary
+    @Bean("mainTxManager")
+    public PlatformTransactionManager mainTx(EntityManagerFactory mainEmf) {
+        return new JpaTransactionManager(mainEmf);
+    }
+
+    @Bean("auditTxManager")
+    public PlatformTransactionManager auditTx(EntityManagerFactory auditEmf) {
+        return new JpaTransactionManager(auditEmf);
+    }
+}
+
+// В сервисе:
+@Transactional(transactionManager = "auditTxManager",
+               propagation = Propagation.REQUIRES_NEW)
+public void recordFailure(ImportOperation op) { ... }</code></pre>
+                        <pre><code class="language-java">// Аналог наших TxExecutor + TxBoundary на Spring TransactionTemplate
+public &lt;T&gt; T runSerializable(Supplier&lt;T&gt; action) {
+    TransactionTemplate tpl = new TransactionTemplate(txManager);
+    tpl.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
+    tpl.setIsolationLevel(TransactionDefinition.ISOLATION_SERIALIZABLE);
+
+    for (int i = 1; i &lt;= 3; i++) {
+        try {
+            return tpl.execute(status -&gt; action.get());
+        } catch (RuntimeException e) {
+            if (is40001(e) &amp;&amp; i &lt; 3) continue; // повтор снаружи tx!
+            throw e;
+        }
+    }
+    throw new IllegalStateException("Retry exhausted");
+}
+// Плюс: TransactionTemplate не боится self-invocation!</code></pre>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SECTION 5: BLITZ Q&A -->
+            <section id="q-5" class="bg-white border border-zinc-200 rounded-xl p-6 shadow-sm space-y-4">
+                <div class="flex items-center gap-2 border-b border-zinc-100 pb-3">
+                    <span class="px-2.5 py-0.5 text-xs font-bold bg-emerald-100 text-emerald-800 rounded">Шпаргалка</span>
+                    <h2 class="text-xl font-bold text-zinc-900">Блиц: 6 каверзных вопросов преподавателя по ЛР №3</h2>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+                    <div class="p-3.5 bg-zinc-50 border border-zinc-200 rounded-lg space-y-1">
+                        <p class="font-bold text-zinc-900">1. У меня одна БД PostgreSQL, но стоит <code>PGXADataSource</code>. Будет ли 2PC?</p>
+                        <p class="text-zinc-600">Нет — JTA-менеджер увидит, что в транзакцию вовлечён только <strong>один</strong> ресурс, и вызовет <code>commit(xid, true)</code> (1PC-оптимизация, без <code>PREPARE</code>).</p>
+                    </div>
+                    <div class="p-3.5 bg-zinc-50 border border-zinc-200 rounded-lg space-y-1">
+                        <p class="font-bold text-zinc-900">2. Что будет, если при 2PC в PostgreSQL забыть поменять <code>max_prepared_transactions</code>?</p>
+                        <p class="text-zinc-600">По умолчанию он <code>0</code> — на Фазе 1 драйвер <code>PGXADataSource</code> пошлёт <code>PREPARE TRANSACTION</code> и получит ошибку PostgreSQL <code>prepared transactions are disabled</code>.</p>
+                    </div>
+                    <div class="p-3.5 bg-zinc-50 border border-zinc-200 rounded-lg space-y-1">
+                        <p class="font-bold text-zinc-900">3. Чем <code>TransactionManager</code> отличается от <code>DataSource</code>?</p>
+                        <p class="text-zinc-600"><code>DataSource</code> — это фабрика/пул соединений к <em>одной</em> БД (Resource Manager). <code>TransactionManager</code> — координатор, который может объединить несколько <code>DataSource</code> и JMS в одну глобальную транзакцию.</p>
+                    </div>
+                    <div class="p-3.5 bg-zinc-50 border border-zinc-200 rounded-lg space-y-1">
+                        <p class="font-bold text-zinc-900">4. Почему нельзя сделать 2PC между PostgreSQL и MinIO (или внешним REST API)?</p>
+                        <p class="text-zinc-600">Они не реализуют интерфейс <code>XAResource</code> и протокол <code>prepare/commit/rollback/recover</code>. Поэтому используют staging + компенсацию (+ чистка сирот), Transactional Outbox или Saga.</p>
+                    </div>
+                    <div class="p-3.5 bg-zinc-50 border border-zinc-200 rounded-lg space-y-1">
+                        <p class="font-bold text-zinc-900">5. Почему нельзя в <code>Spring @Transactional</code> вызвать соседний метод с <code>REQUIRES_NEW</code> через <code>this</code>?</p>
+                        <p class="text-zinc-600">Та же причина, что у нас в ЛР №2 (<code>TxExecutor</code> $\to$ <code>TxBoundary</code>): Spring AOP и CDI работают через прокси-обёртку. Вызов через <code>this</code> идёт мимо прокси. Лечится выносом в отдельный бин (или использованием <code>TransactionTemplate</code>).</p>
+                    </div>
+                    <div class="p-3.5 bg-zinc-50 border border-zinc-200 rounded-lg space-y-1">
+                        <p class="font-bold text-zinc-900">6. В чём разница между <code>@Observes(AFTER_SUCCESS)</code> и Transactional Outbox?</p>
+                        <p class="text-zinc-600"><code>AFTER_SUCCESS</code> живёт в оперативной памяти (удобно для WebSocket-обновлений UI, как в <code>UpdatesEndpoint</code>) — при падении JVM после <code>COMMIT</code> событие пропадёт. Outbox сохраняет задачу на диск в той же транзакции БД и переживёт рестарт.</p>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <script>
+        function updateThemeUI(isDark) {
+            const moonPath = "M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z";
+            const sunPath = "M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z";
+            const hljsLink = document.getElementById('hljs-theme');
+            if (hljsLink) {
+                hljsLink.href = isDark
+                    ? 'https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css'
+                    : 'https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css';
+            }
+            ['theme-icon-desktop', 'theme-icon-mobile'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) {
+                    el.innerHTML = `<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="${isDark ? sunPath : moonPath}"/>`;
+                }
+            });
+        }
+        function toggleTheme() {
+            const isDark = document.documentElement.classList.toggle('dark');
+            localStorage.setItem('guide_theme', isDark ? 'dark' : 'light');
+            updateThemeUI(isDark);
+        }
+        document.addEventListener('DOMContentLoaded', () => {
+            updateThemeUI(document.documentElement.classList.contains('dark'));
+        });
+    </script>
+</body>
+</html>
