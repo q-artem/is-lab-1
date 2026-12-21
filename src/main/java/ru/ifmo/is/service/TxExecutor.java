@@ -42,7 +42,7 @@ public class TxExecutor {
         });
     }
 
-    private static boolean isSerializationFailure(Throwable t) {
+    public static boolean isSerializationFailure(Throwable t) {
         Throwable cur = t;
         int depth = 0;
         while (cur != null && depth++ < 20) {
@@ -58,7 +58,7 @@ public class TxExecutor {
         return false;
     }
 
-    private static boolean isOptimisticLock(Throwable t) {
+    public static boolean isOptimisticLock(Throwable t) {
         Throwable cur = t;
         int depth = 0;
         while (cur != null && depth++ < 20) {

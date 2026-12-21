@@ -2,7 +2,6 @@ package ru.ifmo.is.web;
 
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.enterprise.event.Observes;
-import jakarta.enterprise.event.TransactionPhase;
 import jakarta.websocket.OnClose;
 import jakarta.websocket.OnError;
 import jakarta.websocket.OnOpen;
@@ -35,7 +34,7 @@ public class UpdatesEndpoint {
         SESSIONS.remove(session);
     }
 
-    public void onDataChanged(@Observes(during = TransactionPhase.AFTER_SUCCESS) DataChanged event) {
+    public void onDataChanged(@Observes DataChanged event) {
         broadcast(event.name());
     }
 

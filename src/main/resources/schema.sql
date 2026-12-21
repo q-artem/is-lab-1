@@ -48,9 +48,12 @@ CREATE TABLE IF NOT EXISTS import_operation (
     user_id       BIGINT       NOT NULL REFERENCES app_user (id),
     added_count   INTEGER,
     file_name     VARCHAR(255) NOT NULL,
+    file_key      VARCHAR(512),
     error_message TEXT,
     created_at    TIMESTAMP    NOT NULL
 );
+
+ALTER TABLE import_operation ADD COLUMN IF NOT EXISTS file_key VARCHAR(512);
 
 CREATE INDEX IF NOT EXISTS idx_import_operation_user ON import_operation (user_id, id DESC);
 

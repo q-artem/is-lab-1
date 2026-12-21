@@ -19,6 +19,9 @@ dependencies {
     compileOnly 'jakarta.platform:jakarta.jakartaee-api:10.0.0'
     implementation 'org.primefaces:primefaces:14.0.0:jakarta'
     implementation 'org.postgresql:postgresql:42.7.4'
+    implementation 'org.apache.commons:commons-dbcp2:2.12.0'
+    implementation 'org.ehcache:ehcache:3.10.8'
+    implementation 'io.minio:minio:8.5.17'
     implementation 'org.yaml:snakeyaml:2.3'
     implementation 'org.apache.commons:commons-csv:1.12.0'
 
@@ -38,7 +41,7 @@ test {
 }
 
 war {
-    archiveFileName = 'lab2.war'
+    archiveFileName = 'lab3.war'
     from('src/main/media') {
         into('media')
     }

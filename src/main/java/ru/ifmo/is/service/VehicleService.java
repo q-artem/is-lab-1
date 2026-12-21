@@ -1,9 +1,7 @@
 package ru.ifmo.is.service;
 
 import jakarta.enterprise.context.ApplicationScoped;
-import jakarta.enterprise.event.Event;
 import jakarta.inject.Inject;
-import jakarta.transaction.Transactional;
 import ru.ifmo.is.model.Coordinates;
 import ru.ifmo.is.model.Vehicle;
 import ru.ifmo.is.model.VehicleType;
@@ -22,17 +20,15 @@ public class VehicleService {
     private CoordinatesRepository coordinates;
 
     @Inject
-    private Event<DataChanged> events;
+    private TxBoundary boundary;
 
     @Inject
     private TxExecutor tx;
 
-    @Transactional(Transactional.TxType.SUPPORTS)
     public List<Vehicle> findAll() {
         return vehicles.findAll();
     }
 
-    @Transactional(Transactional.TxType.SUPPORTS)
     public Vehicle find(Integer id) {
         return vehicles.find(id);
     }
@@ -42,7 +38,7 @@ public class VehicleService {
             ensureUniqueName(vehicle.getName(), null);
             boolean createdCoords = resolveAndAttachCoordinates(vehicle, coordinatesId, newCoordinates);
             vehicles.persist(vehicle);
-            events.fire(createdCoords ? DataChanged.ALL : DataChanged.VEHICLES);
+            boundary.fireAfterCommit(createdCoords ? DataChanged.ALL : DataChanged.VEHICLES);
         });
     }
 
@@ -54,7 +50,7 @@ public class VehicleService {
             ensureUniqueName(vehicle.getName(), vehicle.getId());
             boolean createdCoords = resolveAndAttachCoordinates(vehicle, coordinatesId, newCoordinates);
             vehicles.merge(vehicle);
-            events.fire(createdCoords ? DataChanged.ALL : DataChanged.VEHICLES);
+            boundary.fireAfterCommit(createdCoords ? DataChanged.ALL : DataChanged.VEHICLES);
         });
     }
 
@@ -65,7 +61,7 @@ public class VehicleService {
                 throw new IllegalStateException("Объект уже удалён");
             }
             vehicles.remove(vehicle);
-            events.fire(DataChanged.VEHICLES);
+            boundary.fireAfterCommit(DataChanged.VEHICLES);
         });
     }
 
@@ -73,28 +69,24 @@ public class VehicleService {
         return tx.runSerializable(() -> {
             int deleted = vehicles.deleteByFuelConsumption(value);
             if (deleted > 0) {
-                events.fire(DataChanged.VEHICLES);
+                boundary.fireAfterCommit(DataChanged.VEHICLES);
             }
             return deleted;
         });
     }
 
-    @Transactional(Transactional.TxType.SUPPORTS)
     public long countFuelConsumptionGreaterThan(long value) {
         return vehicles.countFuelConsumptionGreaterThan(value);
     }
 
-    @Transactional(Transactional.TxType.SUPPORTS)
     public List<Vehicle> findFuelConsumptionGreaterThan(long value) {
         return vehicles.findFuelConsumptionGreaterThan(value);
     }
 
-    @Transactional(Transactional.TxType.SUPPORTS)
     public List<Vehicle> findByType(VehicleType type) {
         return vehicles.findByType(type);
     }
 
-    @Transactional(Transactional.TxType.SUPPORTS)
     public List<Vehicle> findByWheelsBetween(long min, long max) {
         return vehicles.findByWheelsBetween(min, max);
     }

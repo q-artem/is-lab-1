@@ -1,5 +1,6 @@
 package ru.ifmo.is.model;
 
+import jakarta.persistence.Cacheable;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -23,6 +24,7 @@ import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "vehicle")
+@Cacheable
 @Getter
 @Setter
 public class Vehicle implements Serializable {

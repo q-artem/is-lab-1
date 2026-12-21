@@ -1,9 +1,7 @@
 package ru.ifmo.is.service;
 
 import jakarta.enterprise.context.ApplicationScoped;
-import jakarta.enterprise.event.Event;
 import jakarta.inject.Inject;
-import jakarta.transaction.Transactional;
 import ru.ifmo.is.model.Coordinates;
 import ru.ifmo.is.repository.CoordinatesRepository;
 import ru.ifmo.is.repository.VehicleRepository;
@@ -20,17 +18,15 @@ public class CoordinatesService {
     private VehicleRepository vehicles;
 
     @Inject
-    private Event<DataChanged> events;
+    private TxBoundary boundary;
 
     @Inject
     private TxExecutor tx;
 
-    @Transactional(Transactional.TxType.SUPPORTS)
     public List<Coordinates> findAll() {
         return coordinates.findAll();
     }
 
-    @Transactional(Transactional.TxType.SUPPORTS)
     public Coordinates find(Long id) {
         return coordinates.find(id);
     }
@@ -39,7 +35,7 @@ public class CoordinatesService {
         tx.runSerializableVoid(() -> {
             ensureUniqueXY(c, null);
             coordinates.persist(c);
-            events.fire(DataChanged.COORDINATES);
+            boundary.fireAfterCommit(DataChanged.COORDINATES);
         });
     }
 
@@ -50,7 +46,7 @@ public class CoordinatesService {
             }
             ensureUniqueXY(c, c.getId());
             coordinates.merge(c);
-            events.fire(DataChanged.COORDINATES);
+            boundary.fireAfterCommit(DataChanged.COORDINATES);
         });
     }
 
@@ -66,7 +62,7 @@ public class CoordinatesService {
                         "Нельзя удалить: координаты используются в " + used + " транспортных средствах");
             }
             coordinates.remove(c);
-            events.fire(DataChanged.COORDINATES);
+            boundary.fireAfterCommit(DataChanged.COORDINATES);
         });
     }
 

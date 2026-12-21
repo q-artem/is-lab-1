@@ -1,5 +1,6 @@
 package ru.ifmo.is.model;
 
+import jakarta.persistence.Cacheable;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -19,6 +20,7 @@ import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "import_operation")
+@Cacheable
 @Getter
 @Setter
 public class ImportOperation implements Serializable {
@@ -40,6 +42,9 @@ public class ImportOperation implements Serializable {
 
     @Column(name = "file_name", nullable = false)
     private String fileName;
+
+    @Column(name = "file_key", length = 512)
+    private String fileKey;
 
     @Column(name = "error_message", columnDefinition = "TEXT")
     private String errorMessage;

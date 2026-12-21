@@ -1,5 +1,6 @@
 package ru.ifmo.is.model;
 
+import jakarta.persistence.Cacheable;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -17,6 +18,7 @@ import java.io.Serializable;
 
 @Entity
 @Table(name = "coordinates")
+@Cacheable
 @Getter
 @Setter
 public class Coordinates implements Serializable {

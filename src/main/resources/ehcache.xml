@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<config xmlns="http://www.ehcache.org/v3">
+    <cache-template name="entityDefault">
+        <expiry>
+            <tti unit="minutes">5</tti>
+        </expiry>
+        <resources>
+            <heap unit="entries">200</heap>
+        </resources>
+    </cache-template>
+
+    <cache alias="vehicleCache" uses-template="entityDefault">
+        <key-type>java.lang.Integer</key-type>
+        <value-type>ru.ifmo.is.model.Vehicle</value-type>
+        <expiry>
+            <ttl unit="minutes">10</ttl>
+        </expiry>
+        <resources>
+            <heap unit="entries">500</heap>
+        </resources>
+    </cache>
+
+    <cache alias="coordinatesCache" uses-template="entityDefault">
+        <key-type>java.lang.Long</key-type>
+        <value-type>ru.ifmo.is.model.Coordinates</value-type>
+        <expiry>
+            <ttl unit="minutes">10</ttl>
+        </expiry>
+        <resources>
+            <heap unit="entries">200</heap>
+        </resources>
+    </cache>
+
+    <cache alias="userCache" uses-template="entityDefault">
+        <key-type>java.lang.Long</key-type>
+        <value-type>ru.ifmo.is.model.AppUser</value-type>
+        <expiry>
+            <ttl unit="minutes">15</ttl>
+        </expiry>
+        <resources>
+            <heap unit="entries">100</heap>
+        </resources>
+    </cache>
+
+    <cache alias="importOperationCache" uses-template="entityDefault">
+        <key-type>java.lang.Long</key-type>
+        <value-type>ru.ifmo.is.model.ImportOperation</value-type>
+        <expiry>
+            <ttl unit="minutes">10</ttl>
+        </expiry>
+        <resources>
+            <heap unit="entries">200</heap>
+        </resources>
+    </cache>
+</config>
