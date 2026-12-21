@@ -9,13 +9,17 @@
 
 <ui:define name="content">
 
-    <p:panel header="Массовый импорт транспортных средств (YAML / CSV)">
+    <p:panel header="Массовый импорт транспортных средств (YAML / CSV, 2PC: PostgreSQL + MinIO)">
         <h:form id="importForm" enctype="multipart/form-data">
             <div style="display: flex; flex-wrap: wrap; gap: .75rem; align-items: center;">
                 <p:fileUpload id="file" value="#{importBean.file}" mode="simple" skinSimple="true"
                               label="Выбрать файл" accept=".yaml,.yml,.csv"/>
                 <p:commandButton id="uploadBtn" value="Импортировать" icon="pi pi-upload"
                                  action="#{importBean.upload}" ajax="false"/>
+                <h:panelGroup rendered="#{authBean.admin}" style="display: inline-flex; align-items: center; gap: .4rem; margin-left: .5rem;">
+                    <p:selectBooleanCheckbox id="simulateFault" value="#{importBean.simulateFault}"/>
+                    <p:outputLabel for="simulateFault" value="Симулировать сбой между БД и MinIO (тест 2PC)"/>
+                </h:panelGroup>
             </div>
         </h:form>
 
@@ -57,21 +61,29 @@
             <p:dataTable id="historyTable" var="op" value="#{importBean.history}" rowKey="#{op.id}"
                          paginator="true" rows="10" paginatorPosition="bottom"
                          emptyMessage="Операций импорта ещё не было">
-                <p:column headerText="ID" sortBy="#{op.id}" style="width: 5rem;">
+                <p:column headerText="ID" sortBy="#{op.id}" style="width: 4.5rem;">
                     <h:outputText value="#{op.id}"/>
                 </p:column>
-                <p:column headerText="Статус" sortBy="#{op.status}" style="width: 8rem;">
+                <p:column headerText="Статус" sortBy="#{op.status}" style="width: 7.5rem;">
                     <p:tag value="#{op.status}"
                            severity="#{op.status == 'SUCCESS' ? 'success' : 'danger'}"/>
                 </p:column>
                 <p:column headerText="Пользователь" sortBy="#{op.user.username}">
                     <h:outputText value="#{op.user.username}"/>
                 </p:column>
-                <p:column headerText="Добавлено объектов" sortBy="#{op.addedCount}" style="width: 11rem;">
+                <p:column headerText="Добавлено" sortBy="#{op.addedCount}" style="width: 7rem;">
                     <h:outputText value="#{op.status == 'SUCCESS' ? op.addedCount : '—'}"/>
                 </p:column>
                 <p:column headerText="Файл" sortBy="#{op.fileName}">
                     <h:outputText value="#{op.fileName}"/>
+                </p:column>
+                <p:column headerText="Скачать (MinIO)" style="width: 8rem; text-align: center;">
+                    <p:commandButton icon="pi pi-download" title="Скачать из MinIO"
+                                     ajax="false"
+                                     rendered="#{op.status == 'SUCCESS' and op.fileKey != null}">
+                        <p:fileDownload value="#{importBean.download(op)}"/>
+                    </p:commandButton>
+                    <h:outputText value="—" rendered="#{op.status != 'SUCCESS' or op.fileKey == null}"/>
                 </p:column>
                 <p:column headerText="Дата" sortBy="#{op.createdAt}">
                     <h:outputText value="#{op.createdAt}">

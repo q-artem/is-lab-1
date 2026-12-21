@@ -1,0 +1,84 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="jakarta.faces.html"
+                xmlns:f="jakarta.faces.core"
+                xmlns:ui="jakarta.faces.facelets"
+                xmlns:p="http://primefaces.org/ui"
+                template="/WEB-INF/template.xhtml">
+
+<ui:define name="title">Кэш, пул и хранилище</ui:define>
+
+<ui:define name="content">
+    <h:form id="statsForm">
+        <p:panel header="L2 JPA-кэш (Ehcache 3) и CDI-интерцептор логирования">
+            <div style="display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; margin-bottom: 1rem;">
+                <p:tag value="#{cacheStatsBean.loggingEnabled ? 'Логирование: ВКЛ' : 'Логирование: ВЫКЛ'}"
+                       severity="#{cacheStatsBean.loggingEnabled ? 'success' : 'secondary'}"/>
+                <p:commandButton value="#{cacheStatsBean.loggingEnabled ? 'Выключить логирование' : 'Включить логирование'}"
+                                 icon="pi pi-power-off"
+                                 actionListener="#{cacheStatsBean.toggleLogging}"
+                                 update="@form"/>
+                <p:commandButton value="Очистить кэш" icon="pi pi-trash"
+                                 styleClass="ui-button-warning"
+                                 actionListener="#{cacheStatsBean.clearCache}"
+                                 update="@form"/>
+                <p:commandButton value="Обновить" icon="pi pi-refresh"
+                                 styleClass="ui-button-secondary"
+                                 update="@form"/>
+            </div>
+
+            <p:panelGrid columns="6" styleClass="ui-noborder" style="margin-bottom: 1rem;">
+                <h:outputText value="Hits: #{cacheStatsBean.totals.hits()}" style="font-weight: bold;"/>
+                <h:outputText value="Misses: #{cacheStatsBean.totals.misses()}" style="font-weight: bold;"/>
+                <h:outputText value="Hit Ratio: #{cacheStatsBean.totals.hitRatio()}%">
+                    <f:convertNumber maxFractionDigits="1"/>
+                </h:outputText>
+                <h:outputText value="Puts: #{cacheStatsBean.totals.puts()}"/>
+                <h:outputText value="Removals: #{cacheStatsBean.totals.removals()}"/>
+                <h:outputText value="Evictions: #{cacheStatsBean.totals.evictions()}"/>
+            </p:panelGrid>
+
+            <p:dataTable var="row" value="#{cacheStatsBean.cacheRows}" emptyMessage="Нет данных">
+                <p:column headerText="Кэш"><h:outputText value="#{row.name()}"/></p:column>
+                <p:column headerText="Hits"><h:outputText value="#{row.hits()}"/></p:column>
+                <p:column headerText="Misses"><h:outputText value="#{row.misses()}"/></p:column>
+                <p:column headerText="Hit %">
+                    <h:outputText value="#{row.hitPercent()}">
+                        <f:convertNumber maxFractionDigits="1"/>
+                    </h:outputText>%
+                </p:column>
+                <p:column headerText="Puts"><h:outputText value="#{row.puts()}"/></p:column>
+                <p:column headerText="Removals"><h:outputText value="#{row.removals()}"/></p:column>
+                <p:column headerText="Evictions"><h:outputText value="#{row.evictions()}"/></p:column>
+            </p:dataTable>
+
+            <p:panel header="Последние события @LogCacheStats" style="margin-top: 1rem;">
+                <ui:repeat value="#{cacheStatsBean.recentLogs}" var="line">
+                    <div style="font-family: monospace; font-size: .85rem;">#{line}</div>
+                </ui:repeat>
+                <h:outputText value="Логов пока нет (откройте просмотр объекта на главной странице)."
+                              rendered="#{empty cacheStatsBean.recentLogs}"/>
+            </p:panel>
+        </p:panel>
+
+        <p:panel header="Пул соединений (Apache Commons DBCP2)">
+            <p:panelGrid columns="6" styleClass="ui-noborder">
+                <h:outputText value="Active: #{cacheStatsBean.poolStats.active()}"/>
+                <h:outputText value="Idle: #{cacheStatsBean.poolStats.idle()}"/>
+                <h:outputText value="initialSize: #{cacheStatsBean.poolStats.initialSize()}"/>
+                <h:outputText value="minIdle: #{cacheStatsBean.poolStats.minIdle()}"/>
+                <h:outputText value="maxIdle: #{cacheStatsBean.poolStats.maxIdle()}"/>
+                <h:outputText value="maxTotal: #{cacheStatsBean.poolStats.maxTotal()}"/>
+            </p:panelGrid>
+        </p:panel>
+
+        <p:panel header="Файловое хранилище (MinIO / S3)">
+            <div style="display: flex; flex-wrap: wrap; gap: 1rem; align-items: center;">
+                <p:tag value="#{cacheStatsBean.minioAvailable ? 'MinIO: ДОСТУПЕН' : 'MinIO: НЕДОСТУПЕН'}"
+                       severity="#{cacheStatsBean.minioAvailable ? 'success' : 'danger'}"/>
+                <h:outputText value="Endpoint: #{cacheStatsBean.minioEndpoint}"/>
+                <h:outputText value="Bucket: #{cacheStatsBean.minioBucket}"/>
+            </div>
+        </p:panel>
+    </h:form>
+</ui:define>
+</ui:composition>
