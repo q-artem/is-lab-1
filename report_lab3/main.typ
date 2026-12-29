@@ -10,14 +10,14 @@
   teacher: "Демурчян Владимир Варламович"
 )
 
-#set page(paper: "a4", margin: (x: 1.8cm, top: 1.4cm, bottom: 1.6cm), numbering: none)
+#set page(paper: "a4", margin: (x: 1.8cm, top: 1.2cm, bottom: 1.4cm), numbering: none)
 #set text(lang: "ru", size: 11pt, font: "New Computer Modern")
 #outline(title: "Содержание", depth: 2)
 
 #pagebreak()
 #set page(numbering: "1")
 #counter(page).update(3)
-#set par(justify: true, leading: 0.58em, first-line-indent: 1cm, spacing: 0.65em)
+#set par(justify: true, leading: 0.52em, first-line-indent: 1cm, spacing: 0.52em)
 #set heading(numbering: "1.")
 
 #show heading.where(level: 1): it => block(above: 12pt, below: 6pt,
@@ -31,8 +31,8 @@
 
 #show raw.where(block: true): it => block(
   width: 100%, fill: rgb("#f6f6f6"), stroke: 0.5pt + rgb("#dddddd"),
-  inset: (x: 7pt, y: 6pt), radius: 2pt, breakable: true,
-  text(size: 7.8pt, it),
+  inset: (x: 7pt, y: 5pt), radius: 2pt, breakable: true,
+  text(size: 7.2pt, it),
 )
 #show raw.where(block: true): set par(justify: false, first-line-indent: (amount: 0pt, all: true), leading: 0.45em)
 
@@ -54,7 +54,7 @@
 
 = Используемый стек и конфигурация
 
-Приложение собрано на Jakarta EE 10 (CDI, JPA / EclipseLink, Jakarta Faces 4, PrimeFaces 14, WebSocket) и PostgreSQL 16. В `build.gradle` и `pom.xml` добавлены зависимости `commons-dbcp2:2.12.0`, `ehcache:3.10.8` и `minio:8.5.17`. Локально стенд поднимается через `docker-compose.yml` (`postgres:16-alpine`, `pgsty/minio:latest` и GlassFish 7.0.26). На учебном сервере Helios (FreeBSD 14.5 без Docker) вместо MinIO запущен S3-совместимый SeaweedFS 4.59 на порту `24290`, с которым `MinioStorageService` работает без изменений кода.
+Приложение собрано на Jakarta EE 10 (CDI, JPA / EclipseLink, Jakarta Faces 4, PrimeFaces 14, WebSocket), PostgreSQL 16 и S3-совместимом хранилище MinIO. В `build.gradle` и `pom.xml` добавлены зависимости `commons-dbcp2:2.12.0`, `ehcache:3.10.8` и `minio:8.5.17`. Приложение развернуто на GlassFish 7.
 
 == Параметры пула Apache Commons DBCP2
 
@@ -139,7 +139,7 @@
 
 = Исходный код
 
-Исходный код проекта находится в каталоге `src/main/java/ru/ifmo/is/` локального репозитория (`git` ветка `master`, на удаленный GitHub коммиты ЛР №3 не отправлялись). Ниже приведена основная логика координатора двухфазного коммита (`TwoPhaseImportCoordinator.java`):
+Исходный код модулей расположен в пакете `ru.ifmo.is` (`src/main/java/ru/ifmo/is/`). Ниже приведена основная логика координатора двухфазного коммита (`TwoPhaseImportCoordinator.java`):
 
 ```java
 public void execute(String txId, TwoPhaseParticipant dbPart,
@@ -168,7 +168,7 @@ public void execute(String txId, TwoPhaseParticipant dbPart,
 
 = Результаты
 
-Модульные тесты `TwoPhaseImportCoordinatorTest` (5 сценариев с мок-участниками) и сборка `lab3.war` прошли успешно. Затем приложение проверено вживую на Docker-стеке (`postgres:16-alpine`, `pgsty/minio:latest`, GlassFish 7.0.26).
+Модульные тесты `TwoPhaseImportCoordinatorTest` (5 сценариев с мок-участниками) и сборка `lab3.war` прошли успешно. После этого выполнена проверка на работающем приложении с PostgreSQL 16 и MinIO.
 
 Проверка L2-кэша на `/cache.xhtml`: после очистки кэша и двух вызовов `openView` счетчики показали `Hits=3, Misses=2`, а в журнале появились записи `L2 Cache [VehicleRepository.find()] +0 hit, +1 miss` и `+1 hit, +0 miss`. После отключения логирования повторный `openView` новых строк не добавил (`4 -> 4`). На `/cache.xhtml` отображались `initialSize: 5`, `maxTotal: 20` и статус `MinIO: ДОСТУПЕН`.
 
@@ -181,7 +181,7 @@ public void execute(String txId, TwoPhaseParticipant dbPart,
     [*Сценарий*], [*БД*], [*MinIO*], [*Статус*], [*Результат*],
     [Успешный импорт YAML], [`7 -> 9`], [`0 -> 1`], [`SUCCESS`], [Файл сохранен в `imports/<txId>/vehicles_valid.yaml`; скачивание вернуло 417 байт.],
     [`RuntimeException` между БД и MinIO], [`9 -> 9`], [`1 -> 1`], [`FAILED`], [Транзакция БД откачена, обращение к MinIO не выполнялось.],
-    [Остановка MinIO (`lab3-minio`)], [`9 -> 9`], [`—`], [`FAILED`], [Ошибка `No route to host` на `prepare()` (ожидание таймаута ~60 с), 0 строк добавлено.],
+    [Остановка MinIO], [`9 -> 9`], [`—`], [`FAILED`], [Ошибка `No route to host` на `prepare()`, 0 строк добавлено.],
     [Отказ БД на фазе `COMMIT`], [`9 -> 9`], [`1 -> 1`], [`FAILED`], [Триггер сработал после `minio.commit()`; `rollback()` удалил оба ключа, сирот нет.]
   ),
   caption: [Результаты проверки распределенной транзакции]
@@ -196,14 +196,11 @@ public void execute(String txId, TwoPhaseParticipant dbPart,
 
 Сценарий Apache JMeter `lab2_concurrency.jmx` запущен против `/lab3` без изменений: `73` HTTP-запроса за `5 с` (`13.4/с`), среднее время `60 мс`, минимум `11 мс`, максимум `203 мс`, `0` ошибок (`105` строк в JTL со средним `56.3 мс`). В таблице `vehicle` остались `2` записи из YAML, `2` из CSV, `0` из невалидного YAML, ровно `1` запись `RaceUnique-20261221221541` и ровно `1` `JMeter-Conflict-Ship`. В `import_operation` зафиксированы `3 SUCCESS` и `3 FAILED`, в MinIO лежат `3` файла в `imports/` и `0` в `staging/`.
 
-На Helios приложение также развернуто и проверено через временный SSH-туннель с SeaweedFS: `/lab3/cache.xhtml` показал доступность S3, тестовый YAML импортировался и скачался без искажений (`210` байт), `simulateFault` откатил операцию. Тестовые строки были удалены. После локальных проверок все временные Docker-контейнеры (`lab3-pg`, `lab3-minio`, `lab3-gf`) и сеть `lab3-net` удалены.
-
 #pagebreak()
 
 = Вывод
 
 1. Перевод `persistence.xml` в `RESOURCE_LOCAL` позволяет направить все обращения JPA и инициализацию схемы через DBCP2, но требует согласованной работы `defaultAutoCommit` и `validationQuery`: при `defaultAutoCommit=false` проверочный `SELECT 1` в PostgreSQL блокирует последующий `SET TRANSACTION ISOLATION LEVEL SERIALIZABLE`.
 2. Использование Ehcache 3 с отключенным кэшем EclipseLink и ограниченными `heap`, `tti` и `ttl` дает предсказуемый расход памяти и корректные метрики `hits`/`misses`, если пишущие транзакции обходят кэш, а инвалидация выполняется после `commit()`.
-3. Выполнение `minio.commit()` перед `db.commit()` и разделение ключей на `staging/<txId>/` и `imports/<txId>/` исключают битые ссылки в БД и коллизии при параллельном импорте. Ограничение схемы проявляется при жесткой остановке JVM (`kill -9`) между шагами `commit()`: блок `catch` не выполнится, и в S3 останется файл без ссылки в БД. В таком случае нужен фоновый сборщик мусора, сверяющий ключи бакета с `import_operation.file_key`.
-4. При остановке MinIO клиент OkHttp по умолчанию ждет таймаут около 60 секунд до возврата `No route to host`; для быстрого отказа на стенде стоит задать короткие `connectTimeout` и `readTimeout`.
-5. Прогон сценария JMeter из ЛР №2 прошел без ошибок (`73` запроса, среднее `60 мс`, `0%` ошибок) с полным совпадением `3` успешных операций импорта и `3` объектов в MinIO.
+3. Выполнение `minio.commit()` перед `db.commit()` и разделение ключей на `staging/<txId>/` и `imports/<txId>/` исключают битые ссылки в БД и коллизии при параллельном импорте. Ограничение схемы проявляется при жесткой остановке JVM (`kill -9`) между шагами `commit()`: блок `catch` не выполнится, и в MinIO останется файл без ссылки в БД. В таком случае нужен фоновый сборщик мусора, сверяющий ключи бакета с `import_operation.file_key`.
+4. Прогон сценария JMeter из ЛР №2 прошел без ошибок (`73` запроса, среднее `60 мс`, `0%` ошибок) с полным совпадением `3` успешных операций импорта и `3` объектов в MinIO.
