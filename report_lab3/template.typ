@@ -1,36 +1,57 @@
 #let template(
-  title: "Title",
-  description: "Description",
-  variant: none,
-  author: "Author",
+  title: "Лабораторная работа №3",
+  subject: "Информационные системы",
+  variant: "91234",
+  author: "Пшеничников Артем Дмитриевич",
+  group: "P3307",
+  isu: "467205",
+  teacher: "Демурчян Владимир Варламович",
   font: "New Computer Modern",
   doc
 ) = {
-  set document(title: title)
-  set page(paper: "a4", margin: 2cm)
-  set text(font: font, lang: "ru", size: 13pt)
-  set par(justify: true)
+  set document(title: title, author: author)
+  set text(font: font, lang: "ru", size: 12pt)
 
   let header = [
-    Национальный исследовательский университет ИТМО \
-    Факультет программной инженерии и компьютерной техники (ФПИиКТ)
+    #text(0.9em, [
+      Министерство науки и высшего образования Российской Федерации \
+      Федеральное государственное автономное образовательное учреждение высшего образования \
+      *«Национальный исследовательский университет ИТМО»* \
+      Факультет программной инженерии и компьютерной техники (ФПИиКТ)
+    ])
   ]
 
   let body = [
-    #align(center + horizon)[
-      #text(2em, strong(title)) \
-      #text(1.5em)[
-        #description \
-        #if variant != none [Вариант: #variant]
-      ]
+    #v(3fr)
+    #align(center)[
+      #text(1.8em, strong(title)) \
+      #v(0.5em)
+      #text(1.3em, [Дисциплина: #subject]) \
+      #v(0.3em)
+      #text(1.1em, [Вариант: #variant])
     ]
-    #align(bottom + right, author)
-    #v(1.5em)
+    #v(3fr)
+    #grid(
+      columns: (1fr, auto),
+      [],
+      align(left)[
+        *Выполнил:* \
+        студент группы #group \
+        #author \
+        ИСУ: #isu \
+        \
+        *Преподаватель:* \
+        #teacher
+      ]
+    )
+    #v(2fr)
   ]
 
-  let footer = [г. Санкт-Петербург #datetime.today().year()]
+  let footer = [Санкт-Петербург, #datetime.today().year()]
 
   page(
+    paper: "a4",
+    margin: (x: 2cm, y: 2cm),
     header-ascent: 0pt,
     footer-descent: 1em,
     header: align(center, header),
