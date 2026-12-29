@@ -1,199 +1,148 @@
-#import "template.typ": *
+#import "template.typ": template
 
 #show: template.with(
   title: "Лабораторная работа №3",
-  subject: "Информационные системы",
-  variant: "91234",
-  author: "Пшеничников Артем Дмитриевич",
-  group: "P3307",
-  isu: "467205",
-  teacher: "Демурчян Владимир Варламович"
+  description: "Информационные системы",
+  author: [
+    Выполнил: \
+    Пшеничников Артем Дмитриевич \
+    P3307 467205 \
+    Преподаватель: \
+    Демурчян Владимир Варламович
+  ],
+  variant: "91234"
 )
 
+#set page(paper: "a4", margin: (x: 1.8cm, top: 1.4cm, bottom: 1.6cm), numbering: none)
+#set text(lang: "ru", size: 11pt, font: "New Computer Modern")
 #outline(title: "Содержание", depth: 2)
 
 #pagebreak()
 #set page(numbering: "1")
 #counter(page).update(3)
-#show table: set text(size: 9.2pt)
-#show table: set par(justify: false, first-line-indent: 0pt, leading: 0.55em)
-#show raw.where(block: true): set text(size: 8pt)
-#show raw.where(block: true): set par(justify: false, first-line-indent: (amount: 0pt, all: true), leading: 0.48em)
+#set par(justify: true, leading: 0.58em, first-line-indent: 1cm, spacing: 0.65em)
+#set heading(numbering: "1.")
+
+#show heading.where(level: 1): it => block(above: 12pt, below: 6pt,
+  text(size: 13pt, weight: "bold", it))
+#show heading.where(level: 2): it => block(above: 9pt, below: 4pt,
+  text(size: 11.5pt, weight: "bold", it))
+#show heading: set block(sticky: true)
+
+#show table: set text(size: 9pt)
+#show table: set par(justify: false, first-line-indent: 0pt, leading: 0.5em)
+
+#show raw.where(block: true): it => block(
+  width: 100%, fill: rgb("#f6f6f6"), stroke: 0.5pt + rgb("#dddddd"),
+  inset: (x: 7pt, y: 6pt), radius: 2pt, breakable: true,
+  text(size: 7.8pt, it),
+)
+#show raw.where(block: true): set par(justify: false, first-line-indent: (amount: 0pt, all: true), leading: 0.45em)
 
 = Текст задания
 
-*Вариант:* 91234
+Вариант: 91234.
 
-Доработать информационную систему из лабораторной работы №2 следующим образом:
+Доработать информационную систему из ЛР №2 следующим образом:
 
-1. Осуществить подключение к базе данных через Connection Pool:
-   - использовать Apache Commons DBCP2;
-   - в отчете описать параметры конфигурации, которые использовались для настройки пула соединений.
-2. Добавить L2 JPA Cache:
-   - в качестве реализации использовать Ehcache;
-   - реализовать в приложении возможность включения и отключения логирования статистики использования L2-кэша (`cache hits`, `cache misses`) при помощи CDI Interceptors (для Jakarta EE);
-   - в отчете описать параметры конфигурации L2-кэша и их влияние на уровень хранения.
-3. Реализовать сохранение загруженных для импорта файлов в файловом хранилище MinIO (или другом S3-совместимом хранилище). Поднять и настроить MinIO самостоятельно; загруженные файлы должны быть доступны для скачивания из таблицы истории импорта.
-4. Сохранение файлов в MinIO должно выполняться транзакционно по отношению к вставке объектов в БД при импорте (рекомендуется собственная реализация двухфазного коммита на уровне бизнес-логики).
-5. Продемонстрировать корректность распределенной транзакции в условиях:
-   - отказа файлового хранилища (БД продолжает работать);
-   - отказа БД (файловое хранилище продолжает работать);
-   - ошибки бизнес-логики сервера (`RuntimeException` между запросами в разные источники данных);
-   - параллельных запросов нескольких пользователей (сценарий JMeter из ЛР №2 должен корректно отрабатывать).
-6. В отчете привести примеры ситуаций при параллельных запросах нескольких пользователей и описать, как реализация их обрабатывает.
-7. После демонстрации остановить приложение и все запущенные элементы окружения.
+1. Подключить базу данных через пул соединений Apache Commons DBCP2 и описать параметры конфигурации пула в отчете.
+2. Добавить L2 JPA-кэш Ehcache с возможностью включать и отключать логирование статистики (`cache hits`, `cache misses`) через CDI Interceptors; описать параметры кэша и их влияние на уровень хранения.
+3. Сохранять загруженные файлы импорта в MinIO (или другом S3-совместимом хранилище) и дать возможность скачивать их из таблицы истории импорта.
+4. Выполнять сохранение файлов в MinIO транзакционно со вставкой объектов в БД (рекомендуется двухфазный коммит на уровне бизнес-логики).
+5. Продемонстрировать корректную работу распределенной транзакции при отказе файлового хранилища, при отказе БД, при `RuntimeException` между обращениями к разным источникам и при параллельных запросах (сценарий JMeter из ЛР №2 должен работать без сбоев).
+6. В отчете привести примеры ситуаций при параллельных запросах нескольких пользователей и описать их обработку.
+7. После демонстрации остановить приложение и запущенные элементы окружения.
 
-= Архитектура и конфигурация подсистем хранения
+Цель работы — освоить настройку пула соединений, L2-кэша с управляемым логированием и согласованную запись в БД и S3-совместимое хранилище по схеме двухфазного коммита.
 
-Система построена на стеке Jakarta EE 10 (CDI, JPA / EclipseLink, Jakarta Faces 4 + PrimeFaces 14, Jakarta WebSocket), PostgreSQL 16 и S3-совместимом хранилище MinIO (`pgsty/minio`). Все новые зависимости добавлены в `build.gradle` и `pom.xml`: `commons-dbcp2:2.12.0`, `ehcache:3.10.8`, `minio:8.5.17`.
+= Используемый стек и конфигурация
 
-== Пул соединений Apache Commons DBCP2
+Приложение собрано на Jakarta EE 10 (CDI, JPA / EclipseLink, Jakarta Faces 4, PrimeFaces 14, WebSocket) и PostgreSQL 16. В `build.gradle` и `pom.xml` добавлены зависимости `commons-dbcp2:2.12.0`, `ehcache:3.10.8` и `minio:8.5.17`. Локально стенд поднимается через `docker-compose.yml` (`postgres:16-alpine`, `pgsty/minio:latest` и GlassFish 7.0.26). На учебном сервере Helios (FreeBSD 14.5 без Docker) вместо MinIO запущен S3-совместимый SeaweedFS 4.59 на порту `24290`, с которым `MinioStorageService` работает без изменений кода.
 
-В ЛР №2 использовался встроенный пул контейнера GlassFish, описанный через `<data-source>` в `web.xml`. В ЛР №3 `<data-source>` удален, а единица постоянства `studs` в `persistence.xml` переведена в режим `transaction-type="RESOURCE_LOCAL"`. `DbcpDataSourceProvider` создает единый экземпляр `BasicDataSource`, который передается как `jakarta.persistence.nonJtaDataSource` в `JpaProducer` и используется в `SchemaInitializer` при накате `schema.sql`. Таким образом, все обращения приложения к PostgreSQL проходят через Apache Commons DBCP2.
+== Параметры пула Apache Commons DBCP2
 
-Конфигурация вынесена в `src/main/resources/app.properties` с возможностью переопределения через переменные окружения (`AppConfig`).
+Конфигурация пула хранится в `src/main/resources/app.properties` и переопределяется переменными окружения или JVM-свойствами через `AppConfig`. В таблице 1 приведены основные параметры `DbcpDataSourceProvider`.
 
 #figure(
   table(
     columns: (auto, auto, 1fr),
     align: (left, center, left),
     [*Параметр*], [*Значение*], [*Назначение*],
-    [`initialSize`], [`5`], [Число соединений, открываемых при старте пула; снижает задержку первых запросов.],
-    [`maxTotal`], [`20`], [Максимальное число одновременно занятых и простаивающих соединений в пуле.],
-    [`minIdle` / `maxIdle`], [`2` / `10`], [Целевой диапазон простаивающих соединений: не менее 2 горячих и не более 10 без закрытия.],
-    [`maxWaitMs`], [`10000`], [Максимальное ожидание свободного соединения (10 с) до выброса исключения.],
-    [`validationQuery`], [`SELECT 1`], [Легкий SQL-запрос для проверки живости соединения PostgreSQL.],
-    [`testOnBorrow`], [`true`], [Проверять соединение перед выдачей приложению; защищает от оборванных сокетов.],
-    [`testWhileIdle`], [`true`], [Периодическая проверка простаивающих соединений фоновым потоком eviction.],
-    [`timeBetweenEvictionRunsMs`], [`30000`], [Интервал запуска фоновой проверки пула (30 с).],
-    [`minEvictableIdleTimeMs`], [`300000`], [Порог простоя (5 мин), после которого лишнее соединение закрывается.],
-    [`removeAbandonedOnBorrow`], [`true`], [Принудительный возврат «утекших» соединений при нехватке мест в пуле.],
-    [`removeAbandonedTimeoutSec`], [`60`], [Таймаут, после которого занятое соединение считается брошенным (60 с).],
-    [`poolPreparedStatements`], [`true`], [Кэширование `PreparedStatement` на уровне соединений пула.],
-    [`maxOpenPreparedStatements`], [`50`], [Максимум кэшируемых подготовленных выражений на одно соединение.],
-    [`defaultAutoCommit`], [`true`], [Обязательно `true` для связки `testOnBorrow=true` + PostgreSQL: проверочный `SELECT 1` не оставляет открытую транзакцию до `SET TRANSACTION ISOLATION LEVEL SERIALIZABLE`.],
-    [`enableAutoCommitOnReturn`], [`true`], [Возвращает соединение в режим `autoCommit=true` при возврате в пул.],
-    [`rollbackOnReturn`], [`true`], [Автоматически откатывает незавершенную транзакцию при возврате соединения.],
-    [`defaultTransactionIsolation`], [`READ_COMMITTED`], [Базовый уровень изоляции; для мутирующих операций явно повышается до `SERIALIZABLE`.]
+    [`initialSize` / `maxTotal`], [`5` / `20`], [Соединений на старте и максимум одновременно в пуле.],
+    [`minIdle` / `maxIdle`], [`2` / `10`], [Диапазон простаивающих соединений.],
+    [`maxWaitMs`], [`10000`], [Ожидание свободного соединения (10 с).],
+    [`validationQuery`], [`SELECT 1`], [Проверка живости соединения перед выдачей (`testOnBorrow=true`) и в фоне (`testWhileIdle=true`).],
+    [`timeBetweenEvictionRunsMs`], [`30000`], [Интервал фоновой проверки простаивающих соединений (30 с).],
+    [`minEvictableIdleTimeMs`], [`300000`], [Время простоя до закрытия лишнего соединения (5 мин).],
+    [`removeAbandonedOnBorrow`], [`true`], [Возврат зависших соединений через `60` с (`removeAbandonedTimeoutSec`).],
+    [`poolPreparedStatements`], [`true`], [Кэш до `50` `PreparedStatement` на соединение.],
+    [`defaultAutoCommit`], [`true`], [Оставляет соединение вне транзакции после проверочного `SELECT 1`.],
+    [`enableAutoCommitOnReturn`], [`true`], [Сброс `autoCommit` при возврате в пул; `rollbackOnReturn=true` откатывает незавершенную транзакцию.],
+    [`defaultTransactionIsolation`], [`READ_COMMITTED`], [Базовый уровень; для записи повышается до `SERIALIZABLE`.]
   ),
-  caption: [Параметры конфигурации пула соединений Apache Commons DBCP2]
+  caption: [Конфигурация пула соединений DBCP2]
 )
 
-Во время сквозного тестирования выявилась важная особенность работы DBCP2 с PostgreSQL: при `defaultAutoCommit=false` и `testOnBorrow=true` проверочный запрос `SELECT 1` неявно открывает транзакцию, из-за чего следующий вызов `SET TRANSACTION ISOLATION LEVEL SERIALIZABLE` завершается ошибкой `must be called before any query`. Переключение на `defaultAutoCommit=true` вместе с `enableAutoCommitOnReturn=true` и `rollbackOnReturn=true` полностью устранило проблему; в `SchemaInitializer` при этом добавлен явный вызов `connection.setAutoCommit(false)` перед выполнением скрипта и `connection.commit()` после него.
+== Параметры L2-кэша Ehcache 3
 
-== L2 JPA-кэш Ehcache 3 и CDI-интерцептор
-
-Встроенный общий кэш EclipseLink отключен (`eclipselink.cache.shared.default=false`), чтобы исключить двойное кэширование и расхождение данных. Вместо него подключен Ehcache 3.10.8, настраиваемый файлом `src/main/resources/ehcache.xml`, а все четыре сущности помечены `@Cacheable` и реализуют `Serializable`.
+Собственный кэш EclipseLink отключен (`eclipselink.cache.shared.default=false`), чтобы данные не кэшировались дважды. Области кэша заданы в `src/main/resources/ehcache.xml` (таблица 2). Все четыре сущности помечены `@Cacheable` и реализуют `Serializable`.
 
 #figure(
   table(
-    columns: (auto, auto, 0.7fr, 0.7fr, 0.7fr, 1.5fr),
+    columns: (auto, auto, auto, auto, auto, 1fr),
     align: (left, left, center, center, center, left),
-    [*Имя кэша*], [*Ключ / Значение*], [*Heap*], [*TTI*], [*TTL*], [*Назначение*],
-    [`vehicleCache`], [`Integer` / `Vehicle`], [`500`], [`5 мин`], [`10 мин`], [Самая частая сущность в таблице, просмотре и проверках.],
-    [`coordinatesCache`], [`Long` / `Coordinates`], [`200`], [`5 мин`], [`10 мин`], [Справочник координат, переиспользуемый множеством объектов.],
-    [`userCache`], [`Long` / `AppUser`], [`100`], [`5 мин`], [`15 мин`], [Редко меняющиеся учетные записи пользователей.],
-    [`importOperationCache`], [`Long` / `ImportOperation`], [`200`], [`5 мин`], [`10 мин`], [Записи истории импорта.]
+    [*Кэш*], [*Тип*], [*Heap*], [*TTI*], [*TTL*], [*Назначение*],
+    [`vehicleCache`], [`Integer -> Vehicle`], [`500`], [`5 мин`], [`10 мин`], [Список и просмотр транспорта.],
+    [`coordinatesCache`], [`Long -> Coordinates`], [`200`], [`5 мин`], [`10 мин`], [Справочник координат.],
+    [`userCache`], [`Long -> AppUser`], [`100`], [`5 мин`], [`15 мин`], [Учетные записи.],
+    [`importOperationCache`], [`Long -> ImportOperation`], [`200`], [`5 мин`], [`10 мин`], [История импорта.]
   ),
-  caption: [Конфигурация областей L2-кэша в `ehcache.xml`]
+  caption: [Области L2-кэша в `ehcache.xml`]
 )
 
-Влияние параметров на уровень хранения:
-- `heap unit="entries"` жестко ограничивает число записей в памяти JVM и предотвращает неограниченный рост потребления ОЗУ (при переполнении Ehcache вытесняет записи по политике LRU/LFU, увеличивая счетчик `evictions`).
-- `tti` (time-to-idle) освобождает редко запрашиваемые объекты, если к ним не обращались 5 минут.
-- `ttl` (time-to-live) задает максимальное время жизни записи даже при постоянном чтении, ограничивая окно возможного устаревания.
-- `EhcacheManagerProvider` выполняет глубокое копирование объектов через сериализацию при чтении и записи, чтобы правки объекта в UI-форме не портили кэшированный экземпляр.
-- Во время транзакции записи (`tx.isWriteTxActive() == true`) репозитории читают напрямую из `EntityManager`, обходя кэш. Инвалидация (`evict` / `clear`) выполняется строго в `afterCommitCallbacks` после успешного `commit()`, поэтому откатившаяся транзакция не загрязняет кэш.
+Параметр `heap` ограничивает число записей в памяти JVM и защищает от неконтролируемого роста расхода ОЗУ. `tti` (time-to-idle) выгружает объекты, к которым не обращались 5 минут, а `ttl` (time-to-live) ограничивает максимальное время жизни записи даже при частых чтениях.
 
-Для логирования статистики `cache hits` и `cache misses` создан CDI-интерцептор `CacheStatsInterceptor` (`@Interceptor @LogCacheStats @Priority(APPLICATION)`), оборачивающий методы чтения репозиториев (`VehicleRepository`, `CoordinatesRepository`, `ImportOperationRepository`, `UserRepository`). До и после вызова метода интерцептор снимает дельту счетчиков из `DefaultStatisticsService`, пишет строку вида `L2 Cache [VehicleRepository.find()] +1 hit, +0 miss | total hits=..., misses=...` в серверный лог и в кольцевой буфер (последние 50 записей). Включение и отключение выполняется без перезапуска на странице `/cache.xhtml` через `CacheStatsBean` (`AtomicBoolean loggingEnabled`). На этой же странице отображаются метрики DBCP2 (`active`, `idle`, `initialSize`, `minIdle`, `maxIdle`, `maxTotal`) и статус MinIO.
+= Ход работы
 
-== Хранилище MinIO и двухфазная фиксация (2PC)
+Из `web.xml` удален встроенный `<data-source>` GlassFish, а `persistence.xml` переведен в режим `RESOURCE_LOCAL`. Экземпляр `BasicDataSource` из `DbcpDataSourceProvider` передается в `JpaProducer` как `jakarta.persistence.nonJtaDataSource`, и его же использует `SchemaInitializer`. На первых прогонах выявилась проблема: при `defaultAutoCommit=false` и `testOnBorrow=true` запрос `SELECT 1` открывал в PostgreSQL транзакцию, из-за чего `SET TRANSACTION ISOLATION LEVEL SERIALIZABLE` падал с ошибкой `must be called before any query`. Переключение на `defaultAutoCommit=true` решило проблему; в `SchemaInitializer` добавлен явный `connection.setAutoCommit(false)` перед выполнением `schema.sql` и `commit()` после него.
 
-Для хранения исходных YAML/CSV-файлов используется S3-совместимое хранилище MinIO (бакет `lab3-imports`, настраивается через `app.properties` или переменные `MINIO_ENDPOINT`, `MINIO_ACCESS_KEY`, `MINIO_SECRET_KEY`, `MINIO_BUCKET`). В таблицу `import_operation` добавлен столбец `file_key VARCHAR(512)` (миграция через `ALTER TABLE ... ADD COLUMN IF NOT EXISTS`). На странице `/import.xhtml` для каждой успешной операции отображается кнопка скачивания, отдающая файл потоком через PrimeFaces `<p:fileDownload>` с проверкой роли (`ADMIN` скачивает все файлы, `USER` — только свои).
+Кэшем управляет `EhcacheManagerProvider`. При чтении и записи он копирует объекты через сериализацию, чтобы изменения в JSF-форме не портили закэшированный экземпляр. Во время транзакции записи (`tx.isWriteTxActive()`) репозитории читают напрямую из `EntityManager`, а `evict`/`clear` и рассылка WebSocket-события `DataChanged` срабатывают только после успешного `commit()`.
 
-Чтобы исключить появление «висячих» файлов в MinIO при откате БД и пустых ссылок в БД при сбое MinIO, реализован собственный протокол двухфазного коммита на уровне бизнес-логики (`TwoPhaseImportCoordinator` и интерфейс `TwoPhaseParticipant` с двумя участниками — `DbImportParticipant` и `MinioImportParticipant`):
+Для логирования попаданий и промахов добавлена связка `@LogCacheStats` и `CacheStatsInterceptor` (`@Interceptor @Priority(APPLICATION)`). Интерцептор оборачивает методы чтения репозиториев, сравнивает счетчики `DefaultStatisticsService` до и после вызова и пишет строку вида `L2 Cache [VehicleRepository.find()] +1 hit, +0 miss` в лог и в буфер последних 50 записей. На странице `/cache.xhtml` можно включать и отключать логирование без перезапуска, очищать кэш, смотреть метрики DBCP2 и доступность MinIO.
 
-1. Каждая попытка импорта получает уникальный идентификатор `txId = UUID.randomUUID()` и пару ключей: временный `staging/<txId>/<filename>` и финальный `imports/<txId>/<filename>`. Это исключает коллизии при одновременной загрузке одного и того же файла и скрывает неподготовленные файлы.
-2. *Фаза 1 (PREPARE) — БД:* открывается транзакция `SERIALIZABLE` (`openPreparedSerializable`), вставляются все `Vehicle`, `Coordinates` и запись `ImportOperation(SUCCESS, fileKey = finalKey)`, выполняется `em.flush()` (проверяются ограничения БД, триггеры, бизнес-правила уникальности).
-3. *Точка симуляции сбоя:* при включенном флажке `simulateFault` (доступен только `ADMIN` на `/import.xhtml`) между БД и MinIO выбрасывается `RuntimeException`.
-4. *Фаза 1 (PREPARE) — MinIO:* файл загружается во временный ключ `stagingKey` (`putObject`) и перечитывается метаданными (`statObject`) для подтверждения доступности.
-5. *Фаза 2 (COMMIT) — MinIO:* объект копируется из `stagingKey` в `finalKey` (`copyObject`), затем `stagingKey` удаляется (`removeObject`).
-6. *Фаза 2 (COMMIT) — БД:* выполняется `em.getTransaction().commit()`, после чего запускаются `afterCommitCallbacks` (инвалидация кэша Ehcache) и рассылается событие WebSocket `DataChanged.ALL`.
-7. *Откат (ROLLBACK):* при любом исключении на любом шаге координатор вызывает `rollback()` у всех подготовленных или зафиксированных участников: у MinIO удаляются оба ключа (`stagingKey` и `finalKey`) через `removeQuietly`, у БД откатывается и закрывается транзакция. Запись `FAILED` (`added_count = NULL`, `file_key = NULL`) сохраняется отдельной транзакцией через `ImportHistoryService.recordFailureQuietly`.
+Для хранения файлов импорта в `import_operation` добавлен столбец `file_key VARCHAR(512)`. На `/import.xhtml` у каждой успешной операции появилась кнопка скачивания с проверкой прав (администратор видит и скачивает все файлы, обычный пользователь только свои). Для администратора также добавлен флажок `simulateFault`, который выбрасывает `RuntimeException` между БД и MinIO.
 
-Выбор порядка `minio.commit()` перед `db.commit()` обусловлен тем, что клиент MinIO может идемпотентно удалить временный и финальный объекты при сбое фиксации БД, тогда как если зафиксировать БД первой, последующий сбой сети к MinIO оставил бы в БД битую ссылку на несуществующий файл.
+Согласованность между PostgreSQL и MinIO реализована в `TwoPhaseImportCoordinator` и интерфейсе `TwoPhaseParticipant`:
 
-= UML-диаграммы разработанного приложения
+1. Каждой попытке импорта назначается `txId` (UUID) и два ключа: `staging/<txId>/<filename>` и `imports/<txId>/<filename>`.
+2. `DbImportParticipant.prepare()` открывает транзакцию `SERIALIZABLE`, записывает `Vehicle`, `Coordinates` и `ImportOperation(SUCCESS, fileKey)` и вызывает `em.flush()`.
+3. Если включен `simulateFault`, выбрасывается `RuntimeException`.
+4. `MinioImportParticipant.prepare()` загружает файл в `stagingKey` и проверяет его через `statObject`.
+5. `MinioImportParticipant.commit()` копирует объект в `finalKey` и удаляет `stagingKey`.
+6. `DbImportParticipant.commit()` фиксирует транзакцию БД, после чего запускаются сброс кэша и WebSocket-уведомление.
+7. При любом исключении координатор вызывает `rollback()` у всех подготовленных или зафиксированных участников: из MinIO удаляются оба ключа (`stagingKey` и `finalKey`), в БД выполняется откат, а в отдельной транзакции сохраняется запись `FAILED`.
 
-== Диаграмма пакетов
+Порядок `minio.commit()` перед `db.commit()` выбран намеренно. Если БД зафиксировать первой и потерять сеть до MinIO, в истории останется битая ссылка на несуществующий файл. В обратном порядке сбой `db.commit()` оставляет возможность идемпотентно удалить оба ключа из MinIO.
 
-На рисунке 1 показана структура пакетов и взаимодействие приложения с PostgreSQL (через DBCP2), Ehcache 3 и MinIO.
+= UML-диаграммы
+
+На рисунке 1 показана структура пакетов и связи приложения с PostgreSQL (через DBCP2), Ehcache 3 и MinIO.
 
 #figure(
-  image("uml_packages.svg", width: 98%),
-  caption: [Диаграмма пакетов информационной системы (ЛР №3)]
+  image("uml_packages.svg", width: 96%),
+  caption: [Диаграмма пакетов]
 )
 
-== Диаграмма классов
-
-На рисунке 2 приведена диаграмма классов с разделением на слой управления/бизнес-логики/2PC/CDI-интерцепторов и слой хранения/репозиториев/доменной модели.
+На рисунке 2 приведена диаграмма классов.
 
 #figure(
   image("uml_classes.svg", width: 100%),
-  caption: [UML-диаграмма классов информационной системы (ЛР №3)]
+  caption: [Диаграмма классов]
 )
 
-= Результаты тестирования и анализ параллельной работы
+= Исходный код
 
-== Проверка пула, L2-кэша и сценариев отказов 2PC
-
-Сборка проверялась модульными тестами `TwoPhaseImportCoordinatorTest` (5 сценариев на мок-участниках: успешный проход, сбой `minio.prepare()`, симулированный `RuntimeException` между БД и MinIO, сбой `db.commit()`, сбой `db.prepare()`), после чего приложение было развернуто в изолированных Docker-контейнерах (`postgres:16-alpine`, `pgsty/minio:latest`, GlassFish 7.0.26).
-
-Проверка L2-кэша и CDI-интерцептора на странице `/cache.xhtml` и `/index.xhtml`:
-- очистка кэша и два последовательных открытия диалога просмотра (`openView`): `Hits=3, Misses=2`, в логе и в кольцевом буфере зафиксированы записи `L2 Cache [VehicleRepository.find()] +0 hit, +1 miss` и `+1 hit, +0 miss`;
-- отключение переключателя логирования на `/cache.xhtml`: повторный вызов `openView` не добавил новых строк (счетчик записей остался `4 -> 4`);
-- `cache.xhtml` корректно отобразил параметры DBCP2 (`initialSize: 5`, `maxTotal: 20`) и статус `MinIO: ДОСТУПЕН`.
-
-#figure(
-  table(
-    columns: (1.1fr, 0.6fr, 0.6fr, 0.8fr, 1.6fr),
-    align: (left, center, center, center, left),
-    [*Сценарий*], [*Строки в БД*], [*Файлы в MinIO*], [*Статус в истории*], [*Наблюдаемый результат*],
-    [Успешный импорт YAML], [`7 -> 9`], [`0 -> 1`], [`SUCCESS` (`added=2`)], [Файл создан в `imports/<txId>/vehicles_valid.yaml`; скачивание через кнопку вернуло точные 417 байт.],
-    [Ошибка сервера между БД и MinIO (`simulateFault`)], [`9 -> 9`], [`1 -> 1`], [`FAILED`], [Выброшено `RuntimeException`, транзакция БД откачена, обращение к MinIO не выполнялось.],
-    [Отказ MinIO (остановка контейнера `lab3-minio`)], [`9 -> 9`], [`—`], [`FAILED`], [Ошибка `No route to host` на `minio.prepare()`, БД полностью откачена, 0 созданных объектов.],
-    [Отказ БД на фазе `COMMIT` (отложенный триггер `CONSTRAINT TRIGGER`)], [`9 -> 9`], [`1 -> 1`], [`FAILED`], [Триггер упал уже после `minio.commit()`; координатор вызвал `minio.rollback()` и удалил оба ключа — 0 «сирот» в MinIO.]
-  ),
-  caption: [Результаты сквозной проверки распределенной транзакции 2PC]
-)
-
-Для реального воспроизведения отказа БД именно на фазе `COMMIT` (а не на `flush`) использовался временный отложенный триггер `DEFERRABLE INITIALLY DEFERRED` на таблице `vehicle`: оба `prepare()` и `minio.commit()` завершились успешно, после чего `db.commit()` выбросил исключение и координатор удалил загруженный файл из MinIO. После проверки триггер был удален.
-
-== Конфликтные ситуации при параллельных запросах пользователей
-
-При одновременной работе нескольких пользователей в системе возникают четыре типовых класса конфликтов:
-
-1. *Гонка уникальности при вставке (Write Skew).* Два пользователя одновременно создают `Vehicle` с одинаковым именем без `UNIQUE`-ограничения в БД. Под `READ COMMITTED` и `REPEATABLE READ` обе транзакции не видят друг друга и сохраняют дубликат. Обработка: все мутирующие операции выполняются в `SERIALIZABLE`; PostgreSQL SSI прерывает одну из транзакций с `SQLSTATE 40001`. При автоматическом повторе (до 3 попыток в `TxExecutor` и `ImportService`) повторный проход видит уже сохраненный объект и возвращает понятную ошибку бизнес-логики.
-2. *Встречное изменение и удаление одного объекта.* Первый администратор открывает форму редактирования (`openEdit`) и сохраняет изменения, пока второй удаляет или правит ту же запись. Обработка: внутри одной транзакции конфликт ловит `SERIALIZABLE`, а между отдельными HTTP-запросами (пока форма открыта в браузере) срабатывает оптимистичная блокировка `@Version` (`OptimisticLockException`), которая не повторяется в цикле и сразу сообщает пользователю, что объект изменен или удален.
-3. *Параллельный импорт одного и того же файла с пересекающимися объектами.* Несколько пользователей одновременно загружают `vehicles_conflict.yaml`. Без изоляции ключей файлы перезаписывали бы друг друга в MinIO, а откатывающийся поток удалил бы файл победителя. Обработка: каждый поток получает свой `txId` (`staging/<txId>/...` и `imports/<txId>/...`), а уникальность объекта защищается `SERIALIZABLE` + откатом 2PC. В итоге сохраняется ровно один объект и ровно один файл в MinIO.
-4. *Чтение из L2-кэша во время незафиксированной записи.* Пока один поток обновляет или откатывает объект, другой может прочитать старое или, что хуже, незафиксированное состояние. Обработка: пишущие транзакции полностью обходят Ehcache (`isWriteTxActive()`), а `evict`/`clear` и WebSocket-события `DataChanged` отправляются только из `afterCommitCallbacks` после успешного `commit()`.
-
-== Прогон сценария Apache JMeter против ЛР №3
-
-Тестовый план `jmeter/lab2_concurrency.jmx` из ЛР №2 запущен без изменений в CLI-режиме с параметром `-Jctx=/lab3` против связки GlassFish 7.0.26 + DBCP2 + Ehcache 3 + PostgreSQL 16 + MinIO:
-- итог summariser (HTTP-сэмплеры): `73` запроса за `5 с` (`13.4/с`), среднее время `60 мс`, минимум `11 мс`, максимум `203 мс`, *0 (0.00%) ошибок* (быстрее, чем в ЛР №2 — `66 мс` / `370 мс`);
-- всего строк в JTL (с учетом вложенных `Transaction Controller`): `105`, ошибок `0 (0.0%)`, среднее `56.3 мс`;
-- в таблице `vehicle` сохранены: 2 объекта из `vehicles_valid.yaml`, 2 из `vehicles_valid.csv`, 0 из `vehicles_invalid.yaml` (откат сработал), ровно 1 запись `RaceUnique-20261221221541` из 5 параллельных потоков и ровно 1 `JMeter-Conflict-Ship` из 3 параллельных импортов;
-- в `import_operation`: `3 SUCCESS` (каждая со своим UUID `file_key`) и `3 FAILED` (`added_count = NULL`, `file_key = NULL`);
-- в MinIO: ровно `3` файла в `imports/` (строгое соответствие 1:1 с `SUCCESS`) и `0` оставшихся файлов в `staging/`.
-
-После завершения проверок все временные контейнеры (`lab3-pg`, `lab3-minio`, `lab3-gf`) и сеть `lab3-net` были остановлены и удалены.
-
-= Исходный код ключевых модулей
-
-Исходный код находится в репозитории текущей лабораторной работы (`src/main/java/ru/ifmo/is/`). Для локального запуска окружения в корне добавлен `docker-compose.yml`.
-
-== Координатор двухфазной фиксации (`TwoPhaseImportCoordinator.java`)
+Исходный код проекта находится в каталоге `src/main/java/ru/ifmo/is/` локального репозитория (`git` ветка `master`, на удаленный GitHub коммиты ЛР №3 не отправлялись). Ниже приведена основная логика координатора двухфазного коммита (`TwoPhaseImportCoordinator.java`):
 
 ```java
 public void execute(String txId, TwoPhaseParticipant dbPart,
@@ -213,56 +162,51 @@ public void execute(String txId, TwoPhaseParticipant dbPart,
         storageCommitted = true;
         dbPart.commit();
     } catch (RuntimeException ex) {
-        if (storageCommitted || storagePrepared) {
-            safeRollback(txId, storagePart);
-        }
-        if (dbPrepared) {
-            safeRollback(txId, dbPart);
-        }
+        if (storageCommitted || storagePrepared) safeRollback(txId, storagePart);
+        if (dbPrepared) safeRollback(txId, dbPart);
         throw ex;
     }
 }
 ```
 
-== CDI-интерцептор логирования L2-кэша (`CacheStatsInterceptor.java`)
+= Результаты
 
-```java
-@Interceptor
-@LogCacheStats
-@Priority(Interceptor.Priority.APPLICATION)
-public class CacheStatsInterceptor {
-    @Inject
-    private EhcacheManagerProvider cacheProvider;
+Модульные тесты `TwoPhaseImportCoordinatorTest` (5 сценариев с мок-участниками) и сборка `lab3.war` прошли успешно. Затем приложение проверено вживую на Docker-стеке (`postgres:16-alpine`, `pgsty/minio:latest`, GlassFish 7.0.26).
 
-    @AroundInvoke
-    public Object logStats(InvocationContext ctx) throws Exception {
-        if (!cacheProvider.isLoggingEnabled()) {
-            return ctx.proceed();
-        }
-        var before = cacheProvider.getTotals();
-        try {
-            return ctx.proceed();
-        } finally {
-            var after = cacheProvider.getTotals();
-            long dHits = after.hits() - before.hits();
-            long dMisses = after.misses() - before.misses();
-            if (dHits != 0 || dMisses != 0) {
-                String msg = String.format(
-                    "L2 Cache [%s.%s()] +%d hit, +%d miss | total hits=%d, misses=%d (%.1f%%)",
-                    ctx.getMethod().getDeclaringClass().getSimpleName(),
-                    ctx.getMethod().getName(), dHits, dMisses,
-                    after.hits(), after.misses(), after.hitRatio());
-                LOG.info(msg);
-                cacheProvider.addLogEntry(msg);
-            }
-        }
-    }
-}
-```
+Проверка L2-кэша на `/cache.xhtml`: после очистки кэша и двух вызовов `openView` счетчики показали `Hits=3, Misses=2`, а в журнале появились записи `L2 Cache [VehicleRepository.find()] +0 hit, +1 miss` и `+1 hit, +0 miss`. После отключения логирования повторный `openView` новых строк не добавил (`4 -> 4`). На `/cache.xhtml` отображались `initialSize: 5`, `maxTotal: 20` и статус `MinIO: ДОСТУПЕН`.
 
-= Выводы
+В таблице 3 собраны результаты сквозной проверки 2PC. Для отказа БД именно на фазе `COMMIT` (уже после `flush()` и `minio.commit()`) использовался временный отложенный триггер `CONSTRAINT TRIGGER ... DEFERRABLE INITIALLY DEFERRED` на таблице `vehicle`; после теста он был удален.
 
-1. Перевод `persistence.xml` на `RESOURCE_LOCAL` и внедрение Apache Commons DBCP2 направили все запросы JPA и стартовую инициализацию схемы через единый настраиваемый пул. При интеграции с PostgreSQL выявлен и устранен конфликт `defaultAutoCommit=false` + `testOnBorrow=true`, из-за которого `SELECT 1` мешал установке уровня `SERIALIZABLE`.
-2. Подключение Ehcache 3 с отключенным собственным кэшем EclipseLink и ограниченными областями памяти (`heap`, `tti`, `ttl`) обеспечило повторное использование сущностей без риска устаревания и загрязнения откатившимися записями. CDI-интерцептор `@LogCacheStats` позволяет включать и отключать логирование `hits`/`misses` прямо в работающем приложении.
-3. Интеграция MinIO с собственной реализацией двухфазного коммита (`staging` -> `imports`, порядок `minio.commit()` перед `db.commit()`) гарантировала согласованность между PostgreSQL и объектным хранилищем во всех проверенных сценариях отказов: при падении MinIO, ошибке `RuntimeException` между хранилищами и отказе БД на фазе `COMMIT` (проверено отложенным триггером).
-4. Сценарий JMeter из ЛР №2 успешно отработал без ошибок (`73` HTTP-запроса, `0%` ошибок, среднее время `60 мс`), подтвердив сохранение строго 1 записи и 1 файла при конкурентных операциях. Все временные контейнеры остановлены и удалены.
+#figure(
+  table(
+    columns: (1.2fr, 0.55fr, 0.55fr, 0.7fr, 1.6fr),
+    align: (left, center, center, center, left),
+    [*Сценарий*], [*БД*], [*MinIO*], [*Статус*], [*Результат*],
+    [Успешный импорт YAML], [`7 -> 9`], [`0 -> 1`], [`SUCCESS`], [Файл сохранен в `imports/<txId>/vehicles_valid.yaml`; скачивание вернуло 417 байт.],
+    [`RuntimeException` между БД и MinIO], [`9 -> 9`], [`1 -> 1`], [`FAILED`], [Транзакция БД откачена, обращение к MinIO не выполнялось.],
+    [Остановка MinIO (`lab3-minio`)], [`9 -> 9`], [`—`], [`FAILED`], [Ошибка `No route to host` на `prepare()` (ожидание таймаута ~60 с), 0 строк добавлено.],
+    [Отказ БД на фазе `COMMIT`], [`9 -> 9`], [`1 -> 1`], [`FAILED`], [Триггер сработал после `minio.commit()`; `rollback()` удалил оба ключа, сирот нет.]
+  ),
+  caption: [Результаты проверки распределенной транзакции]
+)
+
+При параллельной работе нескольких пользователей возникают четыре типовые ситуации:
+
+- Гонка уникальности (Write Skew) при одновременном создании `Vehicle` с одинаковым именем без `UNIQUE` в БД. Все операции записи идут в `SERIALIZABLE`; при `SQLSTATE 40001` транзакция повторяется до 3 раз (`TxExecutor`, `ImportService`), и повторный проход возвращает бизнес-ошибку дубликата.
+- Одновременное изменение и удаление одной записи. Внутри транзакции конфликт ловит `SERIALIZABLE`, а между HTTP-запросами (пока форма открыта) срабатывает оптимистичная блокировка `@Version` без автоматического повтора.
+- Параллельный импорт одного файла (`vehicles_conflict.yaml`). У каждого потока свой UUID `txId` в ключах `staging/` и `imports/`, поэтому откатившийся поток не удаляет файл победителя.
+- Чтение кэша во время незафиксированной записи. Пишущие транзакции обходят Ehcache, а `evict`/`clear` вызываются только после `commit()`.
+
+Сценарий Apache JMeter `lab2_concurrency.jmx` запущен против `/lab3` без изменений: `73` HTTP-запроса за `5 с` (`13.4/с`), среднее время `60 мс`, минимум `11 мс`, максимум `203 мс`, `0` ошибок (`105` строк в JTL со средним `56.3 мс`). В таблице `vehicle` остались `2` записи из YAML, `2` из CSV, `0` из невалидного YAML, ровно `1` запись `RaceUnique-20261221221541` и ровно `1` `JMeter-Conflict-Ship`. В `import_operation` зафиксированы `3 SUCCESS` и `3 FAILED`, в MinIO лежат `3` файла в `imports/` и `0` в `staging/`.
+
+На Helios приложение также развернуто и проверено через временный SSH-туннель с SeaweedFS: `/lab3/cache.xhtml` показал доступность S3, тестовый YAML импортировался и скачался без искажений (`210` байт), `simulateFault` откатил операцию. Тестовые строки были удалены. После локальных проверок все временные Docker-контейнеры (`lab3-pg`, `lab3-minio`, `lab3-gf`) и сеть `lab3-net` удалены.
+
+#pagebreak()
+
+= Вывод
+
+1. Перевод `persistence.xml` в `RESOURCE_LOCAL` позволяет направить все обращения JPA и инициализацию схемы через DBCP2, но требует согласованной работы `defaultAutoCommit` и `validationQuery`: при `defaultAutoCommit=false` проверочный `SELECT 1` в PostgreSQL блокирует последующий `SET TRANSACTION ISOLATION LEVEL SERIALIZABLE`.
+2. Использование Ehcache 3 с отключенным кэшем EclipseLink и ограниченными `heap`, `tti` и `ttl` дает предсказуемый расход памяти и корректные метрики `hits`/`misses`, если пишущие транзакции обходят кэш, а инвалидация выполняется после `commit()`.
+3. Выполнение `minio.commit()` перед `db.commit()` и разделение ключей на `staging/<txId>/` и `imports/<txId>/` исключают битые ссылки в БД и коллизии при параллельном импорте. Ограничение схемы проявляется при жесткой остановке JVM (`kill -9`) между шагами `commit()`: блок `catch` не выполнится, и в S3 останется файл без ссылки в БД. В таком случае нужен фоновый сборщик мусора, сверяющий ключи бакета с `import_operation.file_key`.
+4. При остановке MinIO клиент OkHttp по умолчанию ждет таймаут около 60 секунд до возврата `No route to host`; для быстрого отказа на стенде стоит задать короткие `connectTimeout` и `readTimeout`.
+5. Прогон сценария JMeter из ЛР №2 прошел без ошибок (`73` запроса, среднее `60 мс`, `0%` ошибок) с полным совпадением `3` успешных операций импорта и `3` объектов в MinIO.
