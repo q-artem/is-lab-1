@@ -101,7 +101,7 @@
 
 = Ход работы
 
-Из `web.xml` удален встроенный `<data-source>` GlassFish, а `persistence.xml` переведен в режим `RESOURCE_LOCAL`. Экземпляр `BasicDataSource` из `DbcpDataSourceProvider` передается в `JpaProducer` как `jakarta.persistence.nonJtaDataSource`, и его же использует `SchemaInitializer`. На первых прогонах выявилась проблема: при `defaultAutoCommit=false` и `testOnBorrow=true` запрос `SELECT 1` открывал в PostgreSQL транзакцию, из-за чего `SET TRANSACTION ISOLATION LEVEL SERIALIZABLE` падал с ошибкой `must be called before any query`. Переключение на `defaultAutoCommit=true` решило проблему; в `SchemaInitializer` добавлен явный `connection.setAutoCommit(false)` перед выполнением `schema.sql` и `commit()` после него.
+Из `web.xml` удален встроенный `<data-source>` GlassFish, а `persistence.xml` переведен в режим `RESOURCE_LOCAL`. Экземпляр `BasicDataSource` из `DbcpDataSourceProvider` передается в `JpaProducer` как `jakarta.persistence.nonJtaDataSource`, и его же использует `SchemaInitializer`.
 
 Кэшем управляет `EhcacheManagerProvider`. При чтении и записи он копирует объекты через сериализацию, чтобы изменения в JSF-форме не портили закэшированный экземпляр. Во время транзакции записи (`tx.isWriteTxActive()`) репозитории читают напрямую из `EntityManager`, а `evict`/`clear` и рассылка WebSocket-события `DataChanged` срабатывают только после успешного `commit()`.
 
@@ -172,7 +172,7 @@ public void execute(String txId, TwoPhaseParticipant dbPart,
 
 Проверка L2-кэша на `/cache.xhtml`: после очистки кэша и двух вызовов `openView` счетчики показали `Hits=3, Misses=2`, а в журнале появились записи `L2 Cache [VehicleRepository.find()] +0 hit, +1 miss` и `+1 hit, +0 miss`. После отключения логирования повторный `openView` новых строк не добавил (`4 -> 4`). На `/cache.xhtml` отображались `initialSize: 5`, `maxTotal: 20` и статус `MinIO: ДОСТУПЕН`.
 
-В таблице 3 собраны результаты сквозной проверки 2PC. Для отказа БД именно на фазе `COMMIT` (уже после `flush()` и `minio.commit()`) использовался временный отложенный триггер `CONSTRAINT TRIGGER ... DEFERRABLE INITIALLY DEFERRED` на таблице `vehicle`; после теста он был удален.
+В таблице 3 собраны результаты сквозной проверки 2PC.
 
 #figure(
   table(
