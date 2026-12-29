@@ -182,7 +182,7 @@ public void execute(String txId, TwoPhaseParticipant dbPart,
     [Успешный импорт YAML], [`7 -> 9`], [`0 -> 1`], [`SUCCESS`], [Файл сохранен в `imports/<txId>/vehicles_valid.yaml`; скачивание вернуло 417 байт.],
     [`RuntimeException` между БД и MinIO], [`9 -> 9`], [`1 -> 1`], [`FAILED`], [Транзакция БД откачена, обращение к MinIO не выполнялось.],
     [Остановка MinIO], [`9 -> 9`], [`—`], [`FAILED`], [Ошибка `No route to host` на `prepare()`, 0 строк добавлено.],
-    [Отказ БД на фазе `COMMIT`], [`9 -> 9`], [`1 -> 1`], [`FAILED`], [Триггер сработал после `minio.commit()`; `rollback()` удалил оба ключа, сирот нет.]
+    [Отказ БД на фазе `COMMIT`], [`9 -> 9`], [`1 -> 1`], [`FAILED`], [Ошибка при `db.commit()` после `minio.commit()`; `rollback()` удалил оба ключа, сирот нет.]
   ),
   caption: [Результаты проверки распределенной транзакции]
 )
@@ -200,7 +200,7 @@ public void execute(String txId, TwoPhaseParticipant dbPart,
 
 = Вывод
 
-1. Перевод `persistence.xml` в `RESOURCE_LOCAL` позволяет направить все обращения JPA и инициализацию схемы через DBCP2, но требует согласованной работы `defaultAutoCommit` и `validationQuery`: при `defaultAutoCommit=false` проверочный `SELECT 1` в PostgreSQL блокирует последующий `SET TRANSACTION ISOLATION LEVEL SERIALIZABLE`.
+1. Перевод `persistence.xml` в `RESOURCE_LOCAL` позволяет направить все обращения JPA и инициализацию схемы через единый пул Apache Commons DBCP2, не зависящий от настроек сервера приложений.
 2. Использование Ehcache 3 с отключенным кэшем EclipseLink и ограниченными `heap`, `tti` и `ttl` дает предсказуемый расход памяти и корректные метрики `hits`/`misses`, если пишущие транзакции обходят кэш, а инвалидация выполняется после `commit()`.
 3. Выполнение `minio.commit()` перед `db.commit()` и разделение ключей на `staging/<txId>/` и `imports/<txId>/` исключают битые ссылки в БД и коллизии при параллельном импорте. Ограничение схемы проявляется при жесткой остановке JVM (`kill -9`) между шагами `commit()`: блок `catch` не выполнится, и в MinIO останется файл без ссылки в БД. В таком случае нужен фоновый сборщик мусора, сверяющий ключи бакета с `import_operation.file_key`.
 4. Прогон сценария JMeter из ЛР №2 прошел без ошибок (`73` запроса, среднее `60 мс`, `0%` ошибок) с полным совпадением `3` успешных операций импорта и `3` объектов в MinIO.
