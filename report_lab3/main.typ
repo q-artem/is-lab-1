@@ -26,12 +26,12 @@
   text(size: 11.5pt, weight: "bold", it))
 #show heading: set block(sticky: true)
 
-#show table: set text(size: 9pt)
-#show table: set par(justify: false, first-line-indent: 0pt, leading: 0.5em)
+#show table: set text(size: 8.5pt)
+#show table: set par(justify: false, first-line-indent: 0pt, leading: 0.45em)
 
 #show raw.where(block: true): it => block(
   width: 100%, fill: rgb("#f6f6f6"), stroke: 0.5pt + rgb("#dddddd"),
-  inset: (x: 7pt, y: 5pt), radius: 2pt, breakable: true,
+  inset: (x: 7pt, y: 5pt), radius: 2pt, breakable: false,
   text(size: 7.2pt, it),
 )
 #show raw.where(block: true): set par(justify: false, first-line-indent: (amount: 0pt, all: true), leading: 0.45em)
